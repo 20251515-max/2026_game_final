@@ -188,3 +188,8 @@
 - 요청 요약: 4-2 벽지·바닥 변경 (보유한 벽지·바닥을 무료로 골라 우리 집에 적용, 적용 상태 저장)
 - 수정한 파일: js/systems/state.js, js/ui/roomView.js, js/ui/itemView.js, js/ui/popup.js, js/scenes/HomeScene.js, tasks.md, prompt.txt, work-log.md
 - 판단 근거: 적용 상태는 아이디별 데이터의 room에 저장하고(예전 저장은 기본 벽지·바닥으로 채워짐), 방 그림은 상점 아이콘과 같은 색·무늬 정보를 roomView에서 반복해 그려 이미지 교체 시 한 파일만 고치게 함. [꾸미기]에 의상·벽지·바닥 메뉴를 둠
+
+## 2026-12-04 03:01
+- 요청 요약: 4-3 가구 놓기 (보유 가구를 방에 놓고 마우스·터치로 끌어 옮기기, 보유 수량만큼 배치, 다시 보관, 사용자별 저장). 요청에 옮기기·보관이 포함되어 4-4도 함께 완료
+- 수정한 파일: js/systems/state.js, js/ui/furnitureView.js(새로 만듦), js/ui/popup.js, js/scenes/HomeScene.js, tasks.md, prompt.txt, work-log.md
+- 판단 근거: 배치는 아이디별 데이터의 room.furniture에 [{id, x, y}]로 저장하고 보유 수량은 그대로 둔 채 "보유 수 − 놓은 수"만큼 더 놓게 해 보관할 때 수량을 옮기다 생길 오류를 없앰. 가구 그림은 furnitureView 한 곳에서 그려 이미지 교체에 대비함

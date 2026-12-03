@@ -9,6 +9,7 @@ import { createTopBar } from '../ui/topBar.js';
 import { showMessage, showConfirm, showMenu } from '../ui/popup.js';
 import { createAnimal, STAGE_SCALE } from '../ui/animalView.js';
 import { drawRoom } from '../ui/roomView.js';
+import { createFurniture, clampFurniture, FURNITURE_START } from '../ui/furnitureView.js';
 import { createStatusPanel } from '../ui/statusView.js';
 import { createBubble } from '../ui/bubbleView.js';
 import { showItemPicker } from '../ui/itemPicker.js';
@@ -16,6 +17,7 @@ import { josa } from '../utils/korean.js';
 
 const BASE_MOOD = 'happy';
 const REACTION_TIME = 2000; // 표정과 말풍선이 보이는 시간(ms)
+const TAP_DISTANCE = 10; // 가구를 이만큼도 끌지 않고 떼면 누른 것으로 본다(px)
 
 // 쓰면 줄어드는 아이템으로 하는 돌봄 (spec.md "돌봄과 상태"). 수치는 itemData.js의 분류 효과를 따른다.
 const CONSUMABLE_CARE = [
@@ -64,6 +66,7 @@ export class HomeScene extends Phaser.Scene {
     const animal = state.animal;
 
     this.roomView = drawRoom(this, state.room);
+    state.room.furniture.forEach((placed) => this.addFurniturePiece(placed));
 
     createTopBar(this, () => this.scene.start('VillageScene'));
     this.statusPanel = createStatusPanel(this, 30, 122, animal);
@@ -141,10 +144,11 @@ export class HomeScene extends Phaser.Scene {
     if (result.growth) this.celebrate(result.growth);
   }
 
-  // 꾸미기: 의상, 벽지, 바닥 중 고른다
+  // 꾸미기: 의상, 가구, 벽지, 바닥 중 고른다
   onDecoratePressed() {
     showMenu(this, '무엇을 꾸밀까요?', [
       { label: '의상', onClick: () => this.onDressPressed() },
+      { label: '가구', onClick: () => this.onFurniturePressed() },
       ...ROOM_PARTS.map((part) => ({ label: part.label, onClick: () => this.onRoomPressed(part) })),
     ]);
   }
@@ -159,6 +163,58 @@ export class HomeScene extends Phaser.Scene {
       this.roomView.destroy();
       this.roomView = drawRoom(this, state.room);
       this.react('happy', '방이 새로워졌어요!');
+    });
+  }
+
+  // 가구 놓기 (4-3). 같은 가구도 보유 수량만큼 놓을 수 있다.
+  onFurniturePressed() {
+    const owned = getOwnedItems('furniture');
+    if (owned.length === 0) {
+      this.suggestShop('가지고 있는 가구가 없어요.\n상점에서 가구를 살 수 있어요.', 'furniture');
+      return;
+    }
+    const left = (item) => state.getItemCount(item.id) - state.countPlacedFurniture(item.id);
+    const entries = owned.map((item) => ({ item, note: left(item) > 0 ? `${left(item)}개 남음` : '모두 놓음' }));
+    showItemPicker(this, '어떤 가구를 놓을까요?', entries, (item) => {
+      if (left(item) <= 0) {
+        this.react('normal', `${item.name}${josa(item.name, '은', '는')}\n모두 방에 놓았어요.`);
+        return;
+      }
+      // 여러 개를 놓아도 겹쳐 보이지 않게 조금씩 비켜 놓는다
+      const shift = (state.room.furniture.length % 5) * 30;
+      this.addFurniturePiece(state.placeFurniture(item.id, FURNITURE_START.x + shift, FURNITURE_START.y + shift));
+      this.react('happy', '끌어서 옮기고,\n누르면 보관할 수 있어요.');
+    });
+  }
+
+  // 놓인 가구 하나를 그리고, 끌면 옮기고(4-4), 누르면 보관할지 묻는다
+  addFurniturePiece(placed) {
+    const piece = createFurniture(this, placed.x, placed.y, placed.id);
+    piece.on('dragstart', () => this.children.bringToTop(piece));
+    piece.on('drag', (pointer, x, y) => {
+      const pos = clampFurniture(x, y);
+      piece.setPosition(pos.x, pos.y);
+    });
+    piece.on('dragend', (pointer) => {
+      if (pointer.getDistance() < TAP_DISTANCE) {
+        piece.setPosition(placed.x, placed.y);
+        this.confirmStore(placed, piece);
+        return;
+      }
+      state.moveFurniture(placed, piece.x, piece.y);
+    });
+  }
+
+  confirmStore(placed, piece) {
+    const { name } = ITEMS.find((item) => item.id === placed.id);
+    showConfirm(this, `${name}${josa(name, '을', '를')} 보관할까요?\n보관한 가구는 [꾸미기] → [가구]에서\n다시 놓을 수 있어요.`, {
+      primaryLabel: '보관하기',
+      secondaryLabel: '닫기',
+      onPrimary: () => {
+        state.storeFurniture(placed);
+        piece.destroy();
+      },
+      onSecondary: () => {},
     });
   }
 

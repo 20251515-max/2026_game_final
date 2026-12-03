@@ -36,16 +36,17 @@ export function showMessage(scene, message, onClose) {
   return layer;
 }
 
-// 여러 갈래 중 하나를 고르는 창. options: [{ label, onClick }] (최대 3개), 아래에 [닫기]
+// 여러 갈래 중 하나를 고르는 창. options: [{ label, onClick }] (최대 4개), 아래에 [닫기]
 export function showMenu(scene, message, options) {
   const layer = createWindow(scene, message);
   const y = CONFIG.height / 2 + 20;
+  const gap = Math.min(200, 600 / options.length); // 4개여도 창 안에 들어가게 좁힌다
   options.forEach((option, i) => {
-    const x = CONFIG.width / 2 + (i - (options.length - 1) / 2) * 200;
+    const x = CONFIG.width / 2 + (i - (options.length - 1) / 2) * gap;
     layer.add(createButton(scene, x, y, option.label, () => {
       layer.destroy();
       option.onClick();
-    }, { width: 180 }));
+    }, { width: gap - 20 }));
   });
   layer.add(createButton(scene, CONFIG.width / 2, y + 95, '닫기', () => layer.destroy(), { primary: false }));
   return layer;
