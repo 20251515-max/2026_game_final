@@ -1,0 +1,34 @@
+import { CONFIG } from './config/gameConfig.js';
+import { state } from './systems/state.js';
+import { TitleScene } from './scenes/TitleScene.js';
+import { VillageScene } from './scenes/VillageScene.js';
+import { AdoptionScene } from './scenes/AdoptionScene.js';
+import { HomeScene } from './scenes/HomeScene.js';
+import { MinigameCenterScene } from './scenes/MinigameCenterScene.js';
+import { MochiFactoryScene } from './scenes/MochiFactoryScene.js';
+import { ResultScene } from './scenes/ResultScene.js';
+
+const gameConfig = {
+  type: Phaser.AUTO,
+  parent: 'game',
+  width: CONFIG.width,
+  height: CONFIG.height,
+  backgroundColor: '#B9E3F5',
+  dom: { createContainer: true }, // 이름 입력 칸
+  scale: {
+    mode: Phaser.Scale.FIT,
+    autoCenter: Phaser.Scale.CENTER_BOTH,
+  },
+  scene: [TitleScene, VillageScene, AdoptionScene, HomeScene, MinigameCenterScene, MochiFactoryScene, ResultScene],
+};
+
+state.load();
+
+// 글꼴(Jua)을 불러온 뒤 시작한다. 3초 안에 못 불러오면 기본 글꼴로 시작한다.
+window.addEventListener('load', () => {
+  const fontReady = document.fonts.load('26px Jua');
+  const timeout = new Promise((resolve) => setTimeout(resolve, 3000));
+  Promise.race([fontReady, timeout])
+    .catch(() => {})
+    .then(() => new Phaser.Game(gameConfig));
+});

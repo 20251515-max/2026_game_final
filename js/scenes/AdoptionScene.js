@@ -1,0 +1,143 @@
+import { CONFIG } from '../config/gameConfig.js';
+import { ANIMALS, getAnimal } from '../data/animalData.js';
+import { state } from '../systems/state.js';
+import { COLORS, CSS_COLORS, FONT, FONT_SIZE, addText } from '../ui/theme.js';
+import { createButton, makePressable } from '../ui/button.js';
+import { createTopBar } from '../ui/topBar.js';
+import { showMessage } from '../ui/popup.js';
+import { createAnimal } from '../ui/animalView.js';
+
+export class AdoptionScene extends Phaser.Scene {
+  constructor() {
+    super('AdoptionScene');
+  }
+
+  create() {
+    createTopBar(this, () => this.scene.start('VillageScene'));
+    this.layer = this.add.container(0, 0);
+    this.nameInput = null;
+    this.showSelect();
+  }
+
+  clearLayer() {
+    this.layer.removeAll(true);
+    if (this.nameInput) {
+      this.nameInput.destroy();
+      this.nameInput = null;
+    }
+  }
+
+  // 동물 고르기 (입양 후에는 구경만)
+  showSelect() {
+    this.clearLayer();
+    const { width } = CONFIG;
+    const adopted = state.animal;
+    let selectedId = null;
+
+    this.layer.add(addText(this, width / 2, 150, '입양소', 'title'));
+    this.layer.add(addText(this, width / 2, 200,
+      adopted ? '마을의 다른 동물 친구들을 구경해 보세요' : '함께 지낼 동물 친구를 골라 주세요', 'body'));
+
+    const cards = ANIMALS.map((animal, i) => {
+      const card = this.add.container(width / 2 + (i - 1) * 300, 390);
+      const frame = this.add.graphics();
+      card.add(frame);
+      card.add(createAnimal(this, 0, 0, animal.id, { scale: 0.7 }));
+      const isMine = adopted && adopted.species === animal.id;
+      card.add(addText(this, 0, 105, isMine ? `우리 친구 ${adopted.name}` : animal.name, 'body'));
+      const check = addText(this, 0, -140, '✓ 선택', 'small').setVisible(false);
+      card.add(check);
+
+      card.drawFrame = (selected) => {
+        frame.clear();
+        frame.fillStyle(COLORS.cream, 1);
+        frame.fillRoundedRect(-125, -150, 250, 300, 20);
+        frame.lineStyle(selected ? 8 : 3, selected ? COLORS.green : COLORS.brown, 1);
+        frame.strokeRoundedRect(-125, -150, 250, 300, 20);
+        check.setVisible(selected);
+      };
+      card.drawFrame(false);
+
+      if (!adopted) {
+        makePressable(card, 250, 300, () => {
+          selectedId = animal.id;
+          cards.forEach((c, j) => c.drawFrame(ANIMALS[j].id === selectedId));
+          confirm.setAlpha(1);
+        });
+      }
+      this.layer.add(card);
+      return card;
+    });
+
+    if (adopted) {
+      this.layer.add(createButton(this, width / 2, 630, '추가 입양', () => {
+        showMessage(this, '지금은 한 마리만 키울 수 있어요.\n추후 더 많은 친구를 입양할 수 있어요.');
+      }, { width: 300, lockText: '추후 구현 예정' }));
+      return;
+    }
+
+    const confirm = createButton(this, width / 2, 630, '이 친구로 할래요', () => {
+      if (!selectedId) {
+        showMessage(this, '먼저 동물 친구를 골라 주세요.');
+        return;
+      }
+      this.showNaming(selectedId);
+    }, { width: 300 });
+    confirm.setAlpha(0.5);
+    this.layer.add(confirm);
+  }
+
+  // 이름 짓기
+  showNaming(speciesId) {
+    this.clearLayer();
+    const { width } = CONFIG;
+    const max = CONFIG.nameMaxLength;
+
+    this.layer.add(createAnimal(this, width / 2, 280, speciesId, { scale: 0.9, mood: 'happy' }));
+    this.layer.add(addText(this, width / 2, 420, `${getAnimal(speciesId).name}의 이름을 지어 주세요 (최대 ${max}글자)`, 'body'));
+
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.maxLength = max;
+    input.placeholder = '이름';
+    input.style.cssText = `width:360px;height:64px;box-sizing:border-box;font-family:${FONT};font-size:${FONT_SIZE.body}px;`
+      + `text-align:center;color:${CSS_COLORS.brown};background:${CSS_COLORS.cream};`
+      + `border:3px solid ${CSS_COLORS.brown};border-radius:16px;outline:none;`;
+    this.nameInput = this.add.dom(width / 2, 490, input);
+
+    const hint = addText(this, width / 2, 548, '', 'small');
+    this.layer.add(hint);
+
+    const submit = () => {
+      const name = input.value.trim();
+      if (name.length === 0) {
+        hint.setText('⚠ 이름을 입력해 주세요');
+        return;
+      }
+      if (Array.from(name).length > max) {
+        hint.setText(`⚠ 이름은 ${max}글자까지 지을 수 있어요`);
+        return;
+      }
+      // 입력 칸은 캔버스 위에 떠 있어 팝업에 가려지지 않으므로 먼저 없앤다
+      this.nameInput.destroy();
+      this.nameInput = null;
+      state.adopt(speciesId, name);
+      showMessage(this, `${name}${withParticle(name)} 가족이 되었어요!\n이제 마을의 모든 곳을 이용할 수 있어요.`,
+        () => this.scene.start('VillageScene'));
+    };
+
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.isComposing) submit();
+    });
+
+    this.layer.add(createButton(this, width / 2 - 140, 640, '다시 고르기', () => this.showSelect(), { width: 240, primary: false }));
+    this.layer.add(createButton(this, width / 2 + 140, 640, '입양하기', submit, { width: 240 }));
+  }
+}
+
+// 받침이 있으면 '과', 없으면 '와'. 한글이 아니면 '와(과)'
+function withParticle(name) {
+  const code = name.charCodeAt(name.length - 1);
+  if (code < 0xac00 || code > 0xd7a3) return '와(과)';
+  return (code - 0xac00) % 28 === 0 ? '와' : '과';
+}

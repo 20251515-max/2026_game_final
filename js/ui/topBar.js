@@ -1,0 +1,32 @@
+import { CONFIG, getStage } from '../config/gameConfig.js';
+import { state } from '../systems/state.js';
+import { COLORS, addText } from './theme.js';
+import { createButton } from './button.js';
+
+export const TOP_BAR_HEIGHT = 104;
+
+// 상단 바: 왼쪽 [마을로], 가운데 이름·성장 단계(입양 전에는 안내), 오른쪽 포인트
+// onBack이 없으면 [마을로] 버튼을 숨긴다
+export function createTopBar(scene, onBack = null) {
+  const bar = scene.add.container(0, 0).setDepth(500);
+
+  const bg = scene.add.graphics();
+  bg.fillStyle(COLORS.cream, 1);
+  bg.fillRect(0, 0, CONFIG.width, TOP_BAR_HEIGHT);
+  bg.lineStyle(4, COLORS.brown, 1);
+  bg.lineBetween(0, TOP_BAR_HEIGHT, CONFIG.width, TOP_BAR_HEIGHT);
+  bar.add(bg);
+
+  if (onBack) {
+    bar.add(createButton(scene, 100, TOP_BAR_HEIGHT / 2, '마을로', onBack, { width: 170, primary: false }));
+  }
+
+  const animal = state.animal;
+  const center = animal
+    ? `${animal.name} · ${animal.stage}단계 ${getStage(animal.stage).label}`
+    : '입양소에서 동물 친구를 만나 보세요!';
+  bar.add(addText(scene, CONFIG.width / 2, TOP_BAR_HEIGHT / 2, center, 'body'));
+
+  bar.add(addText(scene, CONFIG.width - 30, TOP_BAR_HEIGHT / 2, `포인트 ${state.points}P`, 'body').setOrigin(1, 0.5));
+  return bar;
+}

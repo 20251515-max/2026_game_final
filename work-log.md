@@ -48,3 +48,18 @@
 - 수정한 파일: spec.md, design.md, prompt.txt, work-log.md
 - 판단 근거: 규칙(흐름, 팝업 문구, 일시 정지, 포인트 처리)은 spec.md에, 보이는 모습(말풍선 색, 상단 바, 팝업 창)은 design.md에 나눠 적어 두 문서의 역할을 유지함
 
+## 2026-12-04 00:25
+- 요청 요약: 첫 프로토타입(시작 화면~모찌 공장~마을 복귀)의 구현 범위, 생성할 파일, 테스트 방법 정리 (코드 작성 없음)
+- 수정한 파일: prompt.txt, work-log.md
+- 판단 근거: 사용자가 계획 확인 후 구현하자고 했으므로 파일을 만들지 않고, 명세에 없는 결정(오답 판매 처리, 저장 포함 여부, 이름 규칙)은 질문으로 남김
+
+## 2026-12-04 00:36
+- 요청 요약: 오답 판매 처리·저장 범위·이름 규칙을 spec.md에 반영하고, 첫 프로토타입(시작 화면 → 마을 → 입양·이름 짓기 → 미니게임 센터 → 모찌 공장 → 결과 → 마을) 구현
+- 수정한 파일: spec.md, index.html, css/style.css, js/main.js, js/config/gameConfig.js, js/data/animalData.js, js/data/minigameData.js, js/data/mochiData.js, js/systems/state.js, js/ui/theme.js, js/ui/button.js, js/ui/popup.js, js/ui/topBar.js, js/ui/animalView.js, js/ui/mochiView.js, js/scenes/TitleScene.js, js/scenes/VillageScene.js, js/scenes/AdoptionScene.js, js/scenes/HomeScene.js, js/scenes/MinigameCenterScene.js, js/scenes/MochiFactoryScene.js, js/scenes/ResultScene.js, prompt.txt, work-log.md
+- 판단 근거: 수치는 gameConfig, 동물·미니게임·재료는 data 파일, 겉모습은 animalView·mochiView에 모아 확장과 이미지 교체가 한 곳에서 되도록 했고, 헤드리스 Chrome으로 화면·클릭·보상 지급을 확인함
+
+## 2026-12-04 00:39
+- 요청 요약: 사용자가 첫 프로토타입이 잘 동작하는 것을 확인함
+- 수정한 파일: prompt.txt, work-log.md
+- 판단 근거: 확인 보고만 있어 코드는 수정하지 않음
+
