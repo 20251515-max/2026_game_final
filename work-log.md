@@ -163,3 +163,13 @@
 - 요청 요약: 3-3 씻기기 구현 (비누 1개 사용, 청결 +30, 경험치 +10, 표정·말풍선 반응, 청결 100이면 거절, 비누가 없으면 상점 안내)
 - 수정한 파일: js/scenes/HomeScene.js, tasks.md, prompt.txt, work-log.md
 - 판단 근거: 먹이 주기와 규칙이 같아 care.js의 useConsumable을 그대로 쓰고, 우리 집의 먹이 주기 코드를 문구만 다른 돌봄 목록(CONSUMABLE_CARE)으로 묶어 씻기기를 한 항목으로 추가함
+
+## 2026-12-04 02:06
+- 요청 요약: 3-3 씻기기 구현 요청 (같은 요청이 한 번 더 들어옴)
+- 수정한 파일: prompt.txt, work-log.md (코드 수정 없음)
+- 판단 근거: 바로 앞에서 구현·테스트하고 tasks.md에 체크까지 마친 상태임을 확인해 중복 수정하지 않음
+
+## 2026-12-04 02:08
+- 요청 요약: 3-4 놀아 주기 구현 (장난감 선택, 장난감은 줄지 않음, 행복 +20·포만감 −10·청결도 −10·경험치 +5, 포만감·청결도 20 미만이면 거절, 행복 최대여도 놀이 가능)
+- 수정한 파일: js/config/gameConfig.js, js/systems/state.js, js/systems/care.js, js/scenes/HomeScene.js, tasks.md, prompt.txt, work-log.md
+- 판단 근거: 놀이 가능 기준값은 gameConfig에 두고, applyCare에서 아이템 차감을 선택으로 바꿔 장난감이 줄지 않게 했으며, 변화량 글자가 길어져 상태 판과 겹치는 것만 바로 고치고 세부 표정 구분은 추후 개선 사항에 기록함

@@ -90,7 +90,8 @@ export const state = {
 
   // 돌봄 결과를 반영한다. 수치는 0~최대치 안에서만 바뀐다. 실제로 바뀐 양을 돌려준다.
   // 사용 가능 여부는 systems/care.js에서 먼저 확인한다
-  applyCare(statChanges, xp, usedItemId) {
+  // consumedItemId: 쓰면 줄어드는 아이템(음식, 비누)일 때만 준다. 장난감은 줄지 않는다.
+  applyCare(statChanges, xp, consumedItemId = null) {
     const animal = this.animal;
     const changed = {};
     for (const [key, amount] of Object.entries(statChanges)) {
@@ -99,7 +100,7 @@ export const state = {
       changed[key] = animal.stats[key] - before;
     }
     animal.xp += xp;
-    data.inventory[usedItemId] -= 1;
+    if (consumedItemId) data.inventory[consumedItemId] -= 1;
     save();
     return changed;
   },

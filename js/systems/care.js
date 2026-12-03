@@ -25,3 +25,21 @@ export function useConsumable(item) {
   const stats = state.applyCare(effect.stats, effect.xp, item.id);
   return { stats, xp: effect.xp };
 }
+
+// 놀아 주기를 할 수 없는 이유: 'hungry'(포만감 부족) | 'dirty'(청결도 부족) | null
+// 최대치 규칙은 적용하지 않는다. 행복도가 최대여도 조건만 맞으면 놀 수 있다.
+export function getPlayBlock() {
+  const stats = state.animal.stats;
+  const min = CONFIG.care.playMinStats;
+  if (stats.satiety < min.satiety) return 'hungry';
+  if (stats.cleanliness < min.cleanliness) return 'dirty';
+  return null;
+}
+
+// 장난감으로 놀아 준다. 장난감은 줄지 않는다. 할 수 없으면 null, 놀았으면 실제 변화량 { stats, xp }
+export function playWith(item) {
+  if (getPlayBlock() || state.getItemCount(item.id) <= 0) return null;
+  const effect = getCategory(item.category).effect;
+  const stats = state.applyCare(effect.stats, effect.xp);
+  return { stats, xp: effect.xp };
+}

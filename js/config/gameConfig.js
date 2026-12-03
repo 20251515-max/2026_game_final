@@ -30,6 +30,7 @@ export const CONFIG = {
   care: {
     statMax: 100,
     initialStats: { satiety: 70, cleanliness: 70, happiness: 70 },
+    playMinStats: { satiety: 20, cleanliness: 20 }, // 놀아 주기 가능 조건: 이 값 이상일 때만 놀 수 있다
   },
 
   minigames: {

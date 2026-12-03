@@ -1,6 +1,6 @@
 import { CONFIG, getStage } from '../config/gameConfig.js';
 import { state } from '../systems/state.js';
-import { getOwnedItems, isCareFull, useConsumable } from '../systems/care.js';
+import { getOwnedItems, isCareFull, useConsumable, getPlayBlock, playWith } from '../systems/care.js';
 import { CSS_COLORS, addText } from '../ui/theme.js';
 import { createButton } from '../ui/button.js';
 import { createTopBar } from '../ui/topBar.js';
@@ -12,7 +12,7 @@ import { createBubble } from '../ui/bubbleView.js';
 import { showItemPicker } from '../ui/itemPicker.js';
 import { josa } from '../utils/korean.js';
 
-const PLANNED = ['놀아 주기', '꾸미기'];
+const PLANNED = ['꾸미기'];
 const BASE_MOOD = 'happy';
 const REACTION_TIME = 2000; // 표정과 말풍선이 보이는 시간(ms)
 
@@ -41,6 +41,12 @@ const CONSUMABLE_CARE = [
   },
 ];
 
+// 놀아 주기 거절 말풍선 (spec.md: 배고프거나 씻고 싶다는 표정과 말풍선으로 거절)
+const PLAY_REFUSAL = {
+  hungry: '배고파요…\n먼저 밥을 먹고 싶어요.',
+  dirty: '몸이 끈적끈적해요…\n먼저 씻고 싶어요.',
+};
+
 export class HomeScene extends Phaser.Scene {
   constructor() {
     super('HomeScene');
@@ -62,8 +68,9 @@ export class HomeScene extends Phaser.Scene {
     CONSUMABLE_CARE.forEach((care, i) => {
       createButton(this, buttonX(i), 630, care.label, () => this.onCarePressed(care), { width: 230 });
     });
+    createButton(this, buttonX(CONSUMABLE_CARE.length), 630, '놀아 주기', () => this.onPlayPressed(), { width: 230 });
     PLANNED.forEach((label, i) => {
-      createButton(this, buttonX(CONSUMABLE_CARE.length + i), 630, label, () => {
+      createButton(this, buttonX(CONSUMABLE_CARE.length + 1 + i), 630, label, () => {
         showMessage(this, '돌봄과 꾸미기 기능은 추후 구현 예정이에요.');
       }, { width: 230, lockText: '추후 구현 예정' });
     });
@@ -92,6 +99,32 @@ export class HomeScene extends Phaser.Scene {
     this.showGain(care.gainText(result));
   }
 
+  // 장난감이 없으면 상점 안내, 배고프거나 씻고 싶으면 거절, 아니면 장난감 고르는 창
+  onPlayPressed() {
+    const toys = getOwnedItems('toy');
+    if (toys.length === 0) {
+      showMessage(this, '가지고 있는 장난감이 없어요.\n마을의 상점에서 장난감을 살 수 있어요.');
+      return;
+    }
+    const block = getPlayBlock();
+    if (block) {
+      this.react('sad', PLAY_REFUSAL[block]);
+      return;
+    }
+    const entries = toys.map((item) => ({ item, count: state.getItemCount(item.id) }));
+    showItemPicker(this, '무엇으로 놀아 줄까요?', entries, (item) => this.play(item));
+  }
+
+  play(item) {
+    const result = playWith(item);
+    if (!result) return;
+    const { happiness, satiety, cleanliness } = result.stats;
+    this.refreshStatus();
+    this.react('happy', `신나요! ${item.name} 놀이 재미있어요!`);
+    // 포만감이 줄면 화면의 배고픔은 그만큼 늘어난다
+    this.showGain(`행복 +${happiness}  ·  배고픔 +${-satiety}  ·  청결 −${-cleanliness}  ·  경험치 +${result.xp}`);
+  }
+
   refreshStatus() {
     this.statusPanel.destroy();
     this.statusPanel = createStatusPanel(this, 30, 122, state.animal);
@@ -116,7 +149,7 @@ export class HomeScene extends Phaser.Scene {
 
   // 수치 변화량이 동물 위로 떠올랐다가 사라진다
   showGain(text) {
-    const gain = addText(this, CONFIG.width / 2, 200, text, 'body').setStroke(CSS_COLORS.cream, 6);
-    this.tweens.add({ targets: gain, y: 160, alpha: 0, delay: 1000, duration: 800, onComplete: () => gain.destroy() });
+    const gain = addText(this, 860, 190, text, 'body').setStroke(CSS_COLORS.cream, 6);
+    this.tweens.add({ targets: gain, y: 150, alpha: 0, delay: 1000, duration: 800, onComplete: () => gain.destroy() });
   }
 }
