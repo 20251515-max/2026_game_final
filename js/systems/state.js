@@ -12,6 +12,8 @@ function createDefault() {
     unlockedGames: MINIGAMES.filter((g) => g.unlockStage <= 1).map((g) => g.id),
     // 보유 아이템 { 아이템 id: 개수 }. 기본 벽지·바닥은 처음부터 1개씩 갖고 있다.
     inventory: Object.fromEntries(ITEMS.filter((item) => item.isDefault).map((item) => [item.id, 1])),
+    // 우리 집에 적용한 벽지·바닥. 처음에는 기본 벽지·바닥
+    room: { wallpaper: 'wall_basic', floor: 'floor_basic' },
   };
 }
 
@@ -78,6 +80,16 @@ export const state = {
     const opened = unlockGamesUpTo(stage);
     save();
     return opened;
+  },
+
+  get room() {
+    return data.room;
+  },
+
+  // 벽지·바닥 바꾸기 (무료). part: 'wallpaper' | 'floor'. 가지고 있는지는 장면에서 보유 목록으로만 고르게 해 보장한다.
+  setRoomItem(part, itemId) {
+    data.room = { ...data.room, [part]: itemId };
+    save();
   },
 
   // 의상은 한 번에 1개만 입는다. null이면 벗는다. 가지고 있는지는 장면에서 보유 목록으로만 고르게 해 보장한다.

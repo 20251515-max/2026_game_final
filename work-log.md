@@ -183,3 +183,8 @@
 - 요청 요약: 돌봄 아이템이 없을 때 [상점으로 이동] 버튼으로 상점의 해당 탭 열기, 4-1 의상 착용(보유 의상 입기·벗기기, 저장)
 - 수정한 파일: js/scenes/HomeScene.js, js/scenes/ShopScene.js, js/systems/state.js, js/ui/itemPicker.js, js/ui/animalView.js, js/ui/outfitView.js(새로 만듦), tasks.md, prompt.txt, work-log.md
 - 판단 근거: 상점은 시작할 때 분류를 받도록만 바꿔 기존 진입은 그대로 두고, 의상 그림은 outfitView 한 곳에서 몸 뒤(망토)·앞(리본·모자)으로 나눠 그려 이미지 교체에 대비함. 의상은 한 마리 데이터의 outfit 하나로 저장해 한 번에 1개만 입게 함
+
+## 2026-12-04 02:50
+- 요청 요약: 4-2 벽지·바닥 변경 (보유한 벽지·바닥을 무료로 골라 우리 집에 적용, 적용 상태 저장)
+- 수정한 파일: js/systems/state.js, js/ui/roomView.js, js/ui/itemView.js, js/ui/popup.js, js/scenes/HomeScene.js, tasks.md, prompt.txt, work-log.md
+- 판단 근거: 적용 상태는 아이디별 데이터의 room에 저장하고(예전 저장은 기본 벽지·바닥으로 채워짐), 방 그림은 상점 아이콘과 같은 색·무늬 정보를 roomView에서 반복해 그려 이미지 교체 시 한 파일만 고치게 함. [꾸미기]에 의상·벽지·바닥 메뉴를 둠

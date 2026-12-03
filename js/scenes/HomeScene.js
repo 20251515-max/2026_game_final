@@ -6,7 +6,7 @@ import { getOwnedItems, isCareFull, useConsumable, getPlayBlock, playWith } from
 import { CSS_COLORS, addText } from '../ui/theme.js';
 import { createButton } from '../ui/button.js';
 import { createTopBar } from '../ui/topBar.js';
-import { showMessage, showConfirm } from '../ui/popup.js';
+import { showMessage, showConfirm, showMenu } from '../ui/popup.js';
 import { createAnimal, STAGE_SCALE } from '../ui/animalView.js';
 import { drawRoom } from '../ui/roomView.js';
 import { createStatusPanel } from '../ui/statusView.js';
@@ -48,6 +48,12 @@ const PLAY_REFUSAL = {
   dirty: '몸이 끈적끈적해요…\n먼저 씻고 싶어요.',
 };
 
+// 꾸미기에서 바꿀 수 있는 방의 부분
+const ROOM_PARTS = [
+  { key: 'wallpaper', category: 'wallpaper', label: '벽지', pickTitle: '어떤 벽지로 바꿀까요?' },
+  { key: 'floor', category: 'floor', label: '바닥', pickTitle: '어떤 바닥으로 바꿀까요?' },
+];
+
 export class HomeScene extends Phaser.Scene {
   constructor() {
     super('HomeScene');
@@ -57,7 +63,7 @@ export class HomeScene extends Phaser.Scene {
     const { width } = CONFIG;
     const animal = state.animal;
 
-    drawRoom(this);
+    this.roomView = drawRoom(this, state.room);
 
     createTopBar(this, () => this.scene.start('VillageScene'));
     this.statusPanel = createStatusPanel(this, 30, 122, animal);
@@ -71,7 +77,7 @@ export class HomeScene extends Phaser.Scene {
       createButton(this, buttonX(i), 630, care.label, () => this.onCarePressed(care), { width: 230 });
     });
     createButton(this, buttonX(CONSUMABLE_CARE.length), 630, '놀아 주기', () => this.onPlayPressed(), { width: 230 });
-    createButton(this, buttonX(CONSUMABLE_CARE.length + 1), 630, '꾸미기', () => this.onDressPressed(), { width: 230 });
+    createButton(this, buttonX(CONSUMABLE_CARE.length + 1), 630, '꾸미기', () => this.onDecoratePressed(), { width: 230 });
   }
 
   // 필요한 아이템이 없을 때: 안내와 함께 상점의 그 분류 탭으로 바로 갈 수 있게 한다
@@ -133,6 +139,27 @@ export class HomeScene extends Phaser.Scene {
     // 포만감이 줄면 화면의 배고픔은 그만큼 늘어난다
     this.showGain(`행복 +${happiness}  ·  배고픔 +${-satiety}  ·  청결 −${-cleanliness}  ·  경험치 +${result.xp}`);
     if (result.growth) this.celebrate(result.growth);
+  }
+
+  // 꾸미기: 의상, 벽지, 바닥 중 고른다
+  onDecoratePressed() {
+    showMenu(this, '무엇을 꾸밀까요?', [
+      { label: '의상', onClick: () => this.onDressPressed() },
+      ...ROOM_PARTS.map((part) => ({ label: part.label, onClick: () => this.onRoomPressed(part) })),
+    ]);
+  }
+
+  // 벽지·바닥 바꾸기 (4-2). 가진 것 중에서 무료로 바꾼다. 기본 벽지·바닥은 처음부터 가지고 있다.
+  onRoomPressed(part) {
+    const applied = state.room[part.key];
+    const entries = getOwnedItems(part.category)
+      .map((item) => ({ item, note: item.id === applied ? '✓ 쓰는 중' : '바꾸기' }));
+    showItemPicker(this, part.pickTitle, entries, (item) => {
+      state.setRoomItem(part.key, item.id);
+      this.roomView.destroy();
+      this.roomView = drawRoom(this, state.room);
+      this.react('happy', '방이 새로워졌어요!');
+    });
   }
 
   // 의상 입히기·벗기기 (4-1). 가진 의상 중에서만 고를 수 있고, 한 번에 1개만 입는다.

@@ -36,6 +36,21 @@ export function showMessage(scene, message, onClose) {
   return layer;
 }
 
+// 여러 갈래 중 하나를 고르는 창. options: [{ label, onClick }] (최대 3개), 아래에 [닫기]
+export function showMenu(scene, message, options) {
+  const layer = createWindow(scene, message);
+  const y = CONFIG.height / 2 + 20;
+  options.forEach((option, i) => {
+    const x = CONFIG.width / 2 + (i - (options.length - 1) / 2) * 200;
+    layer.add(createButton(scene, x, y, option.label, () => {
+      layer.destroy();
+      option.onClick();
+    }, { width: 180 }));
+  });
+  layer.add(createButton(scene, CONFIG.width / 2, y + 95, '닫기', () => layer.destroy(), { primary: false }));
+  return layer;
+}
+
 // 두 개의 선택지가 있는 확인 팝업. 왼쪽이 주 버튼.
 export function showConfirm(scene, message, { primaryLabel, secondaryLabel, onPrimary, onSecondary }) {
   const layer = createWindow(scene, message);

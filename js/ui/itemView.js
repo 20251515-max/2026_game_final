@@ -42,6 +42,11 @@ const ITEM_STYLE = {
   cape: { shape: 'cape', color: 0xe8505b, accent: 0xf6b53d },
 };
 
+// 아이템의 색·무늬 정보 (우리 집 벽지·바닥을 그릴 때도 같은 색을 쓴다)
+export function getItemStyle(itemId) {
+  return ITEM_STYLE[itemId];
+}
+
 // (x, y)를 가운데로 약 90×90 크기의 아이콘을 그린다
 export function drawItemIcon(scene, x, y, itemId) {
   const style = ITEM_STYLE[itemId];
