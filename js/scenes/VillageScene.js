@@ -1,8 +1,9 @@
 import { state } from '../systems/state.js';
+import { accounts } from '../systems/accounts.js';
 import { addText, drawLock } from '../ui/theme.js';
-import { makePressable } from '../ui/button.js';
-import { createTopBar } from '../ui/topBar.js';
-import { showMessage } from '../ui/popup.js';
+import { createButton, makePressable } from '../ui/button.js';
+import { createTopBar, TOP_BAR_HEIGHT } from '../ui/topBar.js';
+import { showMessage, showConfirm } from '../ui/popup.js';
 import { drawVillageBackground, createBuildingView } from '../ui/villageView.js';
 
 // 마을 건물. 장면이 없는 건물은 "추후 구현 예정" 안내를 띄운다.
@@ -20,7 +21,9 @@ export class VillageScene extends Phaser.Scene {
 
   create() {
     drawVillageBackground(this);
-    createTopBar(this);
+    // 상단 바 왼쪽(다른 화면의 [마을로] 자리)에 [게임 종료]
+    const topBar = createTopBar(this);
+    topBar.add(createButton(this, 100, TOP_BAR_HEIGHT / 2, '게임 종료', () => this.confirmQuit(), { width: 170, primary: false }));
 
     BUILDINGS.forEach((b) => this.createBuilding(b));
 
@@ -33,6 +36,19 @@ export class VillageScene extends Phaser.Scene {
       state.markVillageVisited();
       showMessage(this, '동물마을에 온 것을 환영해요!\n먼저 입양소에서 함께 지낼 동물 친구를 만나 보세요.');
     }
+  }
+
+  // 저장하고 시작 화면으로 간다. 다른 사용자는 시작 화면 → [시작하기]에서 고른다.
+  confirmQuit() {
+    showConfirm(this, '게임을 끝내고 시작 화면으로 갈까요?\n지금까지의 진행 상황은 저장되어 있어요.', {
+      primaryLabel: '끝낼래요',
+      secondaryLabel: '그만둘래요',
+      onPrimary: () => {
+        accounts.logout();
+        this.scene.start('TitleScene');
+      },
+      onSecondary: () => {},
+    });
   }
 
   createBuilding(b) {

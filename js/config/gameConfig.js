@@ -15,6 +15,8 @@ export const CONFIG = {
   user: {
     idMaxLength: 10,
     maxUsers: 8, // 한 기기에 만들 수 있는 아이디 수
+    pinLength: 4, // 숫자 비밀번호 자릿수
+    hintMaxLength: 20, // 비밀번호 힌트 글자 수
   },
 
   // label: 화면에 보이는 이름 (Lv.1 아기 / Lv.2 어린 / Lv.3 어른 동물)

@@ -109,17 +109,37 @@
 - 수정한 파일: js/systems/care.js(새로 만듦), js/systems/state.js, js/ui/itemPicker.js(새로 만듦), js/ui/animalView.js, js/scenes/HomeScene.js, tasks.md, prompt.txt, work-log.md
 - 판단 근거: 돌봄 규칙은 care.js, 저장은 state.js, 그림은 ui 파일로 나누고 효과 수치는 itemData의 분류 효과를 그대로 읽어 3-3 씻기기에서도 같은 함수를 쓸 수 있게 함
 
-## 2026-12-04 01:35
+## 2026-12-04 01:21 (추정)
 - 요청 요약: Local Storage에서 음식 수량을 비우는 방법 질문
 - 수정한 파일: prompt.txt, work-log.md (코드 수정 없음)
 - 판단 근거: inventory를 통째로 비우면 기본 벽지·바닥도 사라지므로 음식 수량만 0으로 바꾸는 방법을 안내함
 
-## 2026-12-04 01:45
+## 2026-12-04 01:24 (추정)
 - 요청 요약: 아이디별 저장(사용자 선택, 새 아이디, 중복 방지, 사용자 바꾸기, 기존 데이터 이전) 설계를 spec.md·tasks.md에 반영하고 수정할 파일 안내 (코드 수정 없음)
 - 수정한 파일: spec.md, tasks.md, prompt.txt, work-log.md
 - 판단 근거: 비밀번호 없는 로컬 이름표 방식으로 정하고, 나중에 서버 로그인으로 바꿀 수 있게 저장소 접근을 한 파일로 모으는 구조로 설계함. 저장 항목이 적은 지금 바꾸는 편이 안전해 3-3보다 앞에 둠
 
-## 2026-12-04 01:55
+## 2026-12-04 01:34 (추정)
 - 요청 요약: 3U-1 저장소 분리와 아이디별 저장, 사용자 선택 화면(아이디 고르기·만들기, 중복 방지, 최대 8개, 개인정보 대신 별명 안내)
 - 수정한 파일: js/systems/storage.js(새로 만듦), js/systems/accounts.js(새로 만듦), js/scenes/UserSelectScene.js(새로 만듦), js/systems/state.js, js/main.js, js/scenes/TitleScene.js, js/config/gameConfig.js, spec.md, tasks.md, prompt.txt, work-log.md
 - 판단 근거: localStorage 접근을 storage.js 한 곳으로 모아 서버 전환에 대비하고, 아이디 글자 대신 내부 번호를 저장 키로 써서 데이터가 섞이지 않게 했으며, 예전 저장 키는 3U-3 이전 전까지 읽지도 지우지도 않음
+
+## 2026-12-04 01:38 (추정)
+- 요청 요약: 3U-2 마을 상단 바에 [사용자 바꾸기]·[게임 종료] 추가 (확인 팝업, 저장 후 사용자 선택 화면·시작 화면으로 이동, 이전 사용자 데이터 비우기)
+- 수정한 파일: js/scenes/VillageScene.js, js/systems/accounts.js, js/systems/state.js, spec.md, tasks.md, prompt.txt, work-log.md
+- 판단 근거: 이동 전에 state.unload()로 마지막 저장 후 메모리를 기본값으로 비우고 저장 대상 아이디를 지워, 다음 사용자를 고르기 전에는 어떤 데이터도 다른 아이디에 저장될 수 없게 함
+
+## 2026-12-04 01:42
+- 요청 요약: work-log에 기록된 시각이 실제 시각보다 늦은 이유 질문
+- 수정한 파일: work-log.md, prompt.txt
+- 판단 근거: 시계를 확인하지 않고 짐작한 시각 4개를 테스트 기록의 실제 시각을 근거로 고치고 "(추정)"으로 표시함
+
+## 2026-12-04 01:47
+- 요청 요약: [사용자 바꾸기] 버튼을 빼고 [게임 종료]만 남기기, 아이디에 비밀번호 추가 (숫자 4자리, 힌트, 예전 아이디는 처음 들어갈 때 정하기)
+- 수정한 파일: js/systems/accounts.js, js/scenes/UserSelectScene.js, js/scenes/VillageScene.js, js/config/gameConfig.js, spec.md, tasks.md, prompt.txt, work-log.md
+- 판단 근거: 비밀번호를 확인해야만 데이터를 불러오도록 로그인 함수 안에서만 아이디를 고르게 했고, Live Server를 휴대폰(http)으로 열 때도 동작하도록 브라우저 암호화 기능 대신 간단한 해시를 써서 비밀번호 원문은 저장하지 않음
+
+## 2026-12-04 01:52
+- 요청 요약: 비밀번호를 선택 사항으로 변경 (정하고 싶으면 정하고, 아니면 전처럼 누르면 바로 들어가기)
+- 수정한 파일: js/systems/accounts.js, js/scenes/UserSelectScene.js, spec.md, tasks.md, prompt.txt, work-log.md
+- 판단 근거: 비밀번호 정하기 화면에 [비밀번호 없이] 버튼을 두고, 비밀번호 없는 아이디는 login()에서 바로 들어가게 해 예전 아이디도 강제 설정 없이 쓰도록 함. 쓰이지 않게 된 setPinAndLogin은 지움

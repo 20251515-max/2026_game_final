@@ -33,6 +33,14 @@ export const state = {
     data.animals = data.animals.map((a) => ({ xp: 0, stats: { ...CONFIG.care.initialStats }, ...a }));
   },
 
+  // 게임 종료 때 accounts.js가 부른다. 마지막으로 저장한 뒤 메모리를 비워
+  // 다음 사용자에게 이전 사용자의 데이터가 남지 않게 한다.
+  unload() {
+    if (userKey) save();
+    userKey = null;
+    data = createDefault();
+  },
+
   get points() {
     return data.points;
   },
