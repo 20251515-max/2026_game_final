@@ -31,6 +31,14 @@ export function drawFoundMark(scene, picture, { x, y, r }) {
   picture.add(mark);
 }
 
+// 오답 표시: 누른 자리에 ✕가 잠깐 보였다 사라진다 (그림 안 좌표)
+export function showWrongMark(scene, picture, x, y) {
+  const mark = scene.add.graphics({ x, y });
+  mark.lineStyle(7, MARK, 1).lineBetween(-16, -16, 16, 16).lineBetween(16, -16, -16, 16);
+  picture.add(mark);
+  scene.tweens.add({ targets: mark, alpha: 0, delay: 300, duration: 400, onComplete: () => mark.destroy() });
+}
+
 function star(g, cx, cy, outer, inner) {
   const points = [];
   for (let i = 0; i < 10; i++) {

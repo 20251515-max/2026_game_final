@@ -208,3 +208,8 @@
 - 요청 요약: 틀린 그림 찾기 출제 순서 변경 (등록된 문제를 모두 한 번씩 낸 뒤 다시 섞기, 같은 문제 연달아 금지), 실제 이미지 15~20세트 제작 계획을 tasks.md에 기록
 - 수정한 파일: js/systems/spotDeck.js(새로 만듦), js/systems/state.js, js/scenes/SpotDifferenceScene.js, js/data/spotData.js, spec.md, tasks.md, prompt.txt, work-log.md
 - 판단 근거: 새로고침해도 순서가 이어지도록 남은 문제 목록을 아이디별 데이터에 저장하고, 문제 목록에서 id를 읽어 섞으므로 spotData에 문제를 더하기만 하면 다음 차례부터 함께 나오게 함
+
+## 2026-12-04 03:27
+- 요청 요약: 5-3 틀린 그림 찾기 마무리 (오답 시 3초 차감과 즉각 피드백, 이미 찾은 곳 무시, 중도 포기 확인 팝업과 일시 정지, 중도 포기 시 보상 없음)
+- 수정한 파일: js/scenes/SpotDifferenceScene.js, js/ui/spotView.js, js/config/gameConfig.js, tasks.md, prompt.txt, work-log.md
+- 판단 근거: 감점 값은 gameConfig에 두고, 오답 ✕ 표시는 spotView에서 그리며, 중도 포기는 모찌 공장과 같은 문구·버튼·일시 정지 방식을 그대로 따라 미니게임끼리 동작을 맞춤
