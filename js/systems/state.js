@@ -37,7 +37,7 @@ export const state = {
     const saved = storage.loadUserData(key);
     data = saved ? { ...createDefault(), ...saved } : createDefault();
     // 상태 수치가 생기기 전에 입양한 동물에게 기본값을 채운다
-    data.animals = data.animals.map((a) => ({ xp: 0, stats: { ...CONFIG.care.initialStats }, ...a }));
+    data.animals = data.animals.map((a) => ({ xp: 0, stats: { ...CONFIG.care.initialStats }, outfit: null, ...a }));
     // 성장 단계와 열린 미니게임이 어긋난 저장 데이터를 맞춘다 (메모리에서만, 다음 저장 때 반영)
     if (data.animals[0]) unlockGamesUpTo(data.animals[0].stage);
   },
@@ -80,13 +80,19 @@ export const state = {
     return opened;
   },
 
+  // 의상은 한 번에 1개만 입는다. null이면 벗는다. 가지고 있는지는 장면에서 보유 목록으로만 고르게 해 보장한다.
+  setOutfit(itemId) {
+    this.animal.outfit = itemId;
+    save();
+  },
+
   markVillageVisited() {
     data.visitedVillage = true;
     save();
   },
 
   adopt(species, name) {
-    data.animals.push({ species, name, stage: 1, xp: 0, stats: { ...CONFIG.care.initialStats } });
+    data.animals.push({ species, name, stage: 1, xp: 0, stats: { ...CONFIG.care.initialStats }, outfit: null });
     save();
   },
 

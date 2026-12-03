@@ -16,11 +16,16 @@ export class ShopScene extends Phaser.Scene {
     super('ShopScene');
   }
 
+  // data.category: 처음 보여 줄 분류 탭 (예: 우리 집에서 [상점으로 이동]으로 왔을 때)
+  init(data) {
+    this.startCategory = data?.category ?? ITEM_CATEGORIES[0].id;
+  }
+
   create() {
     this.topBar = createTopBar(this, () => this.scene.start('VillageScene'));
     this.tabLayer = this.add.container(0, 0);
     this.listLayer = this.add.container(0, 0);
-    this.showCategory(ITEM_CATEGORIES[0].id);
+    this.showCategory(this.startCategory);
   }
 
   showCategory(categoryId) {

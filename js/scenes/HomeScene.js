@@ -6,7 +6,7 @@ import { getOwnedItems, isCareFull, useConsumable, getPlayBlock, playWith } from
 import { CSS_COLORS, addText } from '../ui/theme.js';
 import { createButton } from '../ui/button.js';
 import { createTopBar } from '../ui/topBar.js';
-import { showMessage } from '../ui/popup.js';
+import { showMessage, showConfirm } from '../ui/popup.js';
 import { createAnimal, STAGE_SCALE } from '../ui/animalView.js';
 import { drawRoom } from '../ui/roomView.js';
 import { createStatusPanel } from '../ui/statusView.js';
@@ -14,7 +14,6 @@ import { createBubble } from '../ui/bubbleView.js';
 import { showItemPicker } from '../ui/itemPicker.js';
 import { josa } from '../utils/korean.js';
 
-const PLANNED = ['꾸미기'];
 const BASE_MOOD = 'happy';
 const REACTION_TIME = 2000; // 표정과 말풍선이 보이는 시간(ms)
 
@@ -25,7 +24,7 @@ const CONSUMABLE_CARE = [
     label: '먹이 주기',
     fullMood: 'full',
     fullText: '배불러요!\n지금은 안 먹을래요.',
-    emptyText: '가지고 있는 음식이 없어요.\n마을의 상점에서 음식을 살 수 있어요.',
+    emptyText: '가지고 있는 음식이 없어요.\n상점에서 음식을 살 수 있어요.',
     pickTitle: '무엇을 먹일까요?',
     doneText: (item) => `냠냠! ${item.name}${josa(item.name, '이', '가')} 맛있어요!`,
     // 화면에서는 포만감 대신 배고픔으로 보여 준다 (포만감이 오른 만큼 배고픔이 줄어든다)
@@ -36,7 +35,7 @@ const CONSUMABLE_CARE = [
     label: '씻기기',
     fullMood: 'normal',
     fullText: '이미 깨끗해요!\n지금은 안 씻을래요.',
-    emptyText: '가지고 있는 비누가 없어요.\n마을의 상점에서 비누를 살 수 있어요.',
+    emptyText: '가지고 있는 비누가 없어요.\n상점에서 비누를 살 수 있어요.',
     pickTitle: '어떤 비누로 씻길까요?',
     doneText: () => '뽀득뽀득! 깨끗해졌어요!',
     gainText: (result) => `청결 +${result.stats.cleanliness}  ·  경험치 +${result.xp}`,
@@ -63,7 +62,8 @@ export class HomeScene extends Phaser.Scene {
     createTopBar(this, () => this.scene.start('VillageScene'));
     this.statusPanel = createStatusPanel(this, 30, 122, animal);
 
-    this.animalView = createAnimal(this, width / 2, 400, animal.species, { scale: STAGE_SCALE[animal.stage], mood: BASE_MOOD });
+    this.animalView = createAnimal(this, width / 2, 400, animal.species,
+      { scale: STAGE_SCALE[animal.stage], mood: BASE_MOOD, outfit: animal.outfit });
     addText(this, width / 2, 520, `${animal.name} · ${getStage(animal.stage).label}`, 'body');
 
     const buttonX = (i) => width / 2 + (i - 1.5) * 250;
@@ -71,10 +71,16 @@ export class HomeScene extends Phaser.Scene {
       createButton(this, buttonX(i), 630, care.label, () => this.onCarePressed(care), { width: 230 });
     });
     createButton(this, buttonX(CONSUMABLE_CARE.length), 630, '놀아 주기', () => this.onPlayPressed(), { width: 230 });
-    PLANNED.forEach((label, i) => {
-      createButton(this, buttonX(CONSUMABLE_CARE.length + 1 + i), 630, label, () => {
-        showMessage(this, '돌봄과 꾸미기 기능은 추후 구현 예정이에요.');
-      }, { width: 230, lockText: '추후 구현 예정' });
+    createButton(this, buttonX(CONSUMABLE_CARE.length + 1), 630, '꾸미기', () => this.onDressPressed(), { width: 230 });
+  }
+
+  // 필요한 아이템이 없을 때: 안내와 함께 상점의 그 분류 탭으로 바로 갈 수 있게 한다
+  suggestShop(message, category) {
+    showConfirm(this, message, {
+      primaryLabel: '상점으로 이동',
+      secondaryLabel: '닫기',
+      onPrimary: () => this.scene.start('ShopScene', { category }),
+      onSecondary: () => {},
     });
   }
 
@@ -86,10 +92,10 @@ export class HomeScene extends Phaser.Scene {
     }
     const items = getOwnedItems(care.category);
     if (items.length === 0) {
-      showMessage(this, care.emptyText);
+      this.suggestShop(care.emptyText, care.category);
       return;
     }
-    const entries = items.map((item) => ({ item, count: state.getItemCount(item.id) }));
+    const entries = items.map((item) => ({ item, note: `${state.getItemCount(item.id)}개` }));
     showItemPicker(this, care.pickTitle, entries, (item) => this.useCareItem(care, item));
   }
 
@@ -106,7 +112,7 @@ export class HomeScene extends Phaser.Scene {
   onPlayPressed() {
     const toys = getOwnedItems('toy');
     if (toys.length === 0) {
-      showMessage(this, '가지고 있는 장난감이 없어요.\n마을의 상점에서 장난감을 살 수 있어요.');
+      this.suggestShop('가지고 있는 장난감이 없어요.\n상점에서 장난감을 살 수 있어요.', 'toy');
       return;
     }
     const block = getPlayBlock();
@@ -114,7 +120,7 @@ export class HomeScene extends Phaser.Scene {
       this.react('sad', PLAY_REFUSAL[block]);
       return;
     }
-    const entries = toys.map((item) => ({ item, count: state.getItemCount(item.id) }));
+    const entries = toys.map((item) => ({ item, note: `${state.getItemCount(item.id)}개` }));
     showItemPicker(this, '무엇으로 놀아 줄까요?', entries, (item) => this.play(item));
   }
 
@@ -127,6 +133,25 @@ export class HomeScene extends Phaser.Scene {
     // 포만감이 줄면 화면의 배고픔은 그만큼 늘어난다
     this.showGain(`행복 +${happiness}  ·  배고픔 +${-satiety}  ·  청결 −${-cleanliness}  ·  경험치 +${result.xp}`);
     if (result.growth) this.celebrate(result.growth);
+  }
+
+  // 의상 입히기·벗기기 (4-1). 가진 의상 중에서만 고를 수 있고, 한 번에 1개만 입는다.
+  onDressPressed() {
+    const outfits = getOwnedItems('outfit');
+    if (outfits.length === 0) {
+      this.suggestShop('가지고 있는 의상이 없어요.\n상점에서 의상을 살 수 있어요.', 'outfit');
+      return;
+    }
+    const worn = state.animal.outfit;
+    const entries = outfits.map((item) => ({ item, note: item.id === worn ? '✓ 입는 중' : '입기' }));
+    const extraButton = worn ? { label: '벗기기', onClick: () => this.dress(null) } : null;
+    showItemPicker(this, '어떤 옷을 입혀 볼까요?', entries, (item) => this.dress(item), { extraButton });
+  }
+
+  dress(item) {
+    state.setOutfit(item ? item.id : null);
+    this.animalView.setOutfit(state.animal.outfit);
+    this.react('happy', item ? `${item.name}${josa(item.name, '이', '가')} 마음에 들어요!` : '홀가분해요!');
   }
 
   // 성장 축하: 동물이 통통 튀며 커지고, 축하 창에서 새로 열린 것을 알려 준다. 확인을 누르면 화면을 새 단계로 다시 그린다.

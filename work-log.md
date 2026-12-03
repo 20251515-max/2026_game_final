@@ -178,3 +178,8 @@
 - 요청 요약: 3-5 성장 구현 (누적 경험치로 레벨 상승, 미니게임·상점 아이템 해금, 레벨업 축하, 최대 레벨에서도 돌봄 가능)
 - 수정한 파일: js/systems/state.js, js/systems/care.js, js/scenes/HomeScene.js, tasks.md, prompt.txt, work-log.md
 - 판단 근거: 성장 판단은 care.js에서 돌봄 직후 한 곳에서만 하고 기준값은 gameConfig의 stages를 읽으며, 저장 데이터의 단계와 열린 미니게임이 어긋나면 불러올 때 맞추게 함. 상점 해금은 기존처럼 동물 단계를 읽으므로 따로 고치지 않음
+
+## 2026-12-04 02:42
+- 요청 요약: 돌봄 아이템이 없을 때 [상점으로 이동] 버튼으로 상점의 해당 탭 열기, 4-1 의상 착용(보유 의상 입기·벗기기, 저장)
+- 수정한 파일: js/scenes/HomeScene.js, js/scenes/ShopScene.js, js/systems/state.js, js/ui/itemPicker.js, js/ui/animalView.js, js/ui/outfitView.js(새로 만듦), tasks.md, prompt.txt, work-log.md
+- 판단 근거: 상점은 시작할 때 분류를 받도록만 바꿔 기존 진입은 그대로 두고, 의상 그림은 outfitView 한 곳에서 몸 뒤(망토)·앞(리본·모자)으로 나눠 그려 이미지 교체에 대비함. 의상은 한 마리 데이터의 outfit 하나로 저장해 한 번에 1개만 입게 함

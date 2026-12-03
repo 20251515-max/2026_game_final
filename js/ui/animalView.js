@@ -1,4 +1,5 @@
 import { getAnimal } from '../data/animalData.js';
+import { drawOutfit } from './outfitView.js';
 
 // 동물을 도형으로 그린다. 나중에 이미지로 바꿀 때는 이 파일만 고친다.
 // mood: 'normal' | 'happy' | 'sad' | 'full'(배부름)
@@ -9,11 +10,17 @@ const BEAK = 0xf6b53d;
 
 export const STAGE_SCALE = { 1: 0.8, 2: 1.0, 3: 1.2 };
 
-export function createAnimal(scene, x, y, speciesId, { scale = 1, mood = 'normal' } = {}) {
+// outfit: 입은 의상 id (없으면 null). container.setOutfit(id)로 바꾼다.
+export function createAnimal(scene, x, y, speciesId, { scale = 1, mood = 'normal', outfit = null } = {}) {
   const animal = getAnimal(speciesId);
   const container = scene.add.container(x, y).setScale(scale);
+  const outfitBack = scene.add.graphics();
   const g = scene.add.graphics();
-  container.add(g);
+  const outfitFront = scene.add.graphics();
+  container.add([outfitBack, g, outfitFront]);
+
+  container.setOutfit = (outfitId) => drawOutfit(outfitBack, outfitFront, outfitId);
+  container.setOutfit(outfit);
 
   container.setMood = (nextMood) => {
     g.clear();
