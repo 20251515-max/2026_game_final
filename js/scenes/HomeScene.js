@@ -1,10 +1,11 @@
 import { CONFIG, getStage } from '../config/gameConfig.js';
 import { state } from '../systems/state.js';
-import { COLORS, addText } from '../ui/theme.js';
+import { addText } from '../ui/theme.js';
 import { createButton } from '../ui/button.js';
-import { createTopBar, TOP_BAR_HEIGHT } from '../ui/topBar.js';
+import { createTopBar } from '../ui/topBar.js';
 import { showMessage } from '../ui/popup.js';
 import { createAnimal, STAGE_SCALE } from '../ui/animalView.js';
+import { drawRoom } from '../ui/roomView.js';
 
 const PLANNED = ['먹이 주기', '씻기기', '놀아 주기', '꾸미기'];
 
@@ -14,14 +15,10 @@ export class HomeScene extends Phaser.Scene {
   }
 
   create() {
-    const { width, height } = CONFIG;
+    const { width } = CONFIG;
     const animal = state.animal;
 
-    const room = this.add.graphics();
-    room.fillStyle(COLORS.cream, 1);
-    room.fillRect(0, TOP_BAR_HEIGHT, width, 360 - TOP_BAR_HEIGHT);
-    room.fillStyle(0xe8c9a0, 1); // 바닥
-    room.fillRect(0, 360, width, height - 360);
+    drawRoom(this);
 
     createTopBar(this, () => this.scene.start('VillageScene'));
 

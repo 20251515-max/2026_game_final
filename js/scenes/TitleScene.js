@@ -1,8 +1,9 @@
 import { CONFIG } from '../config/gameConfig.js';
 import { ANIMALS } from '../data/animalData.js';
-import { COLORS, addText } from '../ui/theme.js';
+import { addText } from '../ui/theme.js';
 import { createButton } from '../ui/button.js';
 import { createAnimal } from '../ui/animalView.js';
+import { drawTitleBackground } from '../ui/villageView.js';
 
 export class TitleScene extends Phaser.Scene {
   constructor() {
@@ -10,11 +11,9 @@ export class TitleScene extends Phaser.Scene {
   }
 
   create() {
-    const { width, height } = CONFIG;
+    const { width } = CONFIG;
 
-    const ground = this.add.graphics();
-    ground.fillStyle(COLORS.green, 1);
-    ground.fillEllipse(width / 2, height + 40, width * 1.4, 360);
+    drawTitleBackground(this);
 
     addText(this, width / 2, 150, '몽글몽글 동물마을', 'title');
     addText(this, width / 2, 230, '동물 친구와 함께하는 나만의 마을 생활', 'body');

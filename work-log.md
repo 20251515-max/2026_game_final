@@ -63,3 +63,18 @@
 - 수정한 파일: prompt.txt, work-log.md
 - 판단 근거: 확인 보고만 있어 코드는 수정하지 않음
 
+## 2026-12-04 00:41
+- 요청 요약: spec.md MVP 범위와 현재 코드 비교표 정리, 남은 기능을 tasks.md 작업 목록으로 작성 (코드 수정 없음)
+- 수정한 파일: tasks.md(새로 만듦), prompt.txt, work-log.md
+- 판단 근거: 사용자가 정한 순서(상점 → 돌봄·성장 → 꾸미기 → 미니게임)를 따르되, 화면 하나나 규칙 하나 단위로 나눠 각 작업이 Live Server에서 바로 확인되도록 함
+
+## 2026-12-04 00:43
+- 요청 요약: tasks.md를 핵심 기능(도형) / 이미지 에셋 적용 / 최종 콘텐츠 확장으로 나누고, 그래픽 분리 작업과 작업 규칙 추가 (코드 수정 없음)
+- 수정한 파일: tasks.md, prompt.txt, work-log.md
+- 판단 근거: 코드 수정 금지 요청에 따라 그래픽 분리는 작업 1-1로 등록했고, 상점·돌봄 화면을 새로 만들기 전에 하도록 맨 앞에 두어 이후 화면도 같은 구조로 만들어지게 함
+
+## 2026-12-04 00:48
+- 요청 요약: tasks.md 1-1 그래픽 분리 — 장면 파일에 있던 마을 배경·건물, 시작 화면 배경, 우리 집 방, 말풍선 그리기 코드를 그리기 파일로 옮김
+- 수정한 파일: js/ui/villageView.js(새로 만듦), js/ui/roomView.js(새로 만듦), js/ui/bubbleView.js(새로 만듦), js/scenes/VillageScene.js, js/scenes/TitleScene.js, js/scenes/HomeScene.js, js/scenes/MochiFactoryScene.js, tasks.md, prompt.txt, work-log.md
+- 판단 근거: 건물 지붕 색처럼 겉모습에만 쓰이는 값도 장면 데이터에서 빼 그리기 파일로 옮겼고, 바꾸기 전후 스크린샷이 바이트 단위로 같은 것을 확인함
+

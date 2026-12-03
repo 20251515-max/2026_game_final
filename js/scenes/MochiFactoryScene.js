@@ -8,6 +8,7 @@ import { createTopBar } from '../ui/topBar.js';
 import { showConfirm } from '../ui/popup.js';
 import { createAnimal } from '../ui/animalView.js';
 import { drawMochi } from '../ui/mochiView.js';
+import { createBubble } from '../ui/bubbleView.js';
 
 const RULES = CONFIG.minigames.mochi;
 const REACTION_MS = 1000;
@@ -46,14 +47,7 @@ export class MochiFactoryScene extends Phaser.Scene {
 
     // 왼쪽: 손님과 주문 말풍선
     this.customerLayer = this.add.container(0, 0);
-    this.bubble = this.add.container(210, 255);
-    const bubbleBg = this.add.graphics();
-    bubbleBg.fillStyle(COLORS.cream, 1);
-    bubbleBg.fillRoundedRect(-180, -110, 360, 220, 20);
-    bubbleBg.fillTriangle(-20, 108, 20, 108, 0, 135);
-    bubbleBg.lineStyle(3, COLORS.brown, 1);
-    bubbleBg.strokeRoundedRect(-180, -110, 360, 220, 20);
-    this.bubble.add(bubbleBg);
+    this.bubble = createBubble(this, 210, 255, 360, 220);
     this.orderLayer = this.add.container(0, 0);
     this.reactionText = addText(this, 0, 0, '', 'body').setWordWrapWidth(320, true);
     this.bubble.add([this.orderLayer, this.reactionText]);
