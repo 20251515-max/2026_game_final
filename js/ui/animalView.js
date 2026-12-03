@@ -1,7 +1,7 @@
 import { getAnimal } from '../data/animalData.js';
 
 // 동물을 도형으로 그린다. 나중에 이미지로 바꿀 때는 이 파일만 고친다.
-// mood: 'normal' | 'happy' | 'sad'
+// mood: 'normal' | 'happy' | 'sad' | 'full'(배부름)
 const R = 80;
 const EYE = 0x4a3628;
 const CHEEK = 0xf5afbd;
@@ -60,6 +60,10 @@ function drawFace(g, animal, mood) {
     g.beginPath();
     g.arc(28, -8, 10, Math.PI, 0);
     g.strokePath();
+  } else if (mood === 'full') {
+    g.lineStyle(5, EYE, 1);
+    g.lineBetween(-38, -10, -18, -10);
+    g.lineBetween(18, -10, 38, -10);
   } else {
     g.fillStyle(EYE, 1);
     g.fillCircle(-28, -10, 8);
@@ -89,6 +93,8 @@ function drawFace(g, animal, mood) {
     g.arc(0, 24, 14, 0, Math.PI);
   } else if (mood === 'sad') {
     g.arc(0, 40, 10, Math.PI, 0);
+  } else if (mood === 'full') {
+    g.arc(0, 28, 7, 0, Math.PI * 2);
   } else {
     g.arc(0, 26, 8, 0, Math.PI);
   }

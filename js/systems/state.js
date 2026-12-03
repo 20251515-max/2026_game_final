@@ -81,4 +81,20 @@ export const state = {
     data.inventory[itemId] = this.getItemCount(itemId) + 1;
     save();
   },
+
+  // 돌봄 결과를 반영한다. 수치는 0~최대치 안에서만 바뀐다. 실제로 바뀐 양을 돌려준다.
+  // 사용 가능 여부는 systems/care.js에서 먼저 확인한다
+  applyCare(statChanges, xp, usedItemId) {
+    const animal = this.animal;
+    const changed = {};
+    for (const [key, amount] of Object.entries(statChanges)) {
+      const before = animal.stats[key];
+      animal.stats[key] = Math.min(CONFIG.care.statMax, Math.max(0, before + amount));
+      changed[key] = animal.stats[key] - before;
+    }
+    animal.xp += xp;
+    data.inventory[usedItemId] -= 1;
+    save();
+    return changed;
+  },
 };

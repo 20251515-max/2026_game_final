@@ -103,3 +103,8 @@
 - 수정한 파일: prompt.txt, work-log.md (코드 수정 없음)
 - 판단 근거: 두 값 모두 이미 js/config/gameConfig.js 한 곳에만 있고 다른 코드는 이 값을 읽기만 하는 것을 검색으로 확인해 추가 수정이 필요 없다고 판단함
 
+
+## 2026-12-04 01:20
+- 요청 요약: 3-2 먹이 주기 구현 (보유 음식 선택, 음식 −1·포만감 +30·경험치 +10, 표정·말풍선·변화량 표시, 배고픔 0이면 거절, 음식 없으면 안내)
+- 수정한 파일: js/systems/care.js(새로 만듦), js/systems/state.js, js/ui/itemPicker.js(새로 만듦), js/ui/animalView.js, js/scenes/HomeScene.js, tasks.md, prompt.txt, work-log.md
+- 판단 근거: 돌봄 규칙은 care.js, 저장은 state.js, 그림은 ui 파일로 나누고 효과 수치는 itemData의 분류 효과를 그대로 읽어 3-3 씻기기에서도 같은 함수를 쓸 수 있게 함
