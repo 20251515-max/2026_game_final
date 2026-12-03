@@ -10,7 +10,7 @@ const BUILDINGS = [
   { id: 'adoption', name: '입양소', x: 190, y: 420, scene: 'AdoptionScene', needsAnimal: false },
   { id: 'home', name: '우리 집', x: 490, y: 500, scene: 'HomeScene', needsAnimal: true },
   { id: 'center', name: '미니게임 센터', x: 790, y: 420, scene: 'MinigameCenterScene', needsAnimal: true },
-  { id: 'shop', name: '상점', x: 1090, y: 500, scene: null, needsAnimal: true },
+  { id: 'shop', name: '상점', x: 1090, y: 500, scene: 'ShopScene', needsAnimal: true },
 ];
 
 export class VillageScene extends Phaser.Scene {

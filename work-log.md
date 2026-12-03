@@ -78,3 +78,8 @@
 - 수정한 파일: js/ui/villageView.js(새로 만듦), js/ui/roomView.js(새로 만듦), js/ui/bubbleView.js(새로 만듦), js/scenes/VillageScene.js, js/scenes/TitleScene.js, js/scenes/HomeScene.js, js/scenes/MochiFactoryScene.js, tasks.md, prompt.txt, work-log.md
 - 판단 근거: 건물 지붕 색처럼 겉모습에만 쓰이는 값도 장면 데이터에서 빼 그리기 파일로 옮겼고, 바꾸기 전후 스크린샷이 바이트 단위로 같은 것을 확인함
 
+## 2026-12-04 00:53
+- 요청 요약: tasks.md 2-1 — itemData.js(분류 7개, 아이템 31개, 가격·효과·해금 단계)와 상점 화면(분류 탭, 현재 단계까지의 아이템 목록), 마을 상점 건물 연결
+- 수정한 파일: js/data/itemData.js(새로 만듦), js/ui/itemView.js(새로 만듦), js/scenes/ShopScene.js(새로 만듦), js/main.js, js/scenes/VillageScene.js, tasks.md, prompt.txt, work-log.md
+- 판단 근거: 같은 분류는 분류에 가격·효과를 한 번만 적고 가구만 개별 가격을 두어 수치 조정을 한 곳에서 하게 했고, 색·모양은 itemView의 아이템 id별 표로 분리해 이미지 교체 시 데이터 파일을 건드리지 않게 함. 잠김 표시와 구매는 2-2, 2-3 범위라 넣지 않음
+

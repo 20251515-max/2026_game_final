@@ -7,6 +7,7 @@ import { HomeScene } from './scenes/HomeScene.js';
 import { MinigameCenterScene } from './scenes/MinigameCenterScene.js';
 import { MochiFactoryScene } from './scenes/MochiFactoryScene.js';
 import { ResultScene } from './scenes/ResultScene.js';
+import { ShopScene } from './scenes/ShopScene.js';
 
 const gameConfig = {
   type: Phaser.AUTO,
@@ -19,7 +20,7 @@ const gameConfig = {
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH,
   },
-  scene: [TitleScene, VillageScene, AdoptionScene, HomeScene, MinigameCenterScene, MochiFactoryScene, ResultScene],
+  scene: [TitleScene, VillageScene, AdoptionScene, HomeScene, MinigameCenterScene, MochiFactoryScene, ResultScene, ShopScene],
 };
 
 state.load();
