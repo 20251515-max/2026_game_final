@@ -27,6 +27,9 @@ export function createTopBar(scene, onBack = null) {
     : '입양소에서 동물 친구를 만나 보세요!';
   bar.add(addText(scene, CONFIG.width / 2, TOP_BAR_HEIGHT / 2, center, 'body'));
 
-  bar.add(addText(scene, CONFIG.width - 30, TOP_BAR_HEIGHT / 2, `포인트 ${state.points}P`, 'body').setOrigin(1, 0.5));
+  const pointsText = addText(scene, CONFIG.width - 30, TOP_BAR_HEIGHT / 2, '', 'body').setOrigin(1, 0.5);
+  bar.add(pointsText);
+  bar.refreshPoints = () => pointsText.setText(`포인트 ${state.points}P`);
+  bar.refreshPoints();
   return bar;
 }

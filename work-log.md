@@ -88,3 +88,8 @@
 - 수정한 파일: js/scenes/ShopScene.js, js/data/itemData.js, js/utils/korean.js(새로 만듦), tasks.md, prompt.txt, work-log.md
 - 판단 근거: 잠김 여부는 데이터(unlockStage)와 현재 단계만 비교해 장면에서 정하고, 안내 문구의 "모찌은(는)" 같은 어색한 조사를 받침에 맞게 고르는 작은 도우미를 추가함
 
+## 2026-12-04 01:02
+- 요청 요약: tasks.md 2-3 구매와 저장 (요청에 중복 구매 제한이 포함되어 2-4 구매 규칙까지 구현), 미니게임 센터 잠김 안내의 조사 수정
+- 수정한 파일: js/systems/shop.js(새로 만듦), js/systems/state.js, js/scenes/ShopScene.js, js/ui/topBar.js, js/scenes/MinigameCenterScene.js, tasks.md, prompt.txt, work-log.md
+- 판단 근거: 살 수 있는지 판단(잠김·보유·포인트)은 systems/shop.js 한 곳에 두어 장면은 결과만 표시하게 했고, 300P 가구 같은 실수 구매를 막으려고 구매 전 확인 팝업을 넣음
+

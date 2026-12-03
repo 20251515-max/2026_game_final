@@ -1,10 +1,11 @@
 import { CONFIG, getStage } from '../config/gameConfig.js';
-import { ITEM_CATEGORIES, getItemPrice, getCategoryItems } from '../data/itemData.js';
+import { ITEM_CATEGORIES, getCategory, getItemPrice, getCategoryItems } from '../data/itemData.js';
 import { state } from '../systems/state.js';
-import { COLORS, addText, drawLock } from '../ui/theme.js';
+import { getPurchaseBlock, buyItem } from '../systems/shop.js';
+import { COLORS, CSS_COLORS, addText, drawLock } from '../ui/theme.js';
 import { createButton, makePressable } from '../ui/button.js';
 import { createTopBar } from '../ui/topBar.js';
-import { showMessage } from '../ui/popup.js';
+import { showMessage, showConfirm } from '../ui/popup.js';
 import { drawItemIcon } from '../ui/itemView.js';
 import { josa } from '../utils/korean.js';
 
@@ -16,13 +17,14 @@ export class ShopScene extends Phaser.Scene {
   }
 
   create() {
-    createTopBar(this, () => this.scene.start('VillageScene'));
+    this.topBar = createTopBar(this, () => this.scene.start('VillageScene'));
     this.tabLayer = this.add.container(0, 0);
     this.listLayer = this.add.container(0, 0);
     this.showCategory(ITEM_CATEGORIES[0].id);
   }
 
   showCategory(categoryId) {
+    this.categoryId = categoryId;
     this.renderTabs(categoryId);
     this.renderItems(categoryId);
   }
@@ -54,17 +56,19 @@ export class ShopScene extends Phaser.Scene {
     });
   }
 
+  // 카드 상태: 잠김 / 보유 중(한 번만 사는 아이템) / 포인트 부족 / 살 수 있음
   createItemCard(item, x, y) {
-    const locked = item.unlockStage > state.animal.stage;
+    const block = getPurchaseBlock(item);
+    const count = state.getItemCount(item.id);
+    const price = getItemPrice(item);
     const card = this.add.container(x, y);
 
     const frame = this.add.graphics();
     frame.fillStyle(COLORS.cream, 1);
     frame.fillRoundedRect(-130, -105, 260, 210, 20);
-    frame.lineStyle(3, COLORS.brown, 1);
+    frame.lineStyle(block === 'owned' ? 8 : 3, block === 'owned' ? COLORS.green : COLORS.brown, 1);
     frame.strokeRoundedRect(-130, -105, 260, 210, 20);
 
-    const price = getItemPrice(item);
     card.add([
       frame,
       drawItemIcon(this, 0, -45, item.id),
@@ -72,12 +76,53 @@ export class ShopScene extends Phaser.Scene {
       addText(this, 0, 50, item.isDefault ? '기본 제공' : `${price}P`, 'small'),
     ]);
 
-    if (locked) {
-      const condition = `${getStage(item.unlockStage).label}이 되면 열려요`;
-      card.add([drawLock(this, -100, -78), addText(this, 0, 80, condition, 'small')]);
-      card.setAlpha(0.5);
-      makePressable(card, 260, 210, () => showMessage(this, `${item.name}${josa(item.name, '은', '는')} ${condition}.`));
+    let status = '';
+    if (block === 'locked') {
+      status = `${getStage(item.unlockStage).label}이 되면 열려요`;
+      card.add(drawLock(this, -100, -78));
+    } else if (block === 'owned') {
+      status = '✓ 보유 중';
+    } else {
+      const parts = [];
+      if (count > 0) parts.push(`보유 ${count}개`);
+      if (block === 'points') parts.push('포인트 부족');
+      status = parts.join(' · ');
     }
+    card.add(addText(this, 0, 80, status, 'small'));
+    if (block === 'locked' || block === 'points') card.setAlpha(0.5);
+
+    makePressable(card, 260, 210, () => this.onItemPressed(item, block, price));
     return card;
+  }
+
+  onItemPressed(item, block, price) {
+    const name = item.name;
+    if (block === 'locked') {
+      const condition = `${getStage(item.unlockStage).label}이 되면 열려요`;
+      showMessage(this, `${name}${josa(name, '은', '는')} ${condition}.`);
+    } else if (block === 'owned') {
+      showMessage(this, `${name}${josa(name, '은', '는')} 이미 갖고 있어요.`);
+    } else if (block === 'points') {
+      showMessage(this, `포인트가 ${price - state.points}P 모자라요.
+미니게임을 하고 포인트를 모아 보세요!`);
+    } else {
+      showConfirm(this, `${name}${josa(name, '을', '를')} ${price}P에 살까요?`, {
+        primaryLabel: '살래요',
+        secondaryLabel: '그만둘래요',
+        onPrimary: () => this.purchase(item, price),
+        onSecondary: () => {},
+      });
+    }
+  }
+
+  purchase(item, price) {
+    if (!buyItem(item)) return;
+    this.topBar.refreshPoints();
+    this.renderItems(this.categoryId);
+
+    const once = getCategory(item.category).once;
+    const message = once ? `${item.name} 구매 완료!` : `${item.name} 구매 완료! (보유 ${state.getItemCount(item.id)}개)`;
+    const toast = addText(this, CONFIG.width / 2, 700, `−${price}P  ${message}`, 'body').setStroke(CSS_COLORS.cream, 6);
+    this.tweens.add({ targets: toast, y: 680, alpha: 0, delay: 900, duration: 600, onComplete: () => toast.destroy() });
   }
 }

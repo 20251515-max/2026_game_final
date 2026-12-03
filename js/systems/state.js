@@ -1,5 +1,6 @@
 import { CONFIG } from '../config/gameConfig.js';
 import { MINIGAMES } from '../data/minigameData.js';
+import { ITEMS } from '../data/itemData.js';
 
 const SAVE_KEY = 'monggle-village-save';
 
@@ -10,6 +11,8 @@ function createDefault() {
     visitedVillage: false,
     animals: [], // { species, name, stage } — 여러 마리 육성에 대비해 배열로 둔다
     unlockedGames: MINIGAMES.filter((g) => g.unlockStage <= 1).map((g) => g.id),
+    // 보유 아이템 { 아이템 id: 개수 }. 기본 벽지·바닥은 처음부터 1개씩 갖고 있다.
+    inventory: Object.fromEntries(ITEMS.filter((item) => item.isDefault).map((item) => [item.id, 1])),
   };
 }
 
@@ -63,6 +66,17 @@ export const state = {
 
   addPoints(amount) {
     data.points += amount;
+    save();
+  },
+
+  getItemCount(itemId) {
+    return data.inventory[itemId] ?? 0;
+  },
+
+  // 구매 가능 여부는 systems/shop.js에서 먼저 확인한다
+  purchase(itemId, price) {
+    data.points -= price;
+    data.inventory[itemId] = this.getItemCount(itemId) + 1;
     save();
   },
 };

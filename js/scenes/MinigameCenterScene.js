@@ -5,6 +5,7 @@ import { COLORS, addText } from '../ui/theme.js';
 import { createButton } from '../ui/button.js';
 import { createTopBar } from '../ui/topBar.js';
 import { showMessage } from '../ui/popup.js';
+import { josa } from '../utils/korean.js';
 
 export class MinigameCenterScene extends Phaser.Scene {
   constructor() {
@@ -35,7 +36,7 @@ export class MinigameCenterScene extends Phaser.Scene {
         createButton(this, x, y + 100, '플레이', () => this.scene.start(game.scene), { width: 260 });
       } else {
         const lockText = unlocked ? '추후 구현 예정' : `${getStage(game.unlockStage).label}이 되면 열려요`;
-        createButton(this, x, y + 100, '잠김', () => showMessage(this, `${game.name}은(는) ${lockText}.`),
+        createButton(this, x, y + 100, '잠김', () => showMessage(this, `${game.name}${josa(game.name, '은', '는')} ${lockText}.`),
           { width: 280, lockText });
       }
     });
