@@ -108,3 +108,18 @@
 - 요청 요약: 3-2 먹이 주기 구현 (보유 음식 선택, 음식 −1·포만감 +30·경험치 +10, 표정·말풍선·변화량 표시, 배고픔 0이면 거절, 음식 없으면 안내)
 - 수정한 파일: js/systems/care.js(새로 만듦), js/systems/state.js, js/ui/itemPicker.js(새로 만듦), js/ui/animalView.js, js/scenes/HomeScene.js, tasks.md, prompt.txt, work-log.md
 - 판단 근거: 돌봄 규칙은 care.js, 저장은 state.js, 그림은 ui 파일로 나누고 효과 수치는 itemData의 분류 효과를 그대로 읽어 3-3 씻기기에서도 같은 함수를 쓸 수 있게 함
+
+## 2026-12-04 01:35
+- 요청 요약: Local Storage에서 음식 수량을 비우는 방법 질문
+- 수정한 파일: prompt.txt, work-log.md (코드 수정 없음)
+- 판단 근거: inventory를 통째로 비우면 기본 벽지·바닥도 사라지므로 음식 수량만 0으로 바꾸는 방법을 안내함
+
+## 2026-12-04 01:45
+- 요청 요약: 아이디별 저장(사용자 선택, 새 아이디, 중복 방지, 사용자 바꾸기, 기존 데이터 이전) 설계를 spec.md·tasks.md에 반영하고 수정할 파일 안내 (코드 수정 없음)
+- 수정한 파일: spec.md, tasks.md, prompt.txt, work-log.md
+- 판단 근거: 비밀번호 없는 로컬 이름표 방식으로 정하고, 나중에 서버 로그인으로 바꿀 수 있게 저장소 접근을 한 파일로 모으는 구조로 설계함. 저장 항목이 적은 지금 바꾸는 편이 안전해 3-3보다 앞에 둠
+
+## 2026-12-04 01:55
+- 요청 요약: 3U-1 저장소 분리와 아이디별 저장, 사용자 선택 화면(아이디 고르기·만들기, 중복 방지, 최대 8개, 개인정보 대신 별명 안내)
+- 수정한 파일: js/systems/storage.js(새로 만듦), js/systems/accounts.js(새로 만듦), js/scenes/UserSelectScene.js(새로 만듦), js/systems/state.js, js/main.js, js/scenes/TitleScene.js, js/config/gameConfig.js, spec.md, tasks.md, prompt.txt, work-log.md
+- 판단 근거: localStorage 접근을 storage.js 한 곳으로 모아 서버 전환에 대비하고, 아이디 글자 대신 내부 번호를 저장 키로 써서 데이터가 섞이지 않게 했으며, 예전 저장 키는 3U-3 이전 전까지 읽지도 지우지도 않음

@@ -11,6 +11,12 @@ export const CONFIG = {
 
   nameMaxLength: 8,
 
+  // 아이디(사용자별 저장)
+  user: {
+    idMaxLength: 10,
+    maxUsers: 8, // 한 기기에 만들 수 있는 아이디 수
+  },
+
   // label: 화면에 보이는 이름 (Lv.1 아기 / Lv.2 어린 / Lv.3 어른 동물)
   stages: [
     { level: 1, label: 'Lv.1', requiredXp: 0 },

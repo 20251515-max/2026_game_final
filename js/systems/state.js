@@ -1,8 +1,7 @@
 import { CONFIG } from '../config/gameConfig.js';
 import { MINIGAMES } from '../data/minigameData.js';
 import { ITEMS } from '../data/itemData.js';
-
-const SAVE_KEY = 'monggle-village-save';
+import { storage } from './storage.js';
 
 // 저장 항목을 늘릴 때는 여기에 기본값을 추가한다. 예전 저장 데이터에는 기본값이 채워진다.
 function createDefault() {
@@ -17,20 +16,19 @@ function createDefault() {
 }
 
 let data = createDefault();
+let userKey = null; // 지금 플레이 중인 아이디의 내부 번호 (systems/accounts.js에서 정한다)
 
 function save() {
-  localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+  if (!userKey) throw new Error('아이디를 고르기 전에는 저장할 수 없어요');
+  storage.saveUserData(userKey, data);
 }
 
 export const state = {
-  load() {
-    const raw = localStorage.getItem(SAVE_KEY);
-    if (!raw) return;
-    try {
-      data = { ...createDefault(), ...JSON.parse(raw) };
-    } catch {
-      data = createDefault();
-    }
+  // 아이디를 고를 때 accounts.js가 부른다. 저장 데이터가 없으면 새로 시작한다.
+  load(key) {
+    userKey = key;
+    const saved = storage.loadUserData(key);
+    data = saved ? { ...createDefault(), ...saved } : createDefault();
     // 상태 수치가 생기기 전에 입양한 동물에게 기본값을 채운다
     data.animals = data.animals.map((a) => ({ xp: 0, stats: { ...CONFIG.care.initialStats }, ...a }));
   },

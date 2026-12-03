@@ -22,6 +22,6 @@ export class TitleScene extends Phaser.Scene {
       createAnimal(this, width / 2 + (i - 1) * 200, 440, animal.id, { scale: 0.8, mood: 'happy' });
     });
 
-    createButton(this, width / 2, 620, '시작하기', () => this.scene.start('VillageScene'), { width: 300 });
+    createButton(this, width / 2, 620, '시작하기', () => this.scene.start('UserSelectScene'), { width: 300 });
   }
 }
