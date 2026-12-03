@@ -1,8 +1,8 @@
-import { CONFIG } from '../config/gameConfig.js';
+import { CONFIG, getStage } from '../config/gameConfig.js';
 import { accounts } from '../systems/accounts.js';
 import { CSS_COLORS, FONT, FONT_SIZE, addText } from '../ui/theme.js';
 import { createButton } from '../ui/button.js';
-import { showMessage } from '../ui/popup.js';
+import { showMessage, showConfirm } from '../ui/popup.js';
 import { drawTitleBackground } from '../ui/villageView.js';
 
 const COLUMNS = 4;
@@ -88,6 +88,9 @@ export class UserSelectScene extends Phaser.Scene {
       }, { width: 340, lockText: `최대 ${max}개까지 만들 수 있어요` }));
     } else {
       this.layer.add(createButton(this, width / 2, 560, '새 아이디 만들기', () => this.showCreate(), { width: 340 }));
+      if (accounts.getLegacy()) {
+        this.layer.add(addText(this, width / 2, 478, '아이디를 만들기 전에 하던 게임이 남아 있어요. 새 아이디를 만들 때 그 게임을 이어서 할 수 있어요', 'small'));
+      }
     }
   }
 
@@ -158,15 +161,36 @@ export class UserSelectScene extends Phaser.Scene {
         message.setText(PIN_HINTS[block]);
         return;
       }
-      this.enter(() => accounts.create(newId, pin.value, hint.value));
+      this.finishCreate(newId, pin.value, hint.value);
     };
     const pin = this.addInput(240, `비밀번호 (숫자 ${pinLength}자리)`, pinLength, submit, { pin: true });
     const pinAgain = this.addInput(320, '비밀번호 한 번 더', pinLength, submit, { pin: true });
     const hint = this.addInput(400, `힌트 (최대 ${hintMaxLength}글자)`, hintMaxLength, submit);
 
     this.layer.add(createButton(this, width / 2 - 280, 610, '돌아가기', () => this.showCreate(), { width: 240, primary: false }));
-    this.layer.add(createButton(this, width / 2, 610, '비밀번호 없이', () => this.enter(() => accounts.create(newId)), { width: 260, primary: false }));
+    this.layer.add(createButton(this, width / 2, 610, '비밀번호 없이', () => this.finishCreate(newId), { width: 260, primary: false }));
     this.layer.add(createButton(this, width / 2 + 280, 610, '만들기', submit, { width: 240 }));
+  }
+
+  // 아이디를 만든다. 아직 옮기지 않은 예전 저장 데이터가 있으면 이 새 아이디로 이어서 할지 먼저 묻는다.
+  finishCreate(newId, pin = null, hint = null) {
+    const legacy = accounts.getLegacy();
+    if (!legacy) {
+      this.enter(() => accounts.create(newId, pin, hint));
+      return;
+    }
+    this.clearLayer(); // 입력 칸(DOM)은 팝업을 가리므로 먼저 없앤다. 입력한 값은 이미 받아 두었다.
+    const animal = Array.isArray(legacy.animals) ? legacy.animals[0] : null;
+    const summary = animal ? `${animal.name} · ${getStage(animal.stage)?.label ?? ''}` : '입양 전';
+    const create = (withLegacy) => {
+      if (!this.enter(() => accounts.create(newId, pin, hint, withLegacy))) this.showList();
+    };
+    showConfirm(this, `아이디를 만들기 전에 하던 게임(${summary})이 있어요.\n이 아이디로 이어서 할까요?`, {
+      primaryLabel: '이어서 할래요',
+      secondaryLabel: '새로 시작할래요',
+      onPrimary: () => create(true),
+      onSecondary: () => create(false),
+    });
   }
 
   // 아이디 만들기·들어가기를 시도하고, 되면 마을로 간다. 안 되면(비밀번호가 틀리면) false

@@ -12,9 +12,34 @@ import { createBubble } from '../ui/bubbleView.js';
 import { showItemPicker } from '../ui/itemPicker.js';
 import { josa } from '../utils/korean.js';
 
-const PLANNED = ['씻기기', '놀아 주기', '꾸미기'];
+const PLANNED = ['놀아 주기', '꾸미기'];
 const BASE_MOOD = 'happy';
 const REACTION_TIME = 2000; // 표정과 말풍선이 보이는 시간(ms)
+
+// 쓰면 줄어드는 아이템으로 하는 돌봄 (spec.md "돌봄과 상태"). 수치는 itemData.js의 분류 효과를 따른다.
+const CONSUMABLE_CARE = [
+  {
+    category: 'food',
+    label: '먹이 주기',
+    fullMood: 'full',
+    fullText: '배불러요!\n지금은 안 먹을래요.',
+    emptyText: '가지고 있는 음식이 없어요.\n마을의 상점에서 음식을 살 수 있어요.',
+    pickTitle: '무엇을 먹일까요?',
+    doneText: (item) => `냠냠! ${item.name}${josa(item.name, '이', '가')} 맛있어요!`,
+    // 화면에서는 포만감 대신 배고픔으로 보여 준다 (포만감이 오른 만큼 배고픔이 줄어든다)
+    gainText: (result) => `배고픔 −${result.stats.satiety}  ·  경험치 +${result.xp}`,
+  },
+  {
+    category: 'soap',
+    label: '씻기기',
+    fullMood: 'normal',
+    fullText: '이미 깨끗해요!\n지금은 안 씻을래요.',
+    emptyText: '가지고 있는 비누가 없어요.\n마을의 상점에서 비누를 살 수 있어요.',
+    pickTitle: '어떤 비누로 씻길까요?',
+    doneText: () => '뽀득뽀득! 깨끗해졌어요!',
+    gainText: (result) => `청결 +${result.stats.cleanliness}  ·  경험치 +${result.xp}`,
+  },
+];
 
 export class HomeScene extends Phaser.Scene {
   constructor() {
@@ -34,36 +59,37 @@ export class HomeScene extends Phaser.Scene {
     addText(this, width / 2, 520, `${animal.name} · ${getStage(animal.stage).label}`, 'body');
 
     const buttonX = (i) => width / 2 + (i - 1.5) * 250;
-    createButton(this, buttonX(0), 630, '먹이 주기', () => this.onFeedPressed(), { width: 230 });
+    CONSUMABLE_CARE.forEach((care, i) => {
+      createButton(this, buttonX(i), 630, care.label, () => this.onCarePressed(care), { width: 230 });
+    });
     PLANNED.forEach((label, i) => {
-      createButton(this, buttonX(i + 1), 630, label, () => {
+      createButton(this, buttonX(CONSUMABLE_CARE.length + i), 630, label, () => {
         showMessage(this, '돌봄과 꾸미기 기능은 추후 구현 예정이에요.');
       }, { width: 230, lockText: '추후 구현 예정' });
     });
   }
 
-  // 배가 부르면 거절, 음식이 없으면 상점 안내, 있으면 고르는 창
-  onFeedPressed() {
-    if (isCareFull('food')) {
-      this.react('full', '배불러요!\n지금은 안 먹을래요.');
+  // 수치가 최대면 거절, 아이템이 없으면 상점 안내, 있으면 고르는 창
+  onCarePressed(care) {
+    if (isCareFull(care.category)) {
+      this.react(care.fullMood, care.fullText);
       return;
     }
-    const foods = getOwnedItems('food');
-    if (foods.length === 0) {
-      showMessage(this, '가지고 있는 음식이 없어요.\n마을의 상점에서 음식을 살 수 있어요.');
+    const items = getOwnedItems(care.category);
+    if (items.length === 0) {
+      showMessage(this, care.emptyText);
       return;
     }
-    const entries = foods.map((item) => ({ item, count: state.getItemCount(item.id) }));
-    showItemPicker(this, '무엇을 먹일까요?', entries, (item) => this.feed(item));
+    const entries = items.map((item) => ({ item, count: state.getItemCount(item.id) }));
+    showItemPicker(this, care.pickTitle, entries, (item) => this.useCareItem(care, item));
   }
 
-  feed(item) {
+  useCareItem(care, item) {
     const result = useConsumable(item);
     if (!result) return;
     this.refreshStatus();
-    this.react('happy', `냠냠! ${item.name}${josa(item.name, '이', '가')} 맛있어요!`);
-    // 화면에서는 포만감 대신 배고픔으로 보여 준다 (포만감이 오른 만큼 배고픔이 줄어든다)
-    this.showGain(`배고픔 −${result.stats.satiety}  ·  경험치 +${result.xp}`);
+    this.react('happy', care.doneText(item));
+    this.showGain(care.gainText(result));
   }
 
   refreshStatus() {

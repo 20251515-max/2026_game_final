@@ -77,9 +77,15 @@ export const accounts = {
     return Boolean(user.pinHash);
   },
 
+  // 아직 옮기지 않은 예전 저장 데이터 (없으면 null)
+  getLegacy() {
+    return storage.loadLegacy();
+  },
+
   // 새 아이디를 만들고 바로 그 아이디로 시작한다. 새 아이디는 입양 전 상태부터 시작한다.
   // 비밀번호는 고를 수 있다: pin이 없으면 비밀번호 없는 아이디가 된다.
-  create(rawId, pin = null, hint = null) {
+  // withLegacy: 예전 저장 데이터를 이 새 아이디로 옮겨 이어서 한다. 이미 있는 아이디에는 옮기지 않는다.
+  create(rawId, pin = null, hint = null, withLegacy = false) {
     if (this.getCreateBlock(rawId)) return null;
     if (pin !== null && this.getPinBlock(pin, pin, hint)) return null;
     const users = this.list();
@@ -88,6 +94,8 @@ export const accounts = {
       user.pinHash = hashPin(user, pin);
       user.hint = hint.trim();
     }
+    // 그사이 다른 창에서 이미 옮겼으면 옮기지 않고 새로 시작한다
+    if (withLegacy) storage.moveLegacyTo(user.key);
     storage.saveUsers([...users, user]);
     select(user);
     return user;
