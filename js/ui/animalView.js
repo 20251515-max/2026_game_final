@@ -1,5 +1,6 @@
 import { getAnimal } from '../data/animalData.js';
 import { drawOutfit } from './outfitView.js';
+import { hasImage } from './assetImage.js';
 
 // 동물을 도형으로 그린다. 나중에 이미지로 바꿀 때는 이 파일만 고친다.
 // mood: 'normal' | 'happy' | 'sad' | 'full'(배부름)
@@ -10,20 +11,41 @@ const BEAK = 0xf6b53d;
 
 export const STAGE_SCALE = { 1: 0.8, 2: 1.0, 3: 1.2 };
 
+// 그림(design.md): 384×384 캔버스, 발끝이 아래쪽 5% 여백 선에 닿는다.
+// 크기 1일 때 320×320으로 보여 주고(가장 큰 Lv.3 크기 1.2에서 384), 발끝을 도형의 발끝(몸 가운데 + R)에 맞춘다.
+const IMAGE_SIZE = 320;
+const imageAt = (scene) => scene.add.image(0, R, '__DEFAULT').setOrigin(0.5, 0.95).setDisplaySize(IMAGE_SIZE, IMAGE_SIZE).setVisible(false);
+
 // outfit: 입은 의상 id (없으면 null). container.setOutfit(id)로 바꾼다.
-export function createAnimal(scene, x, y, speciesId, { scale = 1, mood = 'normal', outfit = null } = {}) {
+// stage: 성장 단계 (그림을 고를 때 쓴다. 크기는 scale로 따로 정한다)
+export function createAnimal(scene, x, y, speciesId, { scale = 1, mood = 'normal', outfit = null, stage = 1 } = {}) {
   const animal = getAnimal(speciesId);
   const container = scene.add.container(x, y).setScale(scale);
   const outfitBack = scene.add.graphics();
   const g = scene.add.graphics();
+  const bodyImage = imageAt(scene);
   const outfitFront = scene.add.graphics();
-  container.add([outfitBack, g, outfitFront]);
+  const outfitImage = imageAt(scene);
+  container.add([outfitBack, g, bodyImage, outfitFront, outfitImage]);
 
-  container.setOutfit = (outfitId) => drawOutfit(outfitBack, outfitFront, outfitId);
+  // 의상 그림(outfit_{id})이 있으면 그림을 몸 앞에 겹치고, 없으면 도형으로 그린다
+  container.setOutfit = (outfitId) => {
+    const key = `outfit_${outfitId}`;
+    const useImage = Boolean(outfitId) && hasImage(scene, key);
+    drawOutfit(outfitBack, outfitFront, useImage ? null : outfitId);
+    if (useImage) outfitImage.setTexture(key).setDisplaySize(IMAGE_SIZE, IMAGE_SIZE);
+    outfitImage.setVisible(useImage);
+  };
   container.setOutfit(outfit);
 
+  // 그 단계·표정의 그림(animal_{종}_lv{단계}_{표정})이 있으면 그림, 없으면 도형
   container.setMood = (nextMood) => {
     g.clear();
+    const key = `animal_${speciesId}_lv${stage}_${nextMood}`;
+    const useImage = hasImage(scene, key);
+    if (useImage) bodyImage.setTexture(key).setDisplaySize(IMAGE_SIZE, IMAGE_SIZE);
+    bodyImage.setVisible(useImage);
+    if (useImage) return;
     drawEars(g, animal);
     g.fillStyle(animal.body, 1);
     g.fillCircle(0, 0, R);

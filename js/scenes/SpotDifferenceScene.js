@@ -1,5 +1,6 @@
 import { CONFIG } from '../config/gameConfig.js';
 import { SPOT_PICTURE } from '../data/spotData.js';
+import { imagePath } from '../data/assetList.js';
 import { state } from '../systems/state.js';
 import { drawNextPuzzle } from '../systems/spotDeck.js';
 import { CSS_COLORS, addText } from '../ui/theme.js';
@@ -17,8 +18,15 @@ export class SpotDifferenceScene extends Phaser.Scene {
     super('SpotDifferenceScene');
   }
 
-  create() {
+  // 이번 판 문제를 정하고, 그 문제의 그림만 불러온다 (없으면 도형으로 그린다)
+  preload() {
     this.puzzle = drawNextPuzzle();
+    Object.values(this.puzzle.images).forEach((key) => {
+      if (!this.textures.exists(key)) this.load.image(key, imagePath('minigames/spot', key));
+    });
+  }
+
+  create() {
     this.remaining = RULES.timeLimit;
     this.found = new Set(); // 찾은 차이점 번호
     this.finished = false;

@@ -1,18 +1,30 @@
 import { CONFIG } from '../config/gameConfig.js';
 import { TOP_BAR_HEIGHT } from './topBar.js';
 import { getItemStyle } from './itemView.js';
+import { addImage } from './assetImage.js';
 
 // 우리 집 방(벽, 바닥)을 그린다. 나중에 이미지로 바꿀 때는 이 파일만 고친다.
 // 벽지·바닥의 색과 무늬는 상점 아이콘(itemView)과 같은 정보를 쓴다.
 const FLOOR_Y = 360;
 
-// room: { wallpaper: 벽지 아이템 id, floor: 바닥 아이템 id }. 돌려받은 그래픽은 바꿀 때 destroy 후 다시 그린다.
+// room: { wallpaper: 벽지 아이템 id, floor: 바닥 아이템 id }. 돌려받은 것은 바꿀 때 destroy 후 다시 그린다.
+// 벽지·바닥 그림(파일 이름 = 아이템 id, 1280×256 / 1280×360)이 있으면 그림, 없으면 도형
 export function drawRoom(scene, room) {
   const { width, height } = CONFIG;
-  const g = scene.add.graphics().setDepth(-1);
-  drawArea(g, getItemStyle(room.wallpaper), 0, TOP_BAR_HEIGHT, width, FLOOR_Y - TOP_BAR_HEIGHT);
-  drawArea(g, getItemStyle(room.floor), 0, FLOOR_Y, width, height - FLOOR_Y);
-  return g;
+  const layer = scene.add.container(0, 0).setDepth(-1);
+  const addPart = (itemId, y, h) => {
+    const image = addImage(scene, itemId, 0, y, width, h, 0, 0);
+    if (image) {
+      layer.add(image);
+      return;
+    }
+    const g = scene.add.graphics();
+    drawArea(g, getItemStyle(itemId), 0, y, width, h);
+    layer.add(g);
+  };
+  addPart(room.wallpaper, TOP_BAR_HEIGHT, FLOOR_Y - TOP_BAR_HEIGHT);
+  addPart(room.floor, FLOOR_Y, height - FLOOR_Y);
+  return layer;
 }
 
 // (x, y, w, h) 영역을 바탕색으로 칠하고 무늬를 반복해서 그린다

@@ -5,7 +5,7 @@ import { CSS_COLORS, addText } from '../ui/theme.js';
 import { createTopBar } from '../ui/topBar.js';
 import { showConfirm } from '../ui/popup.js';
 import { createAnimal } from '../ui/animalView.js';
-import { GROUND_Y, drawGround, createObstacle, createItem, createGoalFlag } from '../ui/dodgeView.js';
+import { GROUND_Y, drawSky, drawGround, createObstacle, createItem, createGoalFlag, createLivesView } from '../ui/dodgeView.js';
 import { createTouchControls } from '../ui/touchControls.js';
 
 const RULES = CONFIG.minigames.dodge;
@@ -35,6 +35,7 @@ export class DodgeScene extends Phaser.Scene {
     this.finished = false;
 
     // 맵의 모든 것은 world 안에 맵 좌표로 놓고, 동물을 따라 world를 옆으로 옮긴다 (자동 스크롤 없음)
+    drawSky(this);
     this.world = this.add.container(0, 0);
     this.world.add(drawGround(this, this.stage.length));
     this.world.add(createGoalFlag(this, this.stage.goalX));
@@ -48,11 +49,11 @@ export class DodgeScene extends Phaser.Scene {
     // 내 동물: x는 맵 좌표, y는 바닥 위 높이
     const animal = state.animal;
     this.player = { x: this.stage.startX, y: 0, vy: 0 };
-    this.playerView = createAnimal(this, 0, 0, animal.species, { scale: PLAYER_SCALE, mood: 'happy', outfit: animal.outfit });
+    this.playerView = createAnimal(this, 0, 0, animal.species, { scale: PLAYER_SCALE, mood: 'happy', outfit: animal.outfit, stage: animal.stage });
     this.world.add(this.playerView);
 
     createTopBar(this, () => this.confirmQuit());
-    this.livesText = addText(this, 160, 150, '', 'body').setDepth(450);
+    this.livesView = createLivesView(this, 160, 150, RULES.lives);
     this.timeText = addText(this, 640, 150, '', 'body').setDepth(450);
     this.itemText = addText(this, 1090, 150, '', 'body').setDepth(450);
 
@@ -177,7 +178,7 @@ export class DodgeScene extends Phaser.Scene {
   }
 
   updateHud() {
-    this.livesText.setText(`생명력 ${'♥'.repeat(this.lives)}${'♡'.repeat(RULES.lives - this.lives)}`);
+    this.livesView.setLives(this.lives);
     this.timeText.setText(`남은 시간 ${this.remaining}초`);
     this.itemText.setText(`아이템 ${this.collected} / ${RULES.goal}`);
   }

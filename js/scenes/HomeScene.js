@@ -72,7 +72,7 @@ export class HomeScene extends Phaser.Scene {
     this.statusPanel = createStatusPanel(this, 30, 122, animal);
 
     this.animalView = createAnimal(this, width / 2, 400, animal.species,
-      { scale: STAGE_SCALE[animal.stage], mood: BASE_MOOD, outfit: animal.outfit });
+      { scale: STAGE_SCALE[animal.stage], mood: BASE_MOOD, outfit: animal.outfit, stage: animal.stage });
     addText(this, width / 2, 520, `${animal.name} · ${getStage(animal.stage).label}`, 'body');
 
     const buttonX = (i) => width / 2 + (i - 1.5) * 250;

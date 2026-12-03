@@ -1,5 +1,6 @@
 import { CONFIG } from '../config/gameConfig.js';
 import { COLORS, addText } from './theme.js';
+import { addImage } from './assetImage.js';
 
 // 우리 집의 상태 판: 아이콘 + 이름 + 게이지 + 숫자. 나중에 아이콘을 이미지로 바꿀 때는 이 파일만 고친다.
 // 화면에서는 어린이가 알기 쉬운 이름을 쓴다. 배고픔은 내부 포만감의 반대이므로 (최대치 − 포만감)으로 보여 준다.
@@ -95,7 +96,12 @@ const ICON = {
   },
 };
 
+// 아이콘 그림 이름 (design.md)
+const ICON_IMAGE = { hunger: 'icon_satiety', clean: 'icon_cleanliness', happy: 'icon_happiness', xp: 'icon_xp' };
+
 function drawStatIcon(scene, x, y, key) {
+  const image = addImage(scene, ICON_IMAGE[key], x, y, 36, 36);
+  if (image) return image;
   const g = scene.add.graphics({ x, y });
   ICON[key](g);
   return g;

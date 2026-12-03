@@ -1,0 +1,44 @@
+import { CONFIG } from '../config/gameConfig.js';
+import { ANIMALS } from './animalData.js';
+import { ITEMS } from './itemData.js';
+import { DOUGHS, FRUITS, TOPPINGS } from './mochiData.js';
+import { DODGE_STAGES } from './dodgeStageData.js';
+
+// 게임 시작 때 불러 볼 그림 목록 (규격은 design.md "이미지 에셋 규격").
+// 파일 이름은 데이터의 id로 만들므로, 데이터에 동물·아이템·재료를 더하면 그림 이름도 자동으로 생긴다.
+// 파일이 없으면 불러오기를 건너뛰고, 그리기 파일이 도형으로 그린다. 그림을 넣거나 바꿀 때 코드는 고치지 않는다.
+// 틀린 그림 찾기 그림은 문제가 많으므로 여기서 불러오지 않고, 그 판에 나온 문제만 불러온다(SpotDifferenceScene).
+const ROOT = 'assets/images';
+
+export const ANIMAL_MOODS = ['normal', 'happy', 'sad', 'full'];
+const BUILDING_IDS = ['adoption', 'home', 'center', 'shop']; // VillageScene의 건물 id
+const UI_ICONS = ['icon_satiety', 'icon_cleanliness', 'icon_happiness', 'icon_xp', 'icon_lock', 'icon_heart_full', 'icon_heart_empty'];
+
+// 그림 이름(확장자를 뺀 파일 이름) → 파일 경로
+export function imagePath(folder, key) {
+  return `${ROOT}/${folder}/${key}.png`;
+}
+
+function entries(folder, keys) {
+  return keys.map((key) => ({ key, path: imagePath(folder, key) }));
+}
+
+const itemsOf = (...categories) => ITEMS.filter((item) => categories.includes(item.category));
+
+export const ASSETS = [
+  ...entries('animals', ANIMALS.flatMap((animal) => CONFIG.stages.flatMap((stage) =>
+    ANIMAL_MOODS.map((mood) => `animal_${animal.id}_lv${stage.level}_${mood}`)))),
+  ...entries('village', ['bg_title', 'bg_village', ...BUILDING_IDS.map((id) => `building_${id}`)]),
+  ...entries('room', itemsOf('wallpaper', 'floor').map((item) => item.id)),
+  ...entries('items', itemsOf('food', 'soap', 'toy', 'furniture', 'outfit').map((item) => `item_${item.id}`)),
+  ...entries('outfits', itemsOf('outfit').map((item) => `outfit_${item.id}`)),
+  ...entries('minigames/mochi', [
+    'mochi_plate',
+    ...DOUGHS.map((d) => `mochi_dough_${d.id}`),
+    ...FRUITS.map((f) => `mochi_fruit_${f.id}`),
+    ...TOPPINGS.filter((t) => t.id !== 'none').map((t) => `mochi_topping_${t.id}`),
+  ]),
+  ...entries('minigames/dodge', ['dodge_sky', 'dodge_ground', 'dodge_star', 'dodge_flag',
+    ...new Set(DODGE_STAGES.flatMap((stage) => stage.obstacles.map((o) => `dodge_${o.type}`)))]),
+  ...entries('ui', UI_ICONS),
+];

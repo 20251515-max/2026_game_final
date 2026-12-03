@@ -1,9 +1,41 @@
 import { DOUGHS, FRUITS, TOPPINGS } from '../data/mochiData.js';
 import { COLORS } from './theme.js';
+import { hasImage } from './assetImage.js';
 
-// 모찌를 도형으로 그린다. 나중에 이미지로 바꿀 때는 이 파일만 고친다.
+// 모찌를 그린다. 나중에 이미지로 바꿀 때는 이 파일만 고친다.
 // recipe: { dough, fruit, topping } — 고르지 않은 재료는 null
-export function drawMochi(g, recipe) {
+const LAYER_SIZE = 256; // 재료 그림 캔버스 (접시 → 반죽 → 과일 → 토핑 순서로 겹친다)
+const LAYER_Y = 10; // 그림 가운데를 도형 모찌의 가운데에 맞춘다
+
+// 모찌 하나. container.setRecipe(recipe)로 바꾼다.
+// 이번 조합에 필요한 재료 그림이 모두 있으면 그림을 겹치고, 하나라도 없으면 도형으로 그린다.
+export function createMochiView(scene, x, y) {
+  const container = scene.add.container(x, y);
+  container.setRecipe = (recipe) => {
+    container.removeAll(true);
+    const keys = layerKeys(recipe);
+    if (keys.every((key) => hasImage(scene, key))) {
+      keys.forEach((key) => container.add(scene.add.image(0, LAYER_Y, key).setDisplaySize(LAYER_SIZE, LAYER_SIZE)));
+      return;
+    }
+    const shape = scene.add.graphics();
+    drawMochi(shape, recipe);
+    container.add(shape);
+  };
+  return container;
+}
+
+// 이번 조합에서 겹칠 그림 이름. 반죽을 고르기 전에는 접시만, 토핑 없음은 그림 없음.
+function layerKeys(recipe) {
+  const keys = ['mochi_plate'];
+  if (recipe.dough) keys.push(`mochi_dough_${recipe.dough}`);
+  if (recipe.dough && recipe.fruit) keys.push(`mochi_fruit_${recipe.fruit}`);
+  if (recipe.dough && recipe.topping && recipe.topping !== 'none') keys.push(`mochi_topping_${recipe.topping}`);
+  return keys;
+}
+
+// 도형 모찌
+function drawMochi(g, recipe) {
   g.clear();
   const dough = DOUGHS.find((d) => d.id === recipe.dough);
   const fruit = FRUITS.find((f) => f.id === recipe.fruit);

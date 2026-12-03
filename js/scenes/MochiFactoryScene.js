@@ -7,7 +7,7 @@ import { createButton } from '../ui/button.js';
 import { createTopBar } from '../ui/topBar.js';
 import { showConfirm } from '../ui/popup.js';
 import { createAnimal } from '../ui/animalView.js';
-import { drawMochi } from '../ui/mochiView.js';
+import { createMochiView } from '../ui/mochiView.js';
 import { createBubble } from '../ui/bubbleView.js';
 
 const RULES = CONFIG.minigames.mochi;
@@ -58,7 +58,7 @@ export class MochiFactoryScene extends Phaser.Scene {
     panel.fillRoundedRect(440, 130, 400, 280, 20);
     panel.lineStyle(3, COLORS.brown, 1);
     panel.strokeRoundedRect(440, 130, 400, 280, 20);
-    this.mochiGraphics = this.add.graphics({ x: 640, y: 250 });
+    this.mochiView = createMochiView(this, 640, 250);
     this.summaryText = addText(this, 640, 380, '', 'small');
 
     // 오른쪽: 남은 시간, 판매 수, 처음부터, 판매하기
@@ -101,8 +101,8 @@ export class MochiFactoryScene extends Phaser.Scene {
     this.reactionText.setText('');
     this.orderLayer.removeAll(true);
     this.orderLayer.add(addText(this, 0, -85, '주문', 'small'));
-    const mini = this.add.graphics({ x: -95, y: 5 }).setScale(0.5);
-    drawMochi(mini, this.order);
+    const mini = createMochiView(this, -95, 5).setScale(0.5);
+    mini.setRecipe(this.order);
     this.orderLayer.add(mini);
     MOCHI_STEPS.forEach((step, i) => {
       const name = optionName(step.key, this.order[step.key]);
@@ -137,7 +137,7 @@ export class MochiFactoryScene extends Phaser.Scene {
   }
 
   renderRecipe() {
-    drawMochi(this.mochiGraphics, this.recipe);
+    this.mochiView.setRecipe(this.recipe);
     const chosen = MOCHI_STEPS.filter((s) => this.recipe[s.key]).map((s) => optionName(s.key, this.recipe[s.key]));
     this.summaryText.setText(chosen.length ? chosen.join(' · ') : '반죽부터 골라 주세요');
     this.sellButton.setAlpha(this.isComplete() ? 1 : 0.5);

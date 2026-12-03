@@ -1,4 +1,6 @@
 // design.md의 색, 글꼴, 글자 크기
+import { addImage } from './assetImage.js';
+
 export const COLORS = {
   green: 0xa8d59d,
   sky: 0xb9e3f5,
@@ -38,8 +40,10 @@ export function darken(color, amount = 12) {
   return Phaser.Display.Color.IntegerToColor(color).darken(amount).color;
 }
 
-// 자물쇠 아이콘 (도형)
+// 자물쇠 아이콘 (그림 icon_lock이 있으면 그림, 없으면 도형)
 export function drawLock(scene, x, y) {
+  const image = addImage(scene, 'icon_lock', x, y, 32, 32);
+  if (image) return image;
   const g = scene.add.graphics({ x, y });
   g.lineStyle(4, COLORS.brown, 1);
   g.beginPath();

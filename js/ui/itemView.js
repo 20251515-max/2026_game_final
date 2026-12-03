@@ -47,12 +47,28 @@ export function getItemStyle(itemId) {
   return ITEM_STYLE[itemId];
 }
 
-// (x, y)를 가운데로 약 90×90 크기의 아이콘을 그린다
+const ICON_SIZE = 90;
+
+// (x, y)를 가운데로 약 90×90 크기의 아이콘을 그린다.
+// 그림이 있으면 그림: 아이템은 item_{id}, 벽지·바닥은 우리 집 그림(파일 이름 = id)의 왼쪽 끝을 정사각형으로 잘라 보여 준다.
 export function drawItemIcon(scene, x, y, itemId) {
+  const icon = scene.textures.exists(`item_${itemId}`)
+    ? scene.add.image(x, y, `item_${itemId}`).setDisplaySize(ICON_SIZE, ICON_SIZE)
+    : drawSwatchImage(scene, x, y, itemId);
+  if (icon) return icon;
+
   const style = ITEM_STYLE[itemId];
   const g = scene.add.graphics({ x, y });
   DRAW[style.shape](g, style);
   return g;
+}
+
+// 벽지·바닥 아이콘: 우리 집 그림의 왼쪽 끝 정사각형 부분. 그림이 없으면 null
+function drawSwatchImage(scene, x, y, itemId) {
+  if (ITEM_STYLE[itemId].shape !== 'swatch' || !scene.textures.exists(itemId)) return null;
+  const image = scene.add.image(x - ICON_SIZE / 2, y - ICON_SIZE / 2, itemId).setOrigin(0, 0);
+  const side = image.height;
+  return image.setCrop(0, 0, side, side).setScale(ICON_SIZE / side);
 }
 
 function outline(g, width = 3) {

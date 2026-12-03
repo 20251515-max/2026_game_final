@@ -1,4 +1,5 @@
 import { CONFIG } from './config/gameConfig.js';
+import { BootScene } from './scenes/BootScene.js';
 import { TitleScene } from './scenes/TitleScene.js';
 import { UserSelectScene } from './scenes/UserSelectScene.js';
 import { VillageScene } from './scenes/VillageScene.js';
@@ -22,7 +23,7 @@ const gameConfig = {
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH,
   },
-  scene: [TitleScene, UserSelectScene, VillageScene, AdoptionScene, HomeScene, MinigameCenterScene, MochiFactoryScene, SpotDifferenceScene, DodgeScene, ResultScene, ShopScene],
+  scene: [BootScene, TitleScene, UserSelectScene, VillageScene, AdoptionScene, HomeScene, MinigameCenterScene, MochiFactoryScene, SpotDifferenceScene, DodgeScene, ResultScene, ShopScene],
 };
 
 // 글꼴(Jua)을 불러온 뒤 시작한다. 3초 안에 못 불러오면 기본 글꼴로 시작한다.

@@ -238,3 +238,8 @@
 - 요청 요약: 모든 미니게임 결과 화면에 [다른 게임 하기](미니게임 센터로 바로 이동) 추가, 7-1 에셋 규격 정하기 (분류별 그림 목록, 파일 이름, 해상도, 투명 여부, 저장 경로, 공통 프롬프트)
 - 수정한 파일: js/scenes/ResultScene.js, design.md, spec.md, tasks.md, prompt.txt, work-log.md
 - 판단 근거: 보상은 결과 화면에 오기 전에 한 번만 지급되므로 버튼은 화면 이동만 하게 함. 게임 화면이 1280×720으로 그려지므로 해상도는 화면에 가장 크게 보일 때 크기로 정해 휴대폰 부담을 줄이고, 파일 이름은 데이터 id와 맞춰 그림을 넣을 때 코드 수정이 적게 함. 글자가 들어가는 버튼·창은 도형으로 유지
+
+## 2026-12-04 04:04
+- 요청 요약: 7-2 에셋 불러오기 구조 (그림이 있으면 그림, 없으면 기존 도형. 그림을 한 장씩 넣거나 바꿔도 코드 수정 없음. 실제 그림은 만들지 않음)
+- 수정한 파일: js/data/assetList.js(새로 만듦), js/scenes/BootScene.js(새로 만듦), js/ui/assetImage.js(새로 만듦), js/main.js, js/ui/animalView.js, js/ui/villageView.js, js/ui/roomView.js, js/ui/itemView.js, js/ui/mochiView.js, js/ui/dodgeView.js, js/ui/statusView.js, js/ui/theme.js, js/scenes/MochiFactoryScene.js, js/scenes/DodgeScene.js, js/scenes/SpotDifferenceScene.js, js/scenes/HomeScene.js, js/scenes/ResultScene.js, design.md, tasks.md, prompt.txt, work-log.md
+- 판단 근거: 브라우저는 폴더 안 파일을 미리 알 수 없으므로 데이터 id로 만든 목록을 모두 불러 보고 없는 것은 건너뛰게 했고, 그림/도형 선택은 그리기 파일(ui/*View.js) 안에서만 하여 장면 코드는 거의 그대로 둠. 장면은 그림 단계를 알려 주는 값(stage), 모찌 그리기 방식, 하늘·생명력 표시 연결만 고침. 틀린 그림은 문제가 늘어날 것을 고려해 그 판 문제만 불러옴
