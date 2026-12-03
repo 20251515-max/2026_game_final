@@ -63,7 +63,6 @@ export function getItemPrice(item) {
   return item.price ?? getCategory(item.category).price;
 }
 
-// 성장 단계 stage에서 상점에 나오는 분류별 아이템
-export function getShopItems(categoryId, stage) {
-  return ITEMS.filter((item) => item.category === categoryId && item.unlockStage <= stage);
+export function getCategoryItems(categoryId) {
+  return ITEMS.filter((item) => item.category === categoryId);
 }

@@ -83,3 +83,8 @@
 - 수정한 파일: js/data/itemData.js(새로 만듦), js/ui/itemView.js(새로 만듦), js/scenes/ShopScene.js(새로 만듦), js/main.js, js/scenes/VillageScene.js, tasks.md, prompt.txt, work-log.md
 - 판단 근거: 같은 분류는 분류에 가격·효과를 한 번만 적고 가구만 개별 가격을 두어 수치 조정을 한 곳에서 하게 했고, 색·모양은 itemView의 아이템 id별 표로 분리해 이미지 교체 시 데이터 파일을 건드리지 않게 함. 잠김 표시와 구매는 2-2, 2-3 범위라 넣지 않음
 
+## 2026-12-04 00:58
+- 요청 요약: tasks.md 2-2 — 상점에서 다음 단계 아이템도 보이게 하고 반투명·자물쇠·해금 조건 표시, 누르면 안내 팝업
+- 수정한 파일: js/scenes/ShopScene.js, js/data/itemData.js, js/utils/korean.js(새로 만듦), tasks.md, prompt.txt, work-log.md
+- 판단 근거: 잠김 여부는 데이터(unlockStage)와 현재 단계만 비교해 장면에서 정하고, 안내 문구의 "모찌은(는)" 같은 어색한 조사를 받침에 맞게 고르는 작은 도우미를 추가함
+

@@ -1,10 +1,12 @@
-import { CONFIG } from '../config/gameConfig.js';
-import { ITEM_CATEGORIES, getItemPrice, getShopItems } from '../data/itemData.js';
+import { CONFIG, getStage } from '../config/gameConfig.js';
+import { ITEM_CATEGORIES, getItemPrice, getCategoryItems } from '../data/itemData.js';
 import { state } from '../systems/state.js';
-import { COLORS, addText } from '../ui/theme.js';
-import { createButton } from '../ui/button.js';
+import { COLORS, addText, drawLock } from '../ui/theme.js';
+import { createButton, makePressable } from '../ui/button.js';
 import { createTopBar } from '../ui/topBar.js';
+import { showMessage } from '../ui/popup.js';
 import { drawItemIcon } from '../ui/itemView.js';
+import { josa } from '../utils/korean.js';
 
 const COLUMNS = 4;
 
@@ -38,30 +40,44 @@ export class ShopScene extends Phaser.Scene {
     });
   }
 
-  // 지금 성장 단계에서 살 수 있는 아이템 카드
+  // 분류의 모든 아이템 카드. 아직 성장 단계가 모자란 아이템은 잠김으로 보여 준다.
   renderItems(categoryId) {
     this.listLayer.removeAll(true);
-    const items = getShopItems(categoryId, state.animal.stage);
+    const items = getCategoryItems(categoryId);
     const gapX = 290;
     const startX = CONFIG.width / 2 - ((COLUMNS - 1) * gapX) / 2;
 
     items.forEach((item, i) => {
       const x = startX + (i % COLUMNS) * gapX;
       const y = 340 + Math.floor(i / COLUMNS) * 230;
-
-      const card = this.add.graphics();
-      card.fillStyle(COLORS.cream, 1);
-      card.fillRoundedRect(x - 130, y - 105, 260, 210, 20);
-      card.lineStyle(3, COLORS.brown, 1);
-      card.strokeRoundedRect(x - 130, y - 105, 260, 210, 20);
-
-      const price = getItemPrice(item);
-      this.listLayer.add([
-        card,
-        drawItemIcon(this, x, y - 35, item.id),
-        addText(this, x, y + 40, item.name, 'body'),
-        addText(this, x, y + 76, item.isDefault ? '기본 제공' : `${price}P`, 'small'),
-      ]);
+      this.listLayer.add(this.createItemCard(item, x, y));
     });
+  }
+
+  createItemCard(item, x, y) {
+    const locked = item.unlockStage > state.animal.stage;
+    const card = this.add.container(x, y);
+
+    const frame = this.add.graphics();
+    frame.fillStyle(COLORS.cream, 1);
+    frame.fillRoundedRect(-130, -105, 260, 210, 20);
+    frame.lineStyle(3, COLORS.brown, 1);
+    frame.strokeRoundedRect(-130, -105, 260, 210, 20);
+
+    const price = getItemPrice(item);
+    card.add([
+      frame,
+      drawItemIcon(this, 0, -45, item.id),
+      addText(this, 0, 18, item.name, 'body'),
+      addText(this, 0, 50, item.isDefault ? '기본 제공' : `${price}P`, 'small'),
+    ]);
+
+    if (locked) {
+      const condition = `${getStage(item.unlockStage).label}이 되면 열려요`;
+      card.add([drawLock(this, -100, -78), addText(this, 0, 80, condition, 'small')]);
+      card.setAlpha(0.5);
+      makePressable(card, 260, 210, () => showMessage(this, `${item.name}${josa(item.name, '은', '는')} ${condition}.`));
+    }
+    return card;
   }
 }
