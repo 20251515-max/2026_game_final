@@ -193,3 +193,18 @@
 - 요청 요약: 4-3 가구 놓기 (보유 가구를 방에 놓고 마우스·터치로 끌어 옮기기, 보유 수량만큼 배치, 다시 보관, 사용자별 저장). 요청에 옮기기·보관이 포함되어 4-4도 함께 완료
 - 수정한 파일: js/systems/state.js, js/ui/furnitureView.js(새로 만듦), js/ui/popup.js, js/scenes/HomeScene.js, tasks.md, prompt.txt, work-log.md
 - 판단 근거: 배치는 아이디별 데이터의 room.furniture에 [{id, x, y}]로 저장하고 보유 수량은 그대로 둔 채 "보유 수 − 놓은 수"만큼 더 놓게 해 보관할 때 수량을 옮기다 생길 오류를 없앰. 가구 그림은 furnitureView 한 곳에서 그려 이미지 교체에 대비함
+
+## 2026-12-04 03:12
+- 요청 요약: 5-1 틀린 그림 찾기 세부 규칙 정하기 (그림 구성 방식, 문제 수, 판정 규칙, 그림과 정답 위치를 나눈 데이터 구조)
+- 수정한 파일: spec.md, tasks.md, prompt.txt, work-log.md
+- 판단 근거: 실제 그림으로 바꾸기 쉽도록 무작위 생성 대신 미리 만든 문제로 정하고, 정답은 그림 안 좌표의 원으로 문제 데이터에 따로 두어 그림을 바꿀 때 그리기 파일과 좌표만 고치게 함. 기존 제한 시간·감점·보상 값은 그대로 따름
+
+## 2026-12-04 03:16
+- 요청 요약: 5-2 틀린 그림 찾기 구현 (두 그림, 차이점 찾기, 60초 안에 5개면 성공, 결과 화면과 보상)
+- 수정한 파일: js/data/spotData.js(새로 만듦), js/ui/spotView.js(새로 만듦), js/scenes/SpotDifferenceScene.js(새로 만듦), js/config/gameConfig.js, js/data/minigameData.js, js/main.js, tasks.md, prompt.txt, work-log.md
+- 판단 근거: 정답 위치는 spotData의 그림 안 좌표로, 그림은 spotView에서 따로 그려(이미지 키가 있으면 이미지) 5-1에서 정한 구조를 따르고, 진행·보상은 모찌 공장과 같은 방식으로 맞춤. 오답 감점과 중도 포기 팝업은 5-3 범위라 넣지 않음
+
+## 2026-12-04 03:20
+- 요청 요약: 틀린 그림 찾기 출제 순서 변경 (등록된 문제를 모두 한 번씩 낸 뒤 다시 섞기, 같은 문제 연달아 금지), 실제 이미지 15~20세트 제작 계획을 tasks.md에 기록
+- 수정한 파일: js/systems/spotDeck.js(새로 만듦), js/systems/state.js, js/scenes/SpotDifferenceScene.js, js/data/spotData.js, spec.md, tasks.md, prompt.txt, work-log.md
+- 판단 근거: 새로고침해도 순서가 이어지도록 남은 문제 목록을 아이디별 데이터에 저장하고, 문제 목록에서 id를 읽어 섞으므로 spotData에 문제를 더하기만 하면 다음 차례부터 함께 나오게 함

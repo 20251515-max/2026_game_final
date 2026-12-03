@@ -39,6 +39,11 @@ export const CONFIG = {
       goal: 5, // 성공에 필요한 정상 판매 수
       participationMin: 1, // 참여 보상에 필요한 최소 정상 판매 수
     },
+    spot: {
+      timeLimit: 60, // 초
+      goal: 5, // 성공에 필요한 차이점 수 (문제마다 차이점은 이 개수만큼 있다)
+      participationMin: 1, // 참여 보상에 필요한 최소 발견 수
+    },
   },
 };
 

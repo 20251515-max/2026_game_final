@@ -14,6 +14,8 @@ function createDefault() {
     inventory: Object.fromEntries(ITEMS.filter((item) => item.isDefault).map((item) => [item.id, 1])),
     // 우리 집에 적용한 벽지·바닥(처음에는 기본)과 놓은 가구 [{ id: 가구 아이템 id, x, y }]
     room: { wallpaper: 'wall_basic', floor: 'floor_basic', furniture: [] },
+    // 틀린 그림 찾기에서 이번 차례에 아직 안 낸 문제 id와 마지막으로 낸 문제 id (systems/spotDeck.js)
+    spotDeck: { queue: [], last: null },
   };
 }
 
@@ -123,6 +125,15 @@ export const state = {
   // 의상은 한 번에 1개만 입는다. null이면 벗는다. 가지고 있는지는 장면에서 보유 목록으로만 고르게 해 보장한다.
   setOutfit(itemId) {
     this.animal.outfit = itemId;
+    save();
+  },
+
+  get spotDeck() {
+    return data.spotDeck;
+  },
+
+  setSpotDeck(deck) {
+    data.spotDeck = deck;
     save();
   },
 
