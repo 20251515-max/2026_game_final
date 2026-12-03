@@ -39,8 +39,11 @@ export class ResultScene extends Phaser.Scene {
       mood: data.success ? 'happy' : 'normal',
     });
 
-    createButton(this, width / 2 - 160, 630, '다시 하기', () => this.scene.start(game.scene), { width: 280 });
-    createButton(this, width / 2 + 160, 630, '마을로 돌아가기', () => this.scene.start('VillageScene'),
-      { width: 280, primary: false });
+    // 보상은 이미 지급했으므로 버튼은 화면 이동만 한다 (다시 하기는 새 판으로 시작)
+    createButton(this, width / 2 - 300, 630, '다시 하기', () => this.scene.start(game.scene), { width: 270 });
+    createButton(this, width / 2, 630, '다른 게임 하기', () => this.scene.start('MinigameCenterScene'),
+      { width: 270, primary: false });
+    createButton(this, width / 2 + 300, 630, '마을로 돌아가기', () => this.scene.start('VillageScene'),
+      { width: 270, primary: false });
   }
 }
