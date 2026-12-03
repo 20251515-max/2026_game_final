@@ -45,6 +45,16 @@ export const CONFIG = {
       wrongPenalty: 3, // 오답 1번에 줄어드는 시간(초)
       participationMin: 1, // 참여 보상에 필요한 최소 발견 수
     },
+    dodge: {
+      timeLimit: 60, // 초
+      goal: 5, // 성공에 필요한 아이템 수 (이만큼 모은 채 목적지에 닿으면 성공)
+      participationDistance: 0.3, // 참여 보상 기준: 시작 지점부터 목적지까지 중 이 비율 이상 진행
+      lives: 3, // 생명력
+      invincibleTime: 1.5, // 충돌 후 무적 시간(초)
+      moveSpeed: 320, // 좌우 이동 속도 (초당 px)
+      jumpSpeed: 900, // 점프할 때 위로 튀어 오르는 속도 (초당 px)
+      gravity: 2400, // 떨어지는 힘 (점프 높이 약 170px)
+    },
   },
 };
 

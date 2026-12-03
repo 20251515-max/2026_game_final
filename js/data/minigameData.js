@@ -3,7 +3,7 @@
 export const MINIGAMES = [
   { id: 'mochi', name: '모찌 공장', description: '주문대로 모찌를 만들어 팔아요', unlockStage: 1, scene: 'MochiFactoryScene' },
   { id: 'spot', name: '틀린 그림 찾기', description: '두 그림에서 다른 곳을 찾아요', unlockStage: 2, scene: 'SpotDifferenceScene' },
-  { id: 'dodge', name: '장애물 피하기', description: '장애물을 피해 목적지로 가요', unlockStage: 3, scene: null },
+  { id: 'dodge', name: '장애물 피하기', description: '장애물을 피해 목적지로 가요', unlockStage: 3, scene: 'DodgeScene' },
 ];
 
 export function getMinigame(id) {
