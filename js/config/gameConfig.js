@@ -11,11 +11,18 @@ export const CONFIG = {
 
   nameMaxLength: 8,
 
+  // label: 화면에 보이는 이름 (Lv.1 아기 / Lv.2 어린 / Lv.3 어른 동물)
   stages: [
-    { level: 1, label: '아기 동물', requiredXp: 0 },
-    { level: 2, label: '어린 동물', requiredXp: 50 },
-    { level: 3, label: '어른 동물', requiredXp: 150 },
+    { level: 1, label: 'Lv.1', requiredXp: 0 },
+    { level: 2, label: 'Lv.2', requiredXp: 50 },
+    { level: 3, label: 'Lv.3', requiredXp: 150 },
   ],
+
+  // 상태 수치 (내부 이름: satiety 포만감, cleanliness 청결도, happiness 행복도)
+  care: {
+    statMax: 100,
+    initialStats: { satiety: 70, cleanliness: 70, happiness: 70 },
+  },
 
   minigames: {
     mochi: {
@@ -28,4 +35,9 @@ export const CONFIG = {
 
 export function getStage(level) {
   return CONFIG.stages.find((s) => s.level === level);
+}
+
+// 잠긴 콘텐츠의 해금 조건 문구. 예: "Lv.2부터 열려요"
+export function getUnlockText(level) {
+  return `${getStage(level).label}부터 열려요`;
 }

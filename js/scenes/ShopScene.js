@@ -1,4 +1,4 @@
-import { CONFIG, getStage } from '../config/gameConfig.js';
+import { CONFIG, getUnlockText } from '../config/gameConfig.js';
 import { ITEM_CATEGORIES, getCategory, getItemPrice, getCategoryItems } from '../data/itemData.js';
 import { state } from '../systems/state.js';
 import { getPurchaseBlock, buyItem } from '../systems/shop.js';
@@ -78,7 +78,7 @@ export class ShopScene extends Phaser.Scene {
 
     let status = '';
     if (block === 'locked') {
-      status = `${getStage(item.unlockStage).label}이 되면 열려요`;
+      status = getUnlockText(item.unlockStage);
       card.add(drawLock(this, -100, -78));
     } else if (block === 'owned') {
       status = '✓ 보유 중';
@@ -98,7 +98,7 @@ export class ShopScene extends Phaser.Scene {
   onItemPressed(item, block, price) {
     const name = item.name;
     if (block === 'locked') {
-      const condition = `${getStage(item.unlockStage).label}이 되면 열려요`;
+      const condition = getUnlockText(item.unlockStage);
       showMessage(this, `${name}${josa(name, '은', '는')} ${condition}.`);
     } else if (block === 'owned') {
       showMessage(this, `${name}${josa(name, '은', '는')} 이미 갖고 있어요.`);

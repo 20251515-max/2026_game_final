@@ -9,7 +9,7 @@ function createDefault() {
   return {
     points: CONFIG.startPoints,
     visitedVillage: false,
-    animals: [], // { species, name, stage } — 여러 마리 육성에 대비해 배열로 둔다
+    animals: [], // { species, name, stage, xp, stats } — 여러 마리 육성에 대비해 배열로 둔다
     unlockedGames: MINIGAMES.filter((g) => g.unlockStage <= 1).map((g) => g.id),
     // 보유 아이템 { 아이템 id: 개수 }. 기본 벽지·바닥은 처음부터 1개씩 갖고 있다.
     inventory: Object.fromEntries(ITEMS.filter((item) => item.isDefault).map((item) => [item.id, 1])),
@@ -31,6 +31,8 @@ export const state = {
     } catch {
       data = createDefault();
     }
+    // 상태 수치가 생기기 전에 입양한 동물에게 기본값을 채운다
+    data.animals = data.animals.map((a) => ({ xp: 0, stats: { ...CONFIG.care.initialStats }, ...a }));
   },
 
   get points() {
@@ -60,7 +62,7 @@ export const state = {
   },
 
   adopt(species, name) {
-    data.animals.push({ species, name, stage: 1 });
+    data.animals.push({ species, name, stage: 1, xp: 0, stats: { ...CONFIG.care.initialStats } });
     save();
   },
 

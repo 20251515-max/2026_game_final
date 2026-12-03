@@ -1,4 +1,4 @@
-import { CONFIG, getStage } from '../config/gameConfig.js';
+import { CONFIG, getUnlockText } from '../config/gameConfig.js';
 import { MINIGAMES } from '../data/minigameData.js';
 import { state } from '../systems/state.js';
 import { COLORS, addText } from '../ui/theme.js';
@@ -35,7 +35,7 @@ export class MinigameCenterScene extends Phaser.Scene {
       if (unlocked && game.scene) {
         createButton(this, x, y + 100, '플레이', () => this.scene.start(game.scene), { width: 260 });
       } else {
-        const lockText = unlocked ? '추후 구현 예정' : `${getStage(game.unlockStage).label}이 되면 열려요`;
+        const lockText = unlocked ? '추후 구현 예정' : getUnlockText(game.unlockStage);
         createButton(this, x, y + 100, '잠김', () => showMessage(this, `${game.name}${josa(game.name, '은', '는')} ${lockText}.`),
           { width: 280, lockText });
       }

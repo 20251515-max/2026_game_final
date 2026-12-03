@@ -23,7 +23,7 @@ export function createTopBar(scene, onBack = null) {
 
   const animal = state.animal;
   const center = animal
-    ? `${animal.name} · ${animal.stage}단계 ${getStage(animal.stage).label}`
+    ? `${animal.name} · ${getStage(animal.stage).label}`
     : '입양소에서 동물 친구를 만나 보세요!';
   bar.add(addText(scene, CONFIG.width / 2, TOP_BAR_HEIGHT / 2, center, 'body'));
 

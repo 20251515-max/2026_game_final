@@ -93,3 +93,13 @@
 - 수정한 파일: js/systems/shop.js(새로 만듦), js/systems/state.js, js/scenes/ShopScene.js, js/ui/topBar.js, js/scenes/MinigameCenterScene.js, tasks.md, prompt.txt, work-log.md
 - 판단 근거: 살 수 있는지 판단(잠김·보유·포인트)은 systems/shop.js 한 곳에 두어 장면은 결과만 표시하게 했고, 300P 가구 같은 실수 구매를 막으려고 구매 전 확인 팝업을 넣음
 
+## 2026-12-04 01:11
+- 요청 요약: tasks.md 3-1 — 동물별 상태 수치(70)와 경험치 저장, 우리 집 상태 판(아이콘·게이지·숫자), 화면 용어 변경(배고픔·청결·행복, Lv.1~3), 해금 안내를 "Lv.2부터 열려요"로 통일, spec.md·design.md 반영
+- 수정한 파일: js/config/gameConfig.js, js/systems/state.js, js/ui/statusView.js(새로 만듦), js/ui/topBar.js, js/scenes/HomeScene.js, js/scenes/ShopScene.js, js/scenes/MinigameCenterScene.js, spec.md, design.md, tasks.md, prompt.txt, work-log.md
+- 판단 근거: 내부 값(satiety 등)과 규칙은 그대로 두고 배고픔 변환(100 − 포만감)과 화면 이름은 statusView 한 곳에서만 하도록 했으며, 해금 문구는 "Lv.2가/Lv.3이"처럼 숫자마다 조사가 달라지는 문제를 피하려고 "~부터 열려요"로 정함
+
+## 2026-12-04 01:14
+- 요청 요약: 초기 상태 수치와 성장 필요 경험치를 별도 설정 파일에서 관리하도록 확인 요청
+- 수정한 파일: prompt.txt, work-log.md (코드 수정 없음)
+- 판단 근거: 두 값 모두 이미 js/config/gameConfig.js 한 곳에만 있고 다른 코드는 이 값을 읽기만 하는 것을 검색으로 확인해 추가 수정이 필요 없다고 판단함
+
