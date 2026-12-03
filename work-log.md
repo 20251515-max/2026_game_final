@@ -173,3 +173,8 @@
 - 요청 요약: 3-4 놀아 주기 구현 (장난감 선택, 장난감은 줄지 않음, 행복 +20·포만감 −10·청결도 −10·경험치 +5, 포만감·청결도 20 미만이면 거절, 행복 최대여도 놀이 가능)
 - 수정한 파일: js/config/gameConfig.js, js/systems/state.js, js/systems/care.js, js/scenes/HomeScene.js, tasks.md, prompt.txt, work-log.md
 - 판단 근거: 놀이 가능 기준값은 gameConfig에 두고, applyCare에서 아이템 차감을 선택으로 바꿔 장난감이 줄지 않게 했으며, 변화량 글자가 길어져 상태 판과 겹치는 것만 바로 고치고 세부 표정 구분은 추후 개선 사항에 기록함
+
+## 2026-12-04 02:34
+- 요청 요약: 3-5 성장 구현 (누적 경험치로 레벨 상승, 미니게임·상점 아이템 해금, 레벨업 축하, 최대 레벨에서도 돌봄 가능)
+- 수정한 파일: js/systems/state.js, js/systems/care.js, js/scenes/HomeScene.js, tasks.md, prompt.txt, work-log.md
+- 판단 근거: 성장 판단은 care.js에서 돌봄 직후 한 곳에서만 하고 기준값은 gameConfig의 stages를 읽으며, 저장 데이터의 단계와 열린 미니게임이 어긋나면 불러올 때 맞추게 함. 상점 해금은 기존처럼 동물 단계를 읽으므로 따로 고치지 않음

@@ -18,6 +18,13 @@ function createDefault() {
 let data = createDefault();
 let userKey = null; // 지금 플레이 중인 아이디의 내부 번호 (systems/accounts.js에서 정한다)
 
+// 성장 단계까지의 미니게임을 열린 목록에 넣는다. 새로 열린 id를 돌려준다.
+function unlockGamesUpTo(stage) {
+  const opened = MINIGAMES.filter((g) => g.unlockStage <= stage && !data.unlockedGames.includes(g.id)).map((g) => g.id);
+  data.unlockedGames.push(...opened);
+  return opened;
+}
+
 function save() {
   if (!userKey) throw new Error('아이디를 고르기 전에는 저장할 수 없어요');
   storage.saveUserData(userKey, data);
@@ -31,6 +38,8 @@ export const state = {
     data = saved ? { ...createDefault(), ...saved } : createDefault();
     // 상태 수치가 생기기 전에 입양한 동물에게 기본값을 채운다
     data.animals = data.animals.map((a) => ({ xp: 0, stats: { ...CONFIG.care.initialStats }, ...a }));
+    // 성장 단계와 열린 미니게임이 어긋난 저장 데이터를 맞춘다 (메모리에서만, 다음 저장 때 반영)
+    if (data.animals[0]) unlockGamesUpTo(data.animals[0].stage);
   },
 
   // 게임 종료 때 accounts.js가 부른다. 마지막으로 저장한 뒤 메모리를 비워
@@ -60,6 +69,15 @@ export const state = {
 
   isGameUnlocked(id) {
     return data.unlockedGames.includes(id);
+  },
+
+  // 성장: 단계를 올리고 그 단계까지의 미니게임을 연다. 새로 열린 미니게임 id를 돌려준다.
+  // 언제 성장할지는 systems/care.js에서 정한다.
+  growTo(stage) {
+    this.animal.stage = stage;
+    const opened = unlockGamesUpTo(stage);
+    save();
+    return opened;
   },
 
   markVillageVisited() {

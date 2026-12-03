@@ -23,7 +23,7 @@ export function useConsumable(item) {
   if (isCareFull(item.category) || state.getItemCount(item.id) <= 0) return null;
   const effect = getCategory(item.category).effect;
   const stats = state.applyCare(effect.stats, effect.xp, item.id);
-  return { stats, xp: effect.xp };
+  return { stats, xp: effect.xp, growth: checkGrowth() };
 }
 
 // 놀아 주기를 할 수 없는 이유: 'hungry'(포만감 부족) | 'dirty'(청결도 부족) | null
@@ -41,5 +41,21 @@ export function playWith(item) {
   if (getPlayBlock() || state.getItemCount(item.id) <= 0) return null;
   const effect = getCategory(item.category).effect;
   const stats = state.applyCare(effect.stats, effect.xp);
-  return { stats, xp: effect.xp };
+  return { stats, xp: effect.xp, growth: checkGrowth() };
+}
+
+// 누적 경험치로 도달한 가장 높은 단계
+function getStageForXp(xp) {
+  return CONFIG.stages.filter((s) => xp >= s.requiredXp).reduce((top, s) => Math.max(top, s.level), 1);
+}
+
+// 돌봄 뒤 경험치가 다음 단계 기준에 닿았으면 성장시킨다.
+// 성장하면 { from, to, games: 새로 열린 미니게임 id }, 아니면 null. 마지막 단계에서는 경험치만 쌓이고 돌봄은 계속할 수 있다.
+function checkGrowth() {
+  const animal = state.animal;
+  const to = getStageForXp(animal.xp);
+  if (to <= animal.stage) return null;
+  const from = animal.stage;
+  const games = state.growTo(to);
+  return { from, to, games };
 }

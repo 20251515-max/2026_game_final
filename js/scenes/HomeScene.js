@@ -1,4 +1,6 @@
 import { CONFIG, getStage } from '../config/gameConfig.js';
+import { MINIGAMES } from '../data/minigameData.js';
+import { ITEMS } from '../data/itemData.js';
 import { state } from '../systems/state.js';
 import { getOwnedItems, isCareFull, useConsumable, getPlayBlock, playWith } from '../systems/care.js';
 import { CSS_COLORS, addText } from '../ui/theme.js';
@@ -97,6 +99,7 @@ export class HomeScene extends Phaser.Scene {
     this.refreshStatus();
     this.react('happy', care.doneText(item));
     this.showGain(care.gainText(result));
+    if (result.growth) this.celebrate(result.growth);
   }
 
   // 장난감이 없으면 상점 안내, 배고프거나 씻고 싶으면 거절, 아니면 장난감 고르는 창
@@ -123,6 +126,28 @@ export class HomeScene extends Phaser.Scene {
     this.react('happy', `신나요! ${item.name} 놀이 재미있어요!`);
     // 포만감이 줄면 화면의 배고픔은 그만큼 늘어난다
     this.showGain(`행복 +${happiness}  ·  배고픔 +${-satiety}  ·  청결 −${-cleanliness}  ·  경험치 +${result.xp}`);
+    if (result.growth) this.celebrate(result.growth);
+  }
+
+  // 성장 축하: 동물이 통통 튀며 커지고, 축하 창에서 새로 열린 것을 알려 준다. 확인을 누르면 화면을 새 단계로 다시 그린다.
+  celebrate({ from, to, games }) {
+    const { name } = state.animal;
+    const lines = [
+      `축하해요! ${name}${josa(name, '이', '가')} 쑥쑥 자랐어요!`,
+      `${getStage(from).label} → ${getStage(to).label}`,
+    ];
+    games.forEach((id) => lines.push(`새 미니게임: ${MINIGAMES.find((g) => g.id === id).name}`));
+    if (ITEMS.some((item) => item.unlockStage > from && item.unlockStage <= to)) lines.push('상점에 새 아이템이 들어왔어요!');
+
+    this.time.delayedCall(800, () => {
+      this.tweens.add({
+        targets: this.animalView,
+        scale: STAGE_SCALE[to],
+        duration: 600,
+        ease: 'Back.easeOut',
+        onComplete: () => showMessage(this, lines.join('\n'), () => this.scene.restart()),
+      });
+    });
   }
 
   refreshStatus() {
