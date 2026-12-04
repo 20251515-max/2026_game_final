@@ -61,6 +61,14 @@ export const CONFIG = {
       goal: 8, // 성공에 필요한 정상 판매 수
       participationMin: 2, // 참여 보상에 필요한 최소 정상 판매 수
     },
+    fishing: {
+      timeLimit: 90, // 초 (60초는 어려워서 늘림)
+      goal: 100, // 성공에 필요한 점수 (물고기 점수는 data/fishData.js)
+      participationMin: 30, // 참여 보상에 필요한 최소 점수
+      waitMin: 1.5, // 던진 뒤 진짜 입질까지 걸리는 시간(초) 최소
+      waitMax: 3.5, // 최대
+      maxNibbles: 2, // 진짜 입질 전 가짜 입질(찌가 톡톡) 최대 횟수
+    },
     kimbap: {
       timeLimit: 90, // 초 (5단계를 직접 조작하므로 1개에 20초 안팎)
       goal: 3, // 성공에 필요한 정상 판매 수

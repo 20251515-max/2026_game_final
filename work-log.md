@@ -333,3 +333,13 @@
 - 요청 요약: 처음부터만 있어 직전 실수만 고칠 수 없는 불편 → 요리 게임 3종에 [← 되돌리기] 추가 (마지막 행동 하나 취소, 다시 하기 화살표는 없음, [처음부터] 유지)
 - 수정한 파일: js/scenes/cooking/CookingOrderScene.js, js/scenes/icecream/iceCreamSteps.js, js/scenes/kimbap/kimbapSteps.js, js/scenes/mochi/mochiSteps.js, spec.md, tasks.md
 - 판단 근거: 사용자가 ←만, 행동 하나 단위, 처음부터 유지, 3종 공통을 골랐다. 단계 build가 이미 레시피대로 화면을 그리므로 공통 장면에 (단계, 레시피) 기록만 쌓고 되돌릴 때 그 단계를 다시 그리게 해 게임별 수정을 saveUndo 한 줄씩으로 줄였다.
+
+## 2026-12-05 06:10
+- 요청 요약: 새 미니게임 낚시터 추가 (원하는 곳에 던지기 → 가짜 입질 뒤 진짜 입질 때 [당기기]/스페이스바를 누르기 시작해 끝까지 꾹 누르기, 일찍·늦게·중간에 떼면 놓침). 물고기 4종 크기·점수·난이도 다름, 깊을수록 큰 물고기. Lv.2 해금, 60초에 100점(참여 30점). 임시 도형, 그림 목록 정리
+- 수정한 파일: js/scenes/FishingScene.js(새 파일), js/data/fishData.js(새 파일), js/ui/fishingView.js(새 파일), js/config/gameConfig.js, js/data/minigameData.js, js/data/assetList.js, js/main.js, spec.md, tasks.md, design.md, gemini-image-guide.md
+- 판단 근거: 해금·위치 의미·조작·시간과 목표는 사용자가 골랐다(스페이스바가 없는 모바일은 화면 [당기기]를 같은 방식으로 꾹 누름). 한 번 던지는 데 약 5초라 한 판 12번 안팎이므로, 100점이 알맞도록 물고기 점수를 5·10·20·40으로 정했다. 손님 주문이 없는 형식이라 딸기 농장처럼 따로 장면을 두었다.
+
+## 2026-12-05 06:20
+- 요청 요약: 낚시터가 너무 어려워 제한 시간을 60초에서 90초로 늘림
+- 수정한 파일: js/config/gameConfig.js, spec.md, tasks.md
+- 판단 근거: 사용자가 시간만 늘리자고 해서 목표 점수와 물고기 난이도는 그대로 두고 설정값 하나만 바꿨다.
