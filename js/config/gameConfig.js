@@ -49,6 +49,16 @@ export const CONFIG = {
       shakeDistance: 900, // 토핑 통을 모찌 위에서 흔들어야 하는 거리(px)
       doubleTapMs: 400, // 감싸기: 두 번 누름 사이가 이 시간(ms) 안이어야 더블클릭으로 본다
     },
+    kimbap: {
+      timeLimit: 90, // 초 (5단계를 직접 조작하므로 1개에 20초 안팎)
+      goal: 3, // 성공에 필요한 정상 판매 수
+      participationMin: 1, // 참여 보상에 필요한 최소 정상 판매 수
+      spreadDistance: 900, // 주걱으로 김 위의 밥을 문질러야 하는 거리(px)
+      rollDistance: 450, // 김발을 아래에서 위로 밀어 올려야 하는 거리(px, 여러 번 나눠 밀어도 된다)
+      cuts: 3, // 김밥을 자르는 횟수 (어디를 그어도 같은 간격으로 잘려 cuts + 1조각이 된다)
+      cutSwipe: 70, // 한 번 자를 때 김밥 위를 세로로 그어야 하는 길이(px)
+      sesameDistance: 700, // 깨 통을 김밥 위에서 흔들어야 하는 거리(px)
+    },
     spot: {
       timeLimit: 60, // 초
       goal: 5, // 성공에 필요한 차이점 수 (문제마다 차이점은 이 개수만큼 있다)

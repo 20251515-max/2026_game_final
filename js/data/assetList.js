@@ -2,6 +2,7 @@ import { CONFIG } from '../config/gameConfig.js';
 import { ANIMALS } from './animalData.js';
 import { ITEMS } from './itemData.js';
 import { DOUGHS, FRUITS, TOPPINGS } from './mochiData.js';
+import { FILLINGS, KIMBAP_MENUS } from './kimbapData.js';
 import { DODGE_STAGES } from './dodgeStageData.js';
 import { OUTFIT_PARTS } from './outfitFitData.js';
 
@@ -45,6 +46,11 @@ export const ASSETS = [
     'mochi_tool_bowl', 'mochi_tool_pin', 'mochi_tool_board', 'mochi_dough_ball', 'mochi_dough_flap',
     ...FRUITS.flatMap((f) => [`mochi_fruit_whole_${f.id}`, `mochi_fruit_cut_${f.id}`]),
     ...TOPPINGS.filter((t) => t.id !== 'none').map((t) => `mochi_tool_shaker_${t.id}`),
+  ]),
+  ...entries('minigames/kimbap', [
+    'kimbap_tool_mat', 'kimbap_tool_bowl', 'kimbap_tool_spatula', 'kimbap_tool_sesame', 'kimbap_nori', 'kimbap_rice', 'kimbap_roll',
+    ...FILLINGS.map((f) => `kimbap_filling_${f.id}`),
+    ...KIMBAP_MENUS.map((m) => `kimbap_menu_${m.id}`),
   ]),
   ...entries('minigames/dodge', ['dodge_sky', 'dodge_ground', 'dodge_star', 'dodge_flag',
     ...new Set(DODGE_STAGES.flatMap((stage) => stage.obstacles.map((o) => `dodge_${o.type}`)))]),

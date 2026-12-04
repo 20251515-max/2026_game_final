@@ -1,6 +1,6 @@
 import { DOUGHS, TOPPINGS } from '../data/mochiData.js';
 import { COLORS } from './theme.js';
-import { addImage } from './assetImage.js';
+import { addImage, createPiece } from './assetImage.js';
 import { drawFruitShape } from './mochiView.js';
 
 // 모찌 공장 주방 도구와 만드는 중인 재료를 그린다. 나중에 이미지로 바꿀 때는 이 파일만 고친다.
@@ -12,22 +12,6 @@ const FRUIT_CENTER_Y = -42; // drawFruitShape 도형의 가운데
 
 function doughColor(doughId) {
   return DOUGHS.find((d) => d.id === doughId).color;
-}
-
-// 그림 또는 도형 한 장을 담은 컨테이너
-function piece(scene, x, y, key, width, height, drawShape, tint = null, flipX = false) {
-  const container = scene.add.container(x, y).setSize(width, height);
-  const image = addImage(scene, key, 0, 0, width, height);
-  if (image) {
-    if (tint !== null) image.setTint(tint);
-    image.setFlipX(flipX);
-    container.add(image);
-  } else {
-    const g = scene.add.graphics();
-    drawShape(g);
-    container.add(g);
-  }
-  return container;
 }
 
 // 반죽 그릇 (그릇 + 동그란 반죽)
@@ -50,10 +34,10 @@ export function createDoughBowl(scene, x, y, doughId) {
 // 동그란 반죽 (밀기 전)
 export function createDoughBall(scene, x, y, doughId) {
   const color = doughColor(doughId);
-  return piece(scene, x, y, 'mochi_dough_ball', 120, 96, (g) => {
+  return createPiece(scene, x, y, 'mochi_dough_ball', 120, 96, (g) => {
     g.fillStyle(color, 1).fillEllipse(0, 0, 120, 96);
     g.lineStyle(4, OUTLINE, 1).strokeEllipse(0, 0, 120, 96);
-  }, color);
+  }, { tint: color });
 }
 
 // 납작하게 민 반죽의 반쪽 자락. side -1: 왼쪽 반쪽, 1: 오른쪽 반쪽.
@@ -61,7 +45,7 @@ export function createDoughBall(scene, x, y, doughId) {
 export const FLAP = { width: 140, height: 160 };
 export function createDoughFlap(scene, x, y, doughId, side) {
   const color = doughColor(doughId);
-  return piece(scene, x, y, 'mochi_dough_flap', FLAP.width, FLAP.height, (g) => {
+  return createPiece(scene, x, y, 'mochi_dough_flap', FLAP.width, FLAP.height, (g) => {
     const cx = -side * FLAP.width / 2; // 반죽(타원) 가운데 = 평평한 쪽
     const start = side === -1 ? Math.PI / 2 : -Math.PI / 2;
     const points = [];
@@ -71,12 +55,12 @@ export function createDoughFlap(scene, x, y, doughId, side) {
     }
     g.fillStyle(color, 1).fillPoints(points, true);
     g.lineStyle(4, OUTLINE, 1).strokePoints(points, true);
-  }, color, side === 1);
+  }, { tint: color, flipX: side === 1 });
 }
 
 // 밀대 (가로)
 export function createRollingPin(scene, x, y) {
-  return piece(scene, x, y, 'mochi_tool_pin', 280, 56, (g) => {
+  return createPiece(scene, x, y, 'mochi_tool_pin', 280, 56, (g) => {
     g.fillStyle(0xc98a55, 1).fillRoundedRect(-140, -10, 50, 20, 8).fillRoundedRect(90, -10, 50, 20, 8);
     g.fillStyle(0xf0c99a, 1).fillRoundedRect(-95, -24, 190, 48, 20);
     g.lineStyle(3, OUTLINE, 1).strokeRoundedRect(-95, -24, 190, 48, 20)
@@ -86,7 +70,7 @@ export function createRollingPin(scene, x, y) {
 
 // 도마
 export function createCuttingBoard(scene, x, y) {
-  return piece(scene, x, y, 'mochi_tool_board', 320, 210, (g) => {
+  return createPiece(scene, x, y, 'mochi_tool_board', 320, 210, (g) => {
     g.fillStyle(0xe6b980, 1).fillRoundedRect(-160, -105, 320, 210, 24);
     g.lineStyle(4, OUTLINE, 1).strokeRoundedRect(-160, -105, 320, 210, 24);
     g.lineStyle(2, 0xc98a55, 0.6).lineBetween(-120, -60, 120, -60).lineBetween(-130, 50, 110, 50);
@@ -96,7 +80,7 @@ export function createCuttingBoard(scene, x, y) {
 // 과일. cut: true면 손질한 과일(조각 3개)
 export function createFruit(scene, x, y, fruitId, { cut = false } = {}) {
   const key = cut ? `mochi_fruit_cut_${fruitId}` : `mochi_fruit_whole_${fruitId}`;
-  return piece(scene, x, y, key, 120, 120, (g) => {
+  return createPiece(scene, x, y, key, 120, 120, (g) => {
     const pieces = cut ? [[-36, 0.85], [0, 0.85], [36, 0.85]] : [[0, 2]]; // [가로 위치, 크기]
     pieces.forEach(([dx, scale]) => {
       g.save();
@@ -112,7 +96,7 @@ export function createFruit(scene, x, y, fruitId, { cut = false } = {}) {
 // 토핑 통 (초콜릿, 설탕가루)
 export function createShaker(scene, x, y, toppingId) {
   const color = TOPPINGS.find((t) => t.id === toppingId).color;
-  return piece(scene, x, y, `mochi_tool_shaker_${toppingId}`, 80, 120, (g) => {
+  return createPiece(scene, x, y, `mochi_tool_shaker_${toppingId}`, 80, 120, (g) => {
     g.fillStyle(0xf7f1e6, 1).fillRoundedRect(-34, -30, 68, 86, 14);
     g.fillStyle(color, 1).fillRoundedRect(-26, -6, 52, 54, 10);
     g.fillStyle(0xd9a3b0, 1).fillRoundedRect(-30, -58, 60, 30, 10);
@@ -126,20 +110,4 @@ export function drawSprinkle(g, toppingId, x, y) {
   const color = TOPPINGS.find((t) => t.id === toppingId).color;
   g.fillStyle(color, 1).fillCircle(x, y, 5);
   g.lineStyle(1, OUTLINE, 0.5).strokeCircle(x, y, 5);
-}
-
-// 진행 막대. gauge.setValue(0~1)
-export function createGauge(scene, x, y, width = 300) {
-  const container = scene.add.container(x, y);
-  const g = scene.add.graphics();
-  container.add(g);
-  container.setValue = (value) => {
-    const v = Phaser.Math.Clamp(value, 0, 1);
-    g.clear();
-    g.fillStyle(0xffffff, 1).fillRoundedRect(-width / 2, -12, width, 24, 12);
-    if (v > 0) g.fillStyle(COLORS.green, 1).fillRoundedRect(-width / 2, -12, Math.max(24, width * v), 24, 12);
-    g.lineStyle(3, OUTLINE, 1).strokeRoundedRect(-width / 2, -12, width, 24, 12);
-  };
-  container.setValue(0);
-  return container;
 }

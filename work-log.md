@@ -303,3 +303,13 @@
 - 요청 요약: 모찌 공장에서 상자 포장과 손님에게 끌어 전달하는 단계를 빼고, 감싸기를 더블클릭으로 바꿈 (7단계 → 5단계, 토핑을 마치면 자동 판정)
 - 수정한 파일: js/scenes/mochi/mochiSteps.js, js/scenes/MochiFactoryScene.js, js/ui/mochiKitchenView.js, js/config/gameConfig.js, js/data/assetList.js, spec.md, tasks.md, design.md, gemini-image-guide.md
 - 판단 근거: 사용자가 판정 방식과 더블클릭 방식을 직접 골랐다(토핑 후 자동 판정, 빠른 더블클릭). 판정은 기존 sell()을 그대로 써서 판매·보상 규칙을 유지했다. 더블클릭 간격은 설정 파일에서 조정할 수 있게 했다. 쓰이지 않게 된 상자 그리기와 상자 그림 3장은 지웠다.
+
+## 2026-12-05 03:12
+- 요청 요약: 새 미니게임 김밥 가게 추가 (밥 펴기 → 재료 올리기 → 김밥 말기 → 김밥 자르기, 끌기·문지르기·쓸어 올리기·긋기). Lv.2 해금, 정해진 메뉴 4가지, 90초에 3개. 기존 보상·결과 화면 사용, 임시 도형, 필요한 그림 목록 정리
+- 수정한 파일: js/scenes/cooking/CookingOrderScene.js(새 파일), js/scenes/cooking/kitchenLayout.js(새 파일), js/scenes/KimbapShopScene.js(새 파일), js/scenes/kimbap/kimbapSteps.js(새 파일), js/ui/kimbapView.js(새 파일), js/ui/gaugeView.js(새 파일), js/data/kimbapData.js(새 파일), js/scenes/MochiFactoryScene.js, js/scenes/mochi/mochiSteps.js, js/ui/mochiKitchenView.js, js/ui/assetImage.js, js/scenes/MinigameCenterScene.js, js/data/minigameData.js, js/data/assetList.js, js/config/gameConfig.js, js/main.js, spec.md, tasks.md, design.md, gemini-image-guide.md
+- 판단 근거: 해금 단계·주문 방식·시간과 목표는 사용자가 골랐다. 손님·시간·판정·보상·중도 포기 코드가 모찌 공장과 똑같아 공통 장면으로 나누고 두 게임이 상속하게 해서 같은 코드를 두 벌 두지 않았고, 모찌 공장은 회귀 테스트로 그대로 동작함을 확인했다.
+
+## 2026-12-05 03:21
+- 요청 요약: 김밥 자르기를 그은 위치와 상관없이 같은 간격으로 4조각이 되게 바꾸고(3번 긋기), 마지막에 깨 뿌리기 단계 추가(모든 김밥, 판정에는 넣지 않음)
+- 수정한 파일: js/scenes/kimbap/kimbapSteps.js, js/ui/kimbapView.js, js/config/gameConfig.js, js/data/assetList.js, spec.md, tasks.md, design.md, gemini-image-guide.md
+- 판단 근거: 4등분의 뜻(3번 → 4조각)과 깨의 판정 여부는 사용자가 골랐다. 자를 자리는 처음부터 같은 간격으로 정해 두고 한 번 그을 때마다 다음 자리를 잘라, 어디를 그어도 조각 크기가 같다. 깨 뿌리기는 모찌 토핑과 같은 흔들기 조작으로 맞췄다.

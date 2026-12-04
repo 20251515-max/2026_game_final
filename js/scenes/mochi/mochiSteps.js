@@ -1,40 +1,21 @@
 import { CONFIG } from '../../config/gameConfig.js';
 import { DOUGHS, FRUITS } from '../../data/mochiData.js';
-import { addText } from '../../ui/theme.js';
 import { createButton } from '../../ui/button.js';
 import { createMochiView } from '../../ui/mochiView.js';
 import {
   FLAP, createDoughBowl, createDoughBall, createDoughFlap, createRollingPin, createCuttingBoard,
-  createFruit, createShaker, drawSprinkle, createGauge,
+  createFruit, createShaker, drawSprinkle,
 } from '../../ui/mochiKitchenView.js';
+import { createGauge } from '../../ui/gaugeView.js';
+import { BOARD, SHELF, GAUGE_Y, inside, shelfX, shelfLabel } from '../cooking/kitchenLayout.js';
 
 // 모찌 공장 5단계 (spec.md "모찌 공장"). 마지막 단계를 마치면 장면이 손님에게 전달해 판정한다. 단계마다 build(scene)이 작업대와 선반에 물체를 놓고 조작을 연결한다.
-// scene이 주는 것 (MochiFactoryScene):
+// scene이 주는 것은 cooking/CookingOrderScene.js 맨 위 설명 참고:
 //   recipe: 지금 만드는 모찌 { dough, fruit, topping }
 //   track(obj): 단계가 바뀌면 지울 물체로 등록, listen(event, fn): 단계가 바뀌면 끌 입력 등록
 //   draggable(obj, options): 끌어서 놓기 (ui/dragHelper.js), worldPoint(pointer): 화면 좌표
 //   setHint(text), completeStep(), canAct(), stepDone
 const RULES = CONFIG.minigames.mochi;
-
-// 화면 배치 (가운데 작업대, 아래 재료 선반)
-export const BOARD = { x: 650, y: 330, width: 440, height: 270 };
-export const SHELF = { x: 835, y: 595, width: 810, height: 140 };
-
-const GAUGE_Y = BOARD.y + 115;
-
-function inside(x, y, area) {
-  return Math.abs(x - area.x) <= area.width / 2 && Math.abs(y - area.y) <= area.height / 2;
-}
-
-// 선반에 count개를 고르게 놓을 때 i번째의 x
-function shelfX(i, count, gap) {
-  return SHELF.x + (i - (count - 1) / 2) * gap;
-}
-
-// 선반 이름표 (물체를 끌어도 선반에 남는다)
-function shelfLabel(scene, x, text) {
-  scene.track(addText(scene, x, SHELF.y + 54, text, 'small'));
-}
 
 export const MOCHI_PROCESS = [
   {
