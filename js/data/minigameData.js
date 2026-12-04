@@ -5,6 +5,7 @@ export const MINIGAMES = [
   { id: 'farm', name: '딸기 농장', description: '딸기를 키워 바구니에 담아요', unlockStage: 1, scene: 'StrawberryFarmScene' },
   { id: 'spot', name: '틀린 그림 찾기', description: '두 그림에서 다른 곳을 찾아요', unlockStage: 2, scene: 'SpotDifferenceScene' },
   { id: 'kimbap', name: '김밥 가게', description: '주문대로 김밥을 말아 팔아요', unlockStage: 2, scene: 'KimbapShopScene' },
+  { id: 'icecream', name: '아이스크림 가게', description: '주문 순서대로 스쿱을 쌓아 팔아요', unlockStage: 3, scene: 'IceCreamShopScene' },
   { id: 'dodge', name: '장애물 피하기', description: '장애물을 피해 목적지로 가요', unlockStage: 3, scene: 'DodgeScene' },
 ];
 

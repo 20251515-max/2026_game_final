@@ -3,6 +3,7 @@ import { ANIMALS } from './animalData.js';
 import { ITEMS } from './itemData.js';
 import { DOUGHS, FRUITS, TOPPINGS } from './mochiData.js';
 import { FILLINGS, KIMBAP_MENUS } from './kimbapData.js';
+import { FLAVORS, ICE_TOPPINGS } from './iceCreamData.js';
 import { PLANT_STAGES } from '../ui/farmView.js';
 import { DODGE_STAGES } from './dodgeStageData.js';
 import { OUTFIT_PARTS } from './outfitFitData.js';
@@ -55,6 +56,9 @@ export const ASSETS = [
   ]),
   ...entries('minigames/farm', ['farm_soil', 'farm_soil_wet', 'farm_seed_bag', 'farm_watering_can', 'farm_basket', 'farm_strawberry',
     ...PLANT_STAGES.map((stage) => `farm_plant_${stage}`)]),
+  ...entries('minigames/icecream', ['icecream_cone', 'icecream_tool_scoop',
+    ...FLAVORS.flatMap((f) => [`icecream_tub_${f.id}`, `icecream_scoop_${f.id}`]),
+    ...ICE_TOPPINGS.filter((t) => t.id !== 'none').flatMap((t) => [`icecream_item_${t.id}`, `icecream_topping_${t.id}`])]),
   ...entries('minigames/dodge', ['dodge_sky', 'dodge_ground', 'dodge_star', 'dodge_flag',
     ...new Set(DODGE_STAGES.flatMap((stage) => stage.obstacles.map((o) => `dodge_${o.type}`)))]),
   ...entries('ui', UI_ICONS),

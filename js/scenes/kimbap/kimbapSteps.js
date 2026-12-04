@@ -50,6 +50,7 @@ export const KIMBAP_PROCESS = [
       scene.draggable(bowl, {
         onDrop: (x, y) => {
           if (!inside(x, y, SHEET_AREA)) return false;
+          scene.saveUndo(); // 되돌리면 밥을 펴기 전으로
           bowl.setVisible(false).disableInteractive();
           const rice = scene.track(createRice(scene, BOARD.x, SHEET_Y).setScale(0.3));
           spatula.setAlpha(1);
@@ -72,9 +73,12 @@ export const KIMBAP_PROCESS = [
   },
   {
     label: '재료 올리기',
-    hint: `주문한 재료 ${FILLINGS_PER_KIMBAP}가지를 밥 위로 끌어다 올려요 (0/${FILLINGS_PER_KIMBAP})`,
+    hint: '',
     build(scene) {
-      addSheet(scene);
+      const placed = scene.recipe.fillings;
+      const updateHint = () => scene.setHint(`주문한 재료 ${FILLINGS_PER_KIMBAP}가지를 밥 위로 끌어다 올려요 (${placed.length}/${FILLINGS_PER_KIMBAP})`);
+      updateHint();
+      addSheet(scene, { fillings: placed });
       FILLINGS.forEach((filling, i) => {
         const x = shelfX(i, FILLINGS.length, 112);
         // 선반에서는 가로만 줄여 보여 주고, 잡기 쉽게 판정 범위를 세로로 넓힌다
@@ -82,11 +86,11 @@ export const KIMBAP_PROCESS = [
         shelfLabel(scene, x, filling.name);
         scene.draggable(item, {
           onDrop: (dropX, dropY) => {
-            const placed = scene.recipe.fillings;
             if (inside(dropX, dropY, SHEET_AREA) && !placed.includes(filling.id) && placed.length < FILLINGS_PER_KIMBAP) {
+              scene.saveUndo();
               scene.track(createFilling(scene, BOARD.x, SHEET_Y + ROWS[placed.length], filling.id));
               placed.push(filling.id);
-              scene.setHint(`주문한 재료 ${FILLINGS_PER_KIMBAP}가지를 밥 위로 끌어다 올려요 (${placed.length}/${FILLINGS_PER_KIMBAP})`);
+              updateHint();
               if (placed.length >= FILLINGS_PER_KIMBAP) scene.completeStep();
             }
             return false; // 선반의 재료는 늘 제자리로 돌아간다 (밥 위에는 한 줄이 새로 생긴다)

@@ -77,6 +77,7 @@ export const MOCHI_PROCESS = [
         scene.draggable(item, {
           onDrop: (dropX, dropY) => {
             if (fruit || !inside(dropX, dropY, BOARD)) return false;
+            scene.saveUndo(); // 되돌리면 과일을 다시 고른다
             fruit = item;
             scene.recipe.fruit = f.id;
             item.setPosition(BOARD.x, BOARD.y - 10).setScale(1.2).disableInteractive();

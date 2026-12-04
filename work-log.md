@@ -318,3 +318,18 @@
 - 요청 요약: 새 미니게임 딸기 농장 추가 (씨앗 심기 → 물뿌리개로 물 주기 → 저절로 자람 → 익은 딸기를 바구니에 담기, 여러 칸 동시 재배). Lv.1 해금, 물은 한 번, 60초에 10개(참여 3개). 임시 도형, 그림 목록 정리
 - 수정한 파일: js/scenes/StrawberryFarmScene.js(새 파일), js/scenes/farm/farmPlot.js(새 파일), js/ui/farmView.js(새 파일), js/config/gameConfig.js, js/data/minigameData.js, js/data/assetList.js, js/main.js, js/scenes/MinigameCenterScene.js, spec.md, tasks.md, design.md, gemini-image-guide.md
 - 판단 근거: 해금 단계·물 주기 방식·시간과 목표는 사용자가 골랐다. 손님 주문이 없는 다른 형식이라 요리 공통 장면 대신 따로 장면을 두고, 밭 한 칸의 상태 변화는 별도 모듈로 나눠 여러 칸을 같은 코드로 돌렸다. 게임이 5개가 되어 미니게임 센터 카드 폭을 게임 수에 맞춰 계산하게 했다.
+
+## 2026-12-05 04:20
+- 요청 요약: 새 미니게임 아이스크림 가게 추가 (스쿱으로 맛 통에서 떠서 콘에 주문 순서대로 쌓기 → 토핑 올리기 → 손님에게 끌어다 전달). Lv.3 해금, 맛 4·스쿱 2~3·토핑 3, 120초에 8개(참여 2개). 미니게임 센터를 고정 크기 카드 2줄 × 4칸 + 넘기기로 변경. 임시 도형, 그림 목록 정리
+- 수정한 파일: js/scenes/IceCreamShopScene.js(새 파일), js/scenes/icecream/iceCreamSteps.js(새 파일), js/ui/iceCreamView.js(새 파일), js/data/iceCreamData.js(새 파일), js/config/gameConfig.js, js/data/minigameData.js, js/data/assetList.js, js/main.js, js/scenes/MinigameCenterScene.js, js/scenes/cooking/kitchenLayout.js, spec.md, tasks.md, design.md, gemini-image-guide.md
+- 판단 근거: 해금 단계·맛과 토핑 수·시간과 목표·센터 배치는 사용자가 골랐다. 손님 주문 → 단계별 조리 → 판정 구조가 모찌·김밥과 같아 공통 요리 장면을 상속했고, 게임이 계속 늘어나므로 카드를 줄이는 대신 쪽 단위로 넘기게 했다.
+
+## 2026-12-05 04:50
+- 요청 요약: [처음부터]가 바로 안 되는 경우 수정, 아이스크림 가게에서 손님에게 끌어다 주는 단계 제거
+- 수정한 파일: js/scenes/cooking/CookingOrderScene.js, js/scenes/icecream/iceCreamSteps.js, js/scenes/cooking/kitchenLayout.js, spec.md, tasks.md
+- 판단 근거: 오답 반응(1초) 동안 [처음부터]가 무시되던 것이 원인이라, 그때 누르면 반응 타이머를 끊고 바로 다시 시작하게 했다. 전달 단계를 빼면서 토핑 단계가 마지막이 되어 공통 장면이 바로 판정하고, 쓰지 않게 된 손님 영역(CUSTOMER_ZONE)은 지웠다.
+
+## 2026-12-05 05:20
+- 요청 요약: 처음부터만 있어 직전 실수만 고칠 수 없는 불편 → 요리 게임 3종에 [← 되돌리기] 추가 (마지막 행동 하나 취소, 다시 하기 화살표는 없음, [처음부터] 유지)
+- 수정한 파일: js/scenes/cooking/CookingOrderScene.js, js/scenes/icecream/iceCreamSteps.js, js/scenes/kimbap/kimbapSteps.js, js/scenes/mochi/mochiSteps.js, spec.md, tasks.md
+- 판단 근거: 사용자가 ←만, 행동 하나 단위, 처음부터 유지, 3종 공통을 골랐다. 단계 build가 이미 레시피대로 화면을 그리므로 공통 장면에 (단계, 레시피) 기록만 쌓고 되돌릴 때 그 단계를 다시 그리게 해 게임별 수정을 saveUndo 한 줄씩으로 줄였다.

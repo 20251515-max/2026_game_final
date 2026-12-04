@@ -23,7 +23,10 @@ const STEP_DELAY_MS = 350; // 한 단계를 마치고 다음 단계로 넘어가
 //   emptyRecipe(), randomOrder(), isComplete(), matches(): 만드는 중인 요리(this.recipe)와 주문(this.order)
 //   drawOrder(layer): 주문 말풍선 안 내용
 // 단계 build(scene)에 주는 것: recipe, track(obj), listen(event, fn), draggable(obj, options),
-//   worldPoint(pointer), setHint(text), completeStep(), canAct(), stepDone
+//   worldPoint(pointer), setHint(text), completeStep(), canAct(), stepDone, saveUndo()
+// [← 되돌리기]: 마지막 행동 하나를 취소한다. 단계 build는 지금 recipe대로 화면을 그려야 한다(되돌린 뒤 다시 그리므로).
+//   한 단계에서 여러 번 하는 행동(스쿱, 재료 등)은 recipe를 바꾸기 직전에 saveUndo()를 부른다.
+//   saveUndo()를 부르지 않은 단계는 마치는 순간 그 단계를 시작할 때의 상태가 기록된다(되돌리면 그 단계를 다시 한다).
 export class CookingOrderScene extends Phaser.Scene {
   constructor(key, { gameId, itemName, process }) {
     super(key);
@@ -38,12 +41,14 @@ export class CookingOrderScene extends Phaser.Scene {
     this.sold = 0;
     this.finished = false;
     this.busy = false; // 손님 반응을 보여 주는 동안 입력을 막는다
+    this.retryTimer = null; // 주문과 달라 다시 만들기 전 반응을 보여 주는 타이머
     this.recipe = this.emptyRecipe();
     this.stepIndex = 0;
     this.stepDone = false;
     this.stepObjects = [];
     this.stepListeners = [];
     this.stepTimer = null;
+    this.history = []; // 되돌리기 기록 [{ stepIndex, recipe }]
 
     createTopBar(this, () => this.confirmQuit());
 
@@ -66,10 +71,11 @@ export class CookingOrderScene extends Phaser.Scene {
     panel.fillRoundedRect(SHELF.x - SHELF.width / 2, SHELF.y - SHELF.height / 2, SHELF.width, SHELF.height, 20);
     panel.strokeRoundedRect(SHELF.x - SHELF.width / 2, SHELF.y - SHELF.height / 2, SHELF.width, SHELF.height, 20);
 
-    // 오른쪽: 남은 시간, 판매 수, 처음부터
+    // 오른쪽: 남은 시간, 판매 수, 되돌리기, 처음부터
     this.timeText = addText(this, 1080, 160, '', 'title');
     this.soldText = addText(this, 1080, 220, '', 'body');
-    createButton(this, 1080, 320, '처음부터', () => this.resetRecipe(), { width: 240, primary: false });
+    this.undoButton = createButton(this, 1080, 320, '← 되돌리기', () => this.undo(), { width: 240, primary: false });
+    createButton(this, 1080, 430, '처음부터', () => this.pressReset(), { width: 240, primary: false });
 
     this.nextCustomer();
     this.updateHud();
@@ -112,11 +118,44 @@ export class CookingOrderScene extends Phaser.Scene {
     this.customer.setMood(mood);
   }
 
+  // [처음부터]: 언제 눌러도 바로 같은 주문으로 1단계부터 다시 만든다.
+  // 주문과 달라 아쉬워하는 중이면 반응을 끝내고 바로 다시 시작한다. 정상 판매 반응 중에는 곧 다음 손님이 온다.
+  pressReset() {
+    if (this.finished || this.time.paused) return;
+    if (this.retryTimer) {
+      this.retryTimer.remove();
+      this.retry();
+      return;
+    }
+    this.resetRecipe();
+  }
+
   // 같은 주문으로 1단계부터 다시 만든다
   resetRecipe() {
     if (this.busy || this.finished) return;
     this.recipe = this.emptyRecipe();
+    this.history = [];
     this.startStep(0);
+  }
+
+  // ── 되돌리기 ──
+  // 단계가 recipe를 바꾸기 직전에 부른다: 지금 상태를 기록한다
+  saveUndo() {
+    this.history.push({ stepIndex: this.stepIndex, recipe: structuredClone(this.recipe) });
+    this.stepSaved = true;
+    this.updateUndoButton();
+  }
+
+  // 마지막 기록으로 돌아가 그 단계를 다시 그린다 (판정 직전에 누르면 판정도 취소된다)
+  undo() {
+    if (!this.canAct() || this.history.length === 0) return;
+    const { stepIndex, recipe } = this.history.pop();
+    this.recipe = recipe;
+    this.startStep(stepIndex);
+  }
+
+  updateUndoButton() {
+    this.undoButton.setAlpha(this.history.length > 0 ? 1 : 0.4);
   }
 
   // ── 단계 진행 (각 단계의 조작은 게임별 Steps 파일) ──
@@ -124,6 +163,9 @@ export class CookingOrderScene extends Phaser.Scene {
     this.clearStep();
     this.stepIndex = index;
     this.stepDone = false;
+    this.stepSaved = false; // 이 단계에서 saveUndo()를 불렀는지
+    this.stepStart = structuredClone(this.recipe); // 이 단계를 시작할 때의 상태
+    this.updateUndoButton();
     const step = this.process[index];
     this.stepTitle.setText(`${index + 1}/${this.process.length} ${step.label}`);
     this.setHint(step.hint);
@@ -142,6 +184,10 @@ export class CookingOrderScene extends Phaser.Scene {
   completeStep() {
     if (this.stepDone) return;
     this.stepDone = true;
+    if (!this.stepSaved) { // 한 번에 끝나는 단계: 되돌리면 이 단계를 다시 한다
+      this.history.push({ stepIndex: this.stepIndex, recipe: this.stepStart });
+      this.updateUndoButton();
+    }
     // 마지막 단계를 마치면 손님에게 바로 전달해 판정한다
     const last = this.stepIndex === this.process.length - 1;
     this.stepTimer = this.time.delayedCall(STEP_DELAY_MS, () => (last ? this.sell() : this.startStep(this.stepIndex + 1)));
@@ -202,13 +248,17 @@ export class CookingOrderScene extends Phaser.Scene {
       });
     } else {
       this.showReaction('앗, 주문이랑 달라요…\n다시 만들어 줄래요?', 'sad');
-      this.time.delayedCall(REACTION_MS, () => {
-        this.busy = false;
-        this.customer.setMood('normal');
-        this.showOrder();
-        this.resetRecipe();
-      });
+      this.retryTimer = this.time.delayedCall(REACTION_MS, () => this.retry());
     }
+  }
+
+  // 주문과 달랐을 때: 손님 표정과 주문을 되돌리고 같은 주문으로 다시 만든다
+  retry() {
+    this.retryTimer = null;
+    this.busy = false;
+    this.customer.setMood('normal');
+    this.showOrder();
+    this.resetRecipe();
   }
 
   // 중도 포기 확인. 팝업이 열린 동안 시간과 진행을 멈춘다.

@@ -56,6 +56,11 @@ export const CONFIG = {
       waterDistance: 300, // 심은 밭 위에서 물뿌리개를 움직여야 하는 거리(px)
       growTime: 6, // 물을 준 뒤 딸기가 익기까지 걸리는 시간(초)
     },
+    icecream: {
+      timeLimit: 120, // 초 (Lv.3 게임이라 길고 목표가 많다)
+      goal: 8, // 성공에 필요한 정상 판매 수
+      participationMin: 2, // 참여 보상에 필요한 최소 정상 판매 수
+    },
     kimbap: {
       timeLimit: 90, // 초 (5단계를 직접 조작하므로 1개에 20초 안팎)
       goal: 3, // 성공에 필요한 정상 판매 수
