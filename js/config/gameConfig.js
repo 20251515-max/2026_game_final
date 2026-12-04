@@ -2,6 +2,9 @@
 export const CONFIG = {
   width: 1280,
   height: 720,
+  // 화면을 실제로 그리는 배율. 게임 좌표는 1280×720 그대로이고, 캔버스는 이 배율만큼 크게(2560×1440) 그린다.
+  // 브라우저가 캔버스를 늘려 보여 줄 때 글자·도형·그림이 흐려지지 않게 한다 (js/systems/renderScale.js).
+  renderScale: 2,
 
   startPoints: 100,
   reward: {

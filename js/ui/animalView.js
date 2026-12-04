@@ -1,5 +1,6 @@
 import { getAnimal } from '../data/animalData.js';
 import { drawOutfit } from './outfitView.js';
+import { getOutfitFit } from '../data/outfitFitData.js';
 import { hasImage } from './assetImage.js';
 
 // 동물을 도형으로 그린다. 나중에 이미지로 바꿀 때는 이 파일만 고친다.
@@ -21,20 +22,18 @@ const imageAt = (scene) => scene.add.image(0, R, '__DEFAULT').setOrigin(0.5, 0.9
 export function createAnimal(scene, x, y, speciesId, { scale = 1, mood = 'normal', outfit = null, stage = 1 } = {}) {
   const animal = getAnimal(speciesId);
   const container = scene.add.container(x, y).setScale(scale);
-  const outfitBack = scene.add.graphics();
+  const outfitBack = scene.add.container();
   const g = scene.add.graphics();
   const bodyImage = imageAt(scene);
-  const outfitFront = scene.add.graphics();
-  const outfitImage = imageAt(scene);
-  container.add([outfitBack, g, bodyImage, outfitFront, outfitImage]);
+  const outfitFront = scene.add.container();
+  container.add([outfitBack, g, bodyImage, outfitFront]);
 
-  // 의상 그림(outfit_{id})이 있으면 그림을 몸 앞에 겹치고, 없으면 도형으로 그린다
+  // 이 단계의 기본 그림이 있으면 그림 동물(표정 그림이 없어도 기본 그림을 쓴다), 없으면 도형 동물
+  const isImage = hasImage(scene, `animal_${speciesId}_lv${stage}_normal`);
+
+  // 의상은 종·단계별 자리(data/outfitFitData.js)에 그림 또는 도형으로 입힌다
   container.setOutfit = (outfitId) => {
-    const key = `outfit_${outfitId}`;
-    const useImage = Boolean(outfitId) && hasImage(scene, key);
-    drawOutfit(outfitBack, outfitFront, useImage ? null : outfitId);
-    if (useImage) outfitImage.setTexture(key).setDisplaySize(IMAGE_SIZE, IMAGE_SIZE);
-    outfitImage.setVisible(useImage);
+    drawOutfit(scene, outfitBack, outfitFront, outfitId, getOutfitFit(speciesId, stage, isImage));
   };
   container.setOutfit(outfit);
 

@@ -11,18 +11,21 @@ import { SpotDifferenceScene } from './scenes/SpotDifferenceScene.js';
 import { DodgeScene } from './scenes/DodgeScene.js';
 import { ResultScene } from './scenes/ResultScene.js';
 import { ShopScene } from './scenes/ShopScene.js';
+import { RenderScalePlugin } from './systems/renderScale.js';
 
 const gameConfig = {
   type: Phaser.AUTO,
   parent: 'game',
-  width: CONFIG.width,
-  height: CONFIG.height,
+  // 캔버스는 renderScale배 크기로 만들고, 모든 장면의 카메라가 같은 배율로 확대해 1280×720 좌표를 그대로 쓴다
+  width: CONFIG.width * CONFIG.renderScale,
+  height: CONFIG.height * CONFIG.renderScale,
   backgroundColor: '#B9E3F5',
   dom: { createContainer: true }, // 이름·아이디 입력 칸
   scale: {
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH,
   },
+  plugins: { scene: [{ key: 'RenderScale', plugin: RenderScalePlugin, mapping: 'renderScale' }] },
   scene: [BootScene, TitleScene, UserSelectScene, VillageScene, AdoptionScene, HomeScene, MinigameCenterScene, MochiFactoryScene, SpotDifferenceScene, DodgeScene, ResultScene, ShopScene],
 };
 

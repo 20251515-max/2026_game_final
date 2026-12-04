@@ -1,5 +1,6 @@
 import { CONFIG, getStage } from '../config/gameConfig.js';
 import { accounts } from '../systems/accounts.js';
+import { addCenteredDom } from '../systems/renderScale.js';
 import { CSS_COLORS, FONT, FONT_SIZE, addText } from '../ui/theme.js';
 import { createButton } from '../ui/button.js';
 import { showMessage, showConfirm } from '../ui/popup.js';
@@ -57,7 +58,7 @@ export class UserSelectScene extends Phaser.Scene {
     input.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && !e.isComposing) onEnter();
     });
-    this.inputs.push(this.add.dom(CONFIG.width / 2, y, input));
+    this.inputs.push(addCenteredDom(this, CONFIG.width / 2, y, input));
     return input;
   }
 

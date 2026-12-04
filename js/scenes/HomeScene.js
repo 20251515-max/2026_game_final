@@ -196,7 +196,8 @@ export class HomeScene extends Phaser.Scene {
       piece.setPosition(pos.x, pos.y);
     });
     piece.on('dragend', (pointer) => {
-      if (pointer.getDistance() < TAP_DISTANCE) {
+      // 포인터 거리는 캔버스 픽셀 단위라 그리는 배율로 나눠 게임 좌표로 바꾼다
+      if (pointer.getDistance() / CONFIG.renderScale < TAP_DISTANCE) {
         piece.setPosition(placed.x, placed.y);
         this.confirmStore(placed, piece);
         return;

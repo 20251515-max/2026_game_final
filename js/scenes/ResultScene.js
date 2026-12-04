@@ -8,6 +8,8 @@ import { createAnimal, STAGE_SCALE } from '../ui/animalView.js';
 
 // 모든 미니게임이 함께 쓰는 결과 화면. 보상은 미니게임 장면에서 이미 지급하고 여기서는 보여 주기만 한다.
 // data: { gameId, success, reward, reason, rewardNote }
+const TEXT_SHIFT = 110; // 글자 칸 가운데: 화면 가운데에서 오른쪽으로 (왼쪽 220px은 동물 칸)
+const TEXT_WIDTH = 580; // 글자 칸 너비 (창 오른쪽 끝까지)
 export class ResultScene extends Phaser.Scene {
   constructor() {
     super('ResultScene');
@@ -24,17 +26,19 @@ export class ResultScene extends Phaser.Scene {
     panel.lineStyle(4, COLORS.brown, 1);
     panel.strokeRoundedRect(width / 2 - 420, 140, 840, 400, 24);
 
-    addText(this, width / 2, 190, game.name, 'body');
-    addText(this, width / 2, 250, data.success ? '★ 성공! ★' : '아쉽게 실패했어요', 'title');
-    addText(this, width / 2, 310, data.reason, 'body');
+    // 창 왼쪽 칸에 동물, 오른쪽 칸에 글자를 두어 겹치지 않게 한다. 긴 글은 글자 칸 너비에서 줄을 바꾼다.
+    const textX = width / 2 + TEXT_SHIFT;
+    addText(this, textX, 190, game.name, 'body');
+    addText(this, textX, 250, data.success ? '★ 성공! ★' : '아쉽게 실패했어요', 'title');
+    addText(this, textX, 310, data.reason, 'body').setWordWrapWidth(TEXT_WIDTH, true);
 
-    const rewardText = addText(this, width / 2 + 80, 400, `+${data.reward}P`, 'title');
+    const rewardText = addText(this, textX + 80, 400, `+${data.reward}P`, 'title');
     rewardText.setStroke(data.reward > 0 ? CSS_COLORS.green : CSS_COLORS.cream, 8);
-    addText(this, width / 2 - 80, 400, '획득 포인트', 'body');
-    if (data.rewardNote) addText(this, width / 2, 470, data.rewardNote, 'small');
+    addText(this, textX - 80, 400, '획득 포인트', 'body');
+    if (data.rewardNote) addText(this, textX, 470, data.rewardNote, 'small').setWordWrapWidth(TEXT_WIDTH, true);
 
     const animal = state.animal;
-    createAnimal(this, width / 2 - 330, 440, animal.species, {
+    createAnimal(this, width / 2 - 310, 470, animal.species, {
       scale: STAGE_SCALE[animal.stage] * 0.6,
       mood: data.success ? 'happy' : 'normal',
       stage: animal.stage,

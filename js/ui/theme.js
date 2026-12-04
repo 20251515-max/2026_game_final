@@ -1,4 +1,5 @@
 // design.md의 색, 글꼴, 글자 크기
+import { CONFIG } from '../config/gameConfig.js';
 import { addImage } from './assetImage.js';
 
 export const COLORS = {
@@ -32,6 +33,7 @@ export function addText(scene, x, y, content, size = 'body', color = CSS_COLORS.
       fontSize: `${FONT_SIZE[size]}px`,
       color,
       align: 'center',
+      resolution: CONFIG.renderScale, // 확대해 그려도 글자가 흐려지지 않게
     })
     .setOrigin(0.5);
 }

@@ -25,8 +25,10 @@ export function drawSky(scene) {
 
 export function drawGround(scene, length) {
   if (hasImage(scene, 'dodge_ground')) {
-    // 1280×120 그림을 맵 길이만큼 가로로 이어 붙인다
-    return scene.add.tileSprite(0, GROUND_Y, length, 720 - GROUND_Y, 'dodge_ground').setOrigin(0, 0);
+    // 바닥 그림을 높이 120에 맞춰 줄이거나 키운 뒤 맵 길이만큼 가로로 이어 붙인다 (고해상도 그림도 같은 크기로 보인다)
+    const height = 720 - GROUND_Y;
+    const scale = height / scene.textures.get('dodge_ground').getSourceImage().height;
+    return scene.add.tileSprite(0, GROUND_Y, length, height, 'dodge_ground').setOrigin(0, 0).setTileScale(scale);
   }
   const g = scene.add.graphics();
   g.fillStyle(COLORS.green, 1).fillRect(0, GROUND_Y, length, 720 - GROUND_Y);

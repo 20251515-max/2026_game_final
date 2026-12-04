@@ -3,6 +3,7 @@ import { ANIMALS } from './animalData.js';
 import { ITEMS } from './itemData.js';
 import { DOUGHS, FRUITS, TOPPINGS } from './mochiData.js';
 import { DODGE_STAGES } from './dodgeStageData.js';
+import { OUTFIT_PARTS } from './outfitFitData.js';
 
 // 게임 시작 때 불러 볼 그림 목록 (규격은 design.md "이미지 에셋 규격").
 // 파일 이름은 데이터의 id로 만들므로, 데이터에 동물·아이템·재료를 더하면 그림 이름도 자동으로 생긴다.
@@ -31,7 +32,9 @@ export const ASSETS = [
   ...entries('village', ['bg_title', 'bg_village', ...BUILDING_IDS.map((id) => `building_${id}`)]),
   ...entries('room', itemsOf('wallpaper', 'floor').map((item) => item.id)),
   ...entries('items', itemsOf('food', 'soap', 'toy', 'furniture', 'outfit').map((item) => `item_${item.id}`)),
-  ...entries('outfits', itemsOf('outfit').map((item) => `outfit_${item.id}`)),
+  // 착용 의상: 몸 앞 그림, 몸 뒤 그림이 있는 의상(망토)은 _back 그림도
+  ...entries('outfits', itemsOf('outfit').flatMap((item) =>
+    (OUTFIT_PARTS[item.id]?.backImage ? [`outfit_${item.id}`, `outfit_${item.id}_back`] : [`outfit_${item.id}`]))),
   ...entries('minigames/mochi', [
     'mochi_plate',
     ...DOUGHS.map((d) => `mochi_dough_${d.id}`),

@@ -1,6 +1,7 @@
 import { CONFIG } from '../config/gameConfig.js';
 import { ANIMALS, getAnimal } from '../data/animalData.js';
 import { state } from '../systems/state.js';
+import { addCenteredDom } from '../systems/renderScale.js';
 import { COLORS, CSS_COLORS, FONT, FONT_SIZE, addText } from '../ui/theme.js';
 import { createButton, makePressable } from '../ui/button.js';
 import { createTopBar } from '../ui/topBar.js';
@@ -103,7 +104,7 @@ export class AdoptionScene extends Phaser.Scene {
     input.style.cssText = `width:360px;height:64px;box-sizing:border-box;font-family:${FONT};font-size:${FONT_SIZE.body}px;`
       + `text-align:center;color:${CSS_COLORS.brown};background:${CSS_COLORS.cream};`
       + `border:3px solid ${CSS_COLORS.brown};border-radius:16px;outline:none;`;
-    this.nameInput = this.add.dom(width / 2, 490, input);
+    this.nameInput = addCenteredDom(this, width / 2, 490, input);
 
     const hint = addText(this, width / 2, 548, '', 'small');
     this.layer.add(hint);
