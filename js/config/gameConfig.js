@@ -34,6 +34,8 @@ export const CONFIG = {
     statMax: 100,
     initialStats: { satiety: 70, cleanliness: 70, happiness: 70 },
     playMinStats: { satiety: 20, cleanliness: 20 }, // 놀아 주기 가능 조건: 이 값 이상일 때만 놀 수 있다
+    // 상태 표정 (spec.md "동물 표정"): 이 값보다 낮으면 배고픔·꼬질꼬질함·지루함 표정. 포만감·청결도는 놀아 주기 조건과 같게 둔다
+    moodMinStats: { satiety: 20, cleanliness: 20, happiness: 20 },
   },
 
   minigames: {

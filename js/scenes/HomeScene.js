@@ -2,7 +2,7 @@ import { CONFIG, getStage } from '../config/gameConfig.js';
 import { MINIGAMES } from '../data/minigameData.js';
 import { ITEMS } from '../data/itemData.js';
 import { state } from '../systems/state.js';
-import { getOwnedItems, isCareFull, useConsumable, getPlayBlock, playWith } from '../systems/care.js';
+import { getOwnedItems, isCareFull, useConsumable, getPlayBlock, playWith, getStatusMood } from '../systems/care.js';
 import { CSS_COLORS, addText } from '../ui/theme.js';
 import { createButton } from '../ui/button.js';
 import { createTopBar } from '../ui/topBar.js';
@@ -15,7 +15,6 @@ import { createBubble } from '../ui/bubbleView.js';
 import { showItemPicker } from '../ui/itemPicker.js';
 import { josa } from '../utils/korean.js';
 
-const BASE_MOOD = 'happy';
 const REACTION_TIME = 2000; // 표정과 말풍선이 보이는 시간(ms)
 const TAP_DISTANCE = 10; // 가구를 이만큼도 끌지 않고 떼면 누른 것으로 본다(px)
 
@@ -24,7 +23,7 @@ const CONSUMABLE_CARE = [
   {
     category: 'food',
     label: '먹이 주기',
-    fullMood: 'full',
+    fullMood: 'normal',
     fullText: '배불러요!\n지금은 안 먹을래요.',
     emptyText: '가지고 있는 음식이 없어요.\n상점에서 음식을 살 수 있어요.',
     pickTitle: '무엇을 먹일까요?',
@@ -72,7 +71,7 @@ export class HomeScene extends Phaser.Scene {
     this.statusPanel = createStatusPanel(this, 30, 122, animal);
 
     this.animalView = createAnimal(this, width / 2, 400, animal.species,
-      { scale: STAGE_SCALE[animal.stage], mood: BASE_MOOD, outfit: animal.outfit, stage: animal.stage });
+      { scale: STAGE_SCALE[animal.stage], mood: getStatusMood(), outfit: animal.outfit, stage: animal.stage });
     addText(this, width / 2, 520, `${animal.name} · ${getStage(animal.stage).label}`, 'body');
 
     const buttonX = (i) => width / 2 + (i - 1.5) * 250;
@@ -126,7 +125,7 @@ export class HomeScene extends Phaser.Scene {
     }
     const block = getPlayBlock();
     if (block) {
-      this.react('sad', PLAY_REFUSAL[block]);
+      this.react(block, PLAY_REFUSAL[block]); // 배고픔(hungry) 또는 꼬질꼬질함(dirty) 표정
       return;
     }
     const entries = toys.map((item) => ({ item, note: `${state.getItemCount(item.id)}개` }));
@@ -264,7 +263,7 @@ export class HomeScene extends Phaser.Scene {
     this.statusPanel = createStatusPanel(this, 30, 122, state.animal);
   }
 
-  // 표정을 바꾸고 말풍선을 띄운 뒤, 잠시 후 원래 표정으로 돌아간다
+  // 표정을 바꾸고 말풍선을 띄운 뒤, 잠시 후 상태 표정(getStatusMood)으로 돌아간다
   react(mood, message) {
     if (this.reaction) {
       this.reaction.timer.remove();
@@ -275,7 +274,7 @@ export class HomeScene extends Phaser.Scene {
     bubble.add(addText(this, 0, 0, message, 'body').setLineSpacing(6));
     const timer = this.time.delayedCall(REACTION_TIME, () => {
       bubble.destroy();
-      this.animalView.setMood(BASE_MOOD);
+      this.animalView.setMood(getStatusMood());
       this.reaction = null;
     });
     this.reaction = { bubble, timer };

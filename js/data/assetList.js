@@ -11,7 +11,8 @@ import { OUTFIT_PARTS } from './outfitFitData.js';
 // 틀린 그림 찾기 그림은 문제가 많으므로 여기서 불러오지 않고, 그 판에 나온 문제만 불러온다(SpotDifferenceScene).
 const ROOT = 'assets/images';
 
-export const ANIMAL_MOODS = ['normal', 'happy', 'sad', 'full'];
+// 표정 6종 (spec.md "동물 표정"): 기본, 기쁨, 속상함, 배고픔, 꼬질꼬질함, 지루함
+export const ANIMAL_MOODS = ['normal', 'happy', 'sad', 'hungry', 'dirty', 'bored'];
 const BUILDING_IDS = ['adoption', 'home', 'center', 'shop']; // VillageScene의 건물 id
 const UI_ICONS = ['icon_satiety', 'icon_cleanliness', 'icon_happiness', 'icon_xp', 'icon_lock', 'icon_heart_full', 'icon_heart_empty'];
 

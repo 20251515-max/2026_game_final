@@ -26,6 +26,21 @@ export function useConsumable(item) {
   return { stats, xp: effect.xp, growth: checkGrowth() };
 }
 
+// 우리 집에서 평소에 짓는 표정 (spec.md "동물 표정").
+// 기준보다 낮은 수치가 있으면 배고픔 → 꼬질꼬질함 → 지루함 순서로 하나만, 모두 괜찮으면 기쁨
+const STATUS_MOODS = [
+  { stat: 'satiety', mood: 'hungry' },
+  { stat: 'cleanliness', mood: 'dirty' },
+  { stat: 'happiness', mood: 'bored' },
+];
+
+export function getStatusMood() {
+  const stats = state.animal.stats;
+  const min = CONFIG.care.moodMinStats;
+  const low = STATUS_MOODS.find(({ stat }) => stats[stat] < min[stat]);
+  return low ? low.mood : 'happy';
+}
+
 // 놀아 주기를 할 수 없는 이유: 'hungry'(포만감 부족) | 'dirty'(청결도 부족) | null
 // 최대치 규칙은 적용하지 않는다. 행복도가 최대여도 조건만 맞으면 놀 수 있다.
 export function getPlayBlock() {

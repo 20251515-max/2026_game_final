@@ -288,3 +288,8 @@
 - 요청 요약: 디자인은 마지막에 하기로 하고 tasks.md 순서 조정(콘텐츠 확장 C를 먼저, 이미지 적용 B를 뒤로), 8-1 동물 확장(고양이·곰·여우 추가로 6종)
 - 수정한 파일: js/data/animalData.js, js/ui/animalView.js, js/data/outfitFitData.js, js/scenes/AdoptionScene.js, js/scenes/TitleScene.js, spec.md, design.md, gemini-image-guide.md, tasks.md, prompt.txt, work-log.md
 - 판단 근거: 동물은 데이터 한 줄씩 추가하고, 저장해 둔 시트 1 기본 그림 9장을 그대로 쓰며 그림이 없을 때를 위해 세모 귀·동그란 귀 임시 도형을 더함. 입양소·시작 화면은 3종 기준 고정 간격이라 6종이 넘쳐서 동물 수에 맞춰 한 줄로 정렬하게 고침(6종이 한 화면에 들어가 넘겨 보기는 만들지 않음). 사용자가 6종 전체를 요청해 8-1과 8-2를 함께 완료로 체크하고, B에 있던 기능 작업(7-3a 표정, 7-7a 과일)은 C로 옮김
+
+## 2026-12-05 02:29
+- 요청 요약: 표정 6종을 상태·행동과 연결(7-3a), 모찌 공장 과일에 복숭아·멜론 추가와 주문 반영(7-7a). 표정 그림이 없으면 기본 그림 유지
+- 수정한 파일: js/config/gameConfig.js, js/systems/care.js, js/scenes/HomeScene.js, js/data/assetList.js, js/ui/animalView.js, js/data/mochiData.js, js/ui/mochiView.js, tasks.md, prompt.txt, work-log.md
+- 판단 근거: spec.md "동물 표정" 규칙대로 평소 표정을 상태 수치에서 정하는 함수 하나(getStatusMood)를 두고 우리 집의 처음 표정과 반응 뒤 돌아가는 표정에 썼다. 기준값은 설정 파일에 따로 두어 조정할 수 있게 함. 과일은 데이터만 추가하면 버튼·주문·그림 목록에 자동으로 들어가는 구조라 데이터와 임시 도형만 더함

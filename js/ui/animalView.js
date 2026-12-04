@@ -4,7 +4,7 @@ import { getOutfitFit } from '../data/outfitFitData.js';
 import { hasImage } from './assetImage.js';
 
 // 동물을 도형으로 그린다. 나중에 이미지로 바꿀 때는 이 파일만 고친다.
-// mood: 'normal' | 'happy' | 'sad' | 'full'(배부름)
+// mood: 'normal'(기본) | 'happy'(기쁨) | 'sad'(속상함) | 'hungry'(배고픔) | 'dirty'(꼬질꼬질함) | 'bored'(지루함)
 const R = 80;
 const EYE = 0x4a3628;
 const CHEEK = 0xf5afbd;
@@ -101,10 +101,14 @@ function drawFace(g, animal, mood) {
     g.beginPath();
     g.arc(28, -8, 10, Math.PI, 0);
     g.strokePath();
-  } else if (mood === 'full') {
-    g.lineStyle(5, EYE, 1);
-    g.lineBetween(-38, -10, -18, -10);
-    g.lineBetween(18, -10, 38, -10);
+  } else if (mood === 'bored') {
+    // 반쯤 감은 눈: 눈꺼풀 선 아래 반달
+    g.fillStyle(EYE, 1);
+    g.slice(-28, -10, 8, 0, Math.PI, false).fillPath();
+    g.slice(28, -10, 8, 0, Math.PI, false).fillPath();
+    g.lineStyle(4, EYE, 1);
+    g.lineBetween(-40, -10, -16, -10);
+    g.lineBetween(16, -10, 40, -10);
   } else {
     g.fillStyle(EYE, 1);
     g.fillCircle(-28, -10, 8);
@@ -114,6 +118,12 @@ function drawFace(g, animal, mood) {
     g.lineStyle(4, EYE, 1);
     g.lineBetween(-40, -30, -18, -24);
     g.lineBetween(40, -30, 18, -24);
+  }
+
+  // 꼬질꼬질함: 볼과 몸의 작은 흙 얼룩
+  if (mood === 'dirty') {
+    g.fillStyle(0x9a7b5f, 0.55);
+    g.fillCircle(-52, 36, 9).fillCircle(44, -48, 7).fillCircle(56, 44, 6).fillCircle(-30, -56, 5);
   }
 
   // 볼
@@ -134,10 +144,14 @@ function drawFace(g, animal, mood) {
     g.arc(0, 24, 14, 0, Math.PI);
   } else if (mood === 'sad') {
     g.arc(0, 40, 10, Math.PI, 0);
-  } else if (mood === 'full') {
-    g.arc(0, 28, 7, 0, Math.PI * 2);
+  } else if (mood === 'hungry') {
+    // 동그랗게 벌린 입과 침 한 방울
+    g.arc(0, 30, 8, 0, Math.PI * 2);
+  } else if (mood === 'bored') {
+    g.moveTo(-10, 30).lineTo(10, 30);
   } else {
     g.arc(0, 26, 8, 0, Math.PI);
   }
   g.strokePath();
+  if (mood === 'hungry') g.fillStyle(0x9fd3f0, 1).fillEllipse(12, 44, 8, 12);
 }

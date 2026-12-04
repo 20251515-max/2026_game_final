@@ -71,6 +71,15 @@ function drawMochi(g, recipe) {
       g.fillTriangle(-12, -64, 12, -64, 0, -54);
     } else if (fruit.id === 'mango') {
       g.fillEllipse(0, -42, 54, 34);
+    } else if (fruit.id === 'peach') {
+      // 동그란 복숭아와 잎
+      g.fillCircle(0, -44, 21);
+      g.lineStyle(2, 0xe98b7d, 1).lineBetween(0, -62, 4, -30);
+      g.fillStyle(0x6aa84f, 1).fillEllipse(14, -66, 18, 9);
+    } else if (fruit.id === 'melon') {
+      // 반달 모양 멜론 조각: 초록 껍질 위에 주황 과육
+      g.fillStyle(0x8cc26a, 1).slice(0, -26, 32, Math.PI, 0, false).fillPath();
+      g.fillStyle(fruit.color, 1).slice(0, -26, 26, Math.PI, 0, false).fillPath();
     } else {
       g.fillCircle(-14, -38, 12);
       g.fillCircle(14, -38, 12);
