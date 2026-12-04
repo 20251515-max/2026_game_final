@@ -76,6 +76,18 @@ function drawEars(g, animal) {
     g.fillStyle(animal.earColor, 1);
     g.fillEllipse(-74, -8, 44, 104);
     g.fillEllipse(74, -8, 44, 104);
+  } else if (animal.ear === 'pointy') {
+    [-1, 1].forEach((side) => {
+      g.fillStyle(animal.earColor, 1).fillTriangle(side * 74, -30, side * 20, -74, side * 66, -112);
+      g.lineStyle(3, 0x795b46, 0.6).strokeTriangle(side * 74, -30, side * 20, -74, side * 66, -112);
+      g.fillStyle(animal.earInner, 1).fillTriangle(side * 64, -50, side * 34, -72, side * 60, -96);
+    });
+  } else if (animal.ear === 'round') {
+    [-1, 1].forEach((side) => {
+      g.fillStyle(animal.earColor, 1).fillCircle(side * 56, -60, 28);
+      g.lineStyle(3, 0x795b46, 0.6).strokeCircle(side * 56, -60, 28);
+      g.fillStyle(animal.earInner, 1).fillCircle(side * 56, -60, 15);
+    });
   }
 }
 

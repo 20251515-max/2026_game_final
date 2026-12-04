@@ -283,3 +283,8 @@
 - 요청 요약: 의상 착용 위치 다시 정하기(리본 목, 모자 머리 위, 망토 어깨·몸), 동물 종·성장 단계별 위치·크기 데이터 분리, 고해상도 그림 교체 대비, 장애물 피하기 결과 화면의 동물·글자 겹침 수정
 - 수정한 파일: js/data/outfitFitData.js(새로 만듦), js/ui/outfitView.js, js/ui/animalView.js, js/data/assetList.js, js/scenes/ResultScene.js, design.md, gemini-image-guide.md, tasks.md, prompt.txt, work-log.md
 - 판단 근거: 의상마다 자리(목·머리 꼭대기·어깨)를 정하고 종·단계별로 그 자리의 x, y, 크기만 표로 적어, 그림이 바뀌어도 숫자만 고치면 되게 함. 의상 그림은 동물 캔버스 전체가 아니라 의상만 그린 그림으로 바꿔 한 장을 모든 동물이 함께 쓰게 했고, 망토는 몸 앞(깃)과 몸 뒤(자락) 두 장으로 나눔. 결과 화면은 창을 동물 칸과 글자 칸으로 나누고 긴 글은 줄을 바꾸게 함
+
+## 2026-12-05 02:22
+- 요청 요약: 디자인은 마지막에 하기로 하고 tasks.md 순서 조정(콘텐츠 확장 C를 먼저, 이미지 적용 B를 뒤로), 8-1 동물 확장(고양이·곰·여우 추가로 6종)
+- 수정한 파일: js/data/animalData.js, js/ui/animalView.js, js/data/outfitFitData.js, js/scenes/AdoptionScene.js, js/scenes/TitleScene.js, spec.md, design.md, gemini-image-guide.md, tasks.md, prompt.txt, work-log.md
+- 판단 근거: 동물은 데이터 한 줄씩 추가하고, 저장해 둔 시트 1 기본 그림 9장을 그대로 쓰며 그림이 없을 때를 위해 세모 귀·동그란 귀 임시 도형을 더함. 입양소·시작 화면은 3종 기준 고정 간격이라 6종이 넘쳐서 동물 수에 맞춰 한 줄로 정렬하게 고침(6종이 한 화면에 들어가 넘겨 보기는 만들지 않음). 사용자가 6종 전체를 요청해 8-1과 8-2를 함께 완료로 체크하고, B에 있던 기능 작업(7-3a 표정, 7-7a 과일)은 C로 옮김

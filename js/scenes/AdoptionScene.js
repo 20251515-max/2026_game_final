@@ -8,6 +8,9 @@ import { createTopBar } from '../ui/topBar.js';
 import { showMessage } from '../ui/popup.js';
 import { createAnimal } from '../ui/animalView.js';
 
+// 입양소 동물 카드 (높이 300). 동물이 6종이어도 화면 너비(1280) 안에 들어가는 크기
+const CARD = { width: 190, gap: 12, animalScale: 0.55 };
+
 export class AdoptionScene extends Phaser.Scene {
   constructor() {
     super('AdoptionScene');
@@ -39,28 +42,31 @@ export class AdoptionScene extends Phaser.Scene {
     this.layer.add(addText(this, width / 2, 200,
       adopted ? '마을의 다른 동물 친구들을 구경해 보세요' : '함께 지낼 동물 친구를 골라 주세요', 'body'));
 
+    // 동물 수에 맞춰 카드를 한 줄로 가운데 정렬한다 (6종까지 한 화면에 들어간다)
     const cards = ANIMALS.map((animal, i) => {
-      const card = this.add.container(width / 2 + (i - 1) * 300, 390);
+      const card = this.add.container(width / 2 + (i - (ANIMALS.length - 1) / 2) * (CARD.width + CARD.gap), 390);
       const frame = this.add.graphics();
       card.add(frame);
-      card.add(createAnimal(this, 0, 0, animal.id, { scale: 0.7 }));
+      card.add(createAnimal(this, 0, 0, animal.id, { scale: CARD.animalScale }));
       const isMine = adopted && adopted.species === animal.id;
-      card.add(addText(this, 0, 105, isMine ? `우리 친구 ${adopted.name}` : animal.name, 'body'));
+      card.add(isMine
+        ? addText(this, 0, 110, `우리 친구\n${adopted.name}`, 'small')
+        : addText(this, 0, 110, animal.name, 'body'));
       const check = addText(this, 0, -140, '✓ 선택', 'small').setVisible(false);
       card.add(check);
 
       card.drawFrame = (selected) => {
         frame.clear();
         frame.fillStyle(COLORS.cream, 1);
-        frame.fillRoundedRect(-125, -150, 250, 300, 20);
+        frame.fillRoundedRect(-CARD.width / 2, -150, CARD.width, 300, 20);
         frame.lineStyle(selected ? 8 : 3, selected ? COLORS.green : COLORS.brown, 1);
-        frame.strokeRoundedRect(-125, -150, 250, 300, 20);
+        frame.strokeRoundedRect(-CARD.width / 2, -150, CARD.width, 300, 20);
         check.setVisible(selected);
       };
       card.drawFrame(false);
 
       if (!adopted) {
-        makePressable(card, 250, 300, () => {
+        makePressable(card, CARD.width, 300, () => {
           selectedId = animal.id;
           cards.forEach((c, j) => c.drawFrame(ANIMALS[j].id === selectedId));
           confirm.setAlpha(1);
@@ -94,7 +100,7 @@ export class AdoptionScene extends Phaser.Scene {
     const { width } = CONFIG;
     const max = CONFIG.nameMaxLength;
 
-    this.layer.add(createAnimal(this, width / 2, 280, speciesId, { scale: 0.9, mood: 'happy' }));
+    this.layer.add(createAnimal(this, width / 2, 290, speciesId, { scale: 0.75, mood: 'happy' }));
     this.layer.add(addText(this, width / 2, 420, `${getAnimal(speciesId).name}의 이름을 지어 주세요 (최대 ${max}글자)`, 'body'));
 
     const input = document.createElement('input');

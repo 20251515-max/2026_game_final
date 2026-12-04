@@ -40,6 +40,21 @@ export const OUTFIT_FIT = {
     2: { neck: { x: 0, y: -18, scale: 1.05 }, head: { x: 0, y: -186, scale: 1.2 }, body: { x: 0, y: -18, scale: 1.15 } },
     3: { neck: { x: 0, y: -12, scale: 1.05 }, head: { x: 0, y: -190, scale: 1.2 }, body: { x: 0, y: -12, scale: 1.15 } },
   },
+  cat: {
+    1: { neck: { x: 0, y: -20, scale: 0.95 }, head: { x: 0, y: -178, scale: 1.1 }, body: { x: 0, y: -20, scale: 0.95 } },
+    2: { neck: { x: 0, y: -10, scale: 1 }, head: { x: 0, y: -176, scale: 1.15 }, body: { x: 0, y: -10, scale: 1 } },
+    3: { neck: { x: 0, y: -10, scale: 1 }, head: { x: 0, y: -182, scale: 1.2 }, body: { x: 0, y: -10, scale: 1.05 } },
+  },
+  bear: {
+    1: { neck: { x: 0, y: -8, scale: 1 }, head: { x: 0, y: -168, scale: 1.15 }, body: { x: 0, y: -8, scale: 1.05 } },
+    2: { neck: { x: 0, y: -4, scale: 1.05 }, head: { x: 0, y: -168, scale: 1.2 }, body: { x: 0, y: -4, scale: 1.1 } },
+    3: { neck: { x: 0, y: -4, scale: 1.05 }, head: { x: 0, y: -162, scale: 1.2 }, body: { x: 0, y: -4, scale: 1.1 } },
+  },
+  fox: {
+    1: { neck: { x: 0, y: -18, scale: 0.95 }, head: { x: 0, y: -150, scale: 1.1 }, body: { x: 0, y: -18, scale: 0.95 } },
+    2: { neck: { x: 0, y: -10, scale: 1 }, head: { x: 0, y: -160, scale: 1.15 }, body: { x: 0, y: -10, scale: 1 } },
+    3: { neck: { x: 0, y: -4, scale: 1 }, head: { x: 0, y: -156, scale: 1.2 }, body: { x: 0, y: -4, scale: 1.05 } },
+  },
 };
 
 // 위 표에 없는 종·단계의 그림 동물에 쓰는 자리 (새 동물을 넣을 때 먼저 이 값으로 보이고, 재서 표에 더한다)
