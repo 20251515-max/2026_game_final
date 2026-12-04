@@ -38,10 +38,11 @@ export function createAnimal(scene, x, y, speciesId, { scale = 1, mood = 'normal
   };
   container.setOutfit(outfit);
 
-  // 그 단계·표정의 그림(animal_{종}_lv{단계}_{표정})이 있으면 그림, 없으면 도형
+  // 그 단계·표정의 그림(animal_{종}_lv{단계}_{표정})이 있으면 그림, 표정 그림만 없으면 기본(normal) 그림, 둘 다 없으면 도형
   container.setMood = (nextMood) => {
     g.clear();
-    const key = `animal_${speciesId}_lv${stage}_${nextMood}`;
+    const moodKey = `animal_${speciesId}_lv${stage}_${nextMood}`;
+    const key = hasImage(scene, moodKey) ? moodKey : `animal_${speciesId}_lv${stage}_normal`;
     const useImage = hasImage(scene, key);
     if (useImage) bodyImage.setTexture(key).setDisplaySize(IMAGE_SIZE, IMAGE_SIZE);
     bodyImage.setVisible(useImage);

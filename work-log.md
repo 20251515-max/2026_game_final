@@ -243,3 +243,18 @@
 - 요청 요약: 7-2 에셋 불러오기 구조 (그림이 있으면 그림, 없으면 기존 도형. 그림을 한 장씩 넣거나 바꿔도 코드 수정 없음. 실제 그림은 만들지 않음)
 - 수정한 파일: js/data/assetList.js(새로 만듦), js/scenes/BootScene.js(새로 만듦), js/ui/assetImage.js(새로 만듦), js/main.js, js/ui/animalView.js, js/ui/villageView.js, js/ui/roomView.js, js/ui/itemView.js, js/ui/mochiView.js, js/ui/dodgeView.js, js/ui/statusView.js, js/ui/theme.js, js/scenes/MochiFactoryScene.js, js/scenes/DodgeScene.js, js/scenes/SpotDifferenceScene.js, js/scenes/HomeScene.js, js/scenes/ResultScene.js, design.md, tasks.md, prompt.txt, work-log.md
 - 판단 근거: 브라우저는 폴더 안 파일을 미리 알 수 없으므로 데이터 id로 만든 목록을 모두 불러 보고 없는 것은 건너뛰게 했고, 그림/도형 선택은 그리기 파일(ui/*View.js) 안에서만 하여 장면 코드는 거의 그대로 둠. 장면은 그림 단계를 알려 주는 값(stage), 모찌 그리기 방식, 하늘·생명력 표시 연결만 고침. 틀린 그림은 문제가 늘어날 것을 고려해 그 판 문제만 불러옴
+
+## 2026-12-04 04:30
+- 요청 요약: 제미나이로 만들 이미지 목록과 제작 안내 정리 (동물 6종, 미니게임 12종 확장 예정. 파일명·해상도·비율·투명 여부·경로·주의 사항·제작 순서). 코드 수정 없음
+- 수정한 파일: gemini-image-guide.md(새로 만듦), prompt.txt, work-log.md
+- 판단 근거: design.md 규격과 현재 코드가 찾는 파일 이름을 기준으로 하고, 제미나이가 투명 배경과 정확한 픽셀 크기를 만들지 못하는 점을 반영해 단색 배경 제작 → 배경 지우기 → 크기 조정 순서를 넣음. 규칙이 없는 새 미니게임 9종은 목록을 지어내지 않고 공통 이름 규칙만 정함
+
+## 2026-12-04 04:31
+- 요청 요약: 확장 계획 확정 (동물 6종, 미니게임 12종) → spec.md와 tasks.md에 반영. MVP 범위는 그대로
+- 수정한 파일: spec.md, tasks.md, prompt.txt, work-log.md
+- 판단 근거: MVP 범위와 완료 항목은 건드리지 않고 "추후 확장"의 숫자와 C단계 작업(8-2, 9-1, 9-2)만 확정 내용으로 바꾸고, 그림 제작 기준 문서(gemini-image-guide.md)를 B단계에 연결함
+
+## 2026-12-04 14:42
+- 요청 요약: 제미나이 그림 시트(1장)에서 캐릭터·건물·가구·아이템 등을 잘라 배경을 지우고 gemini-image-guide.md 이름·규격의 PNG로 저장, 쓸 수 있는 것은 게임에 적용, 저화질·추가 제작 목록 정리
+- 수정한 파일: assets-src/gemini-sheet-01.png(원본 보관), assets-src/extract_sheet01.py(새로 만듦), assets/images/ 아래 PNG 62장(동물 18, 건물 4, 아이템 22, 벽지·바닥 8, 장애물 피하기 5, UI 아이콘 6), js/ui/animalView.js, tasks.md, prompt.txt, work-log.md
+- 판단 근거: 시트 배경이 그림마다 다른 분홍 그라데이션이라 테두리에서 시작해 배경색과 비슷한 곳만 지우고 윤곽선 안쪽은 채우는 방식으로 잘랐고, 다시 만든 시트에도 좌표만 바꿔 쓸 수 있게 스크립트로 남김. 시트에 기본 표정만 있어 표정 그림이 없으면 기본 그림을 쓰도록 animalView만 고침(도형과 그림이 번갈아 보이는 것을 막기 위해). 깨끗이 분리되지 않거나 규격 비율과 다른 그림(토끼 표정 견본, 마을 배경, 하늘, 모찌 재료, 틀린 그림)은 넣지 않음
