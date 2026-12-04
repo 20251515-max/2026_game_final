@@ -313,3 +313,8 @@
 - 요청 요약: 김밥 자르기를 그은 위치와 상관없이 같은 간격으로 4조각이 되게 바꾸고(3번 긋기), 마지막에 깨 뿌리기 단계 추가(모든 김밥, 판정에는 넣지 않음)
 - 수정한 파일: js/scenes/kimbap/kimbapSteps.js, js/ui/kimbapView.js, js/config/gameConfig.js, js/data/assetList.js, spec.md, tasks.md, design.md, gemini-image-guide.md
 - 판단 근거: 4등분의 뜻(3번 → 4조각)과 깨의 판정 여부는 사용자가 골랐다. 자를 자리는 처음부터 같은 간격으로 정해 두고 한 번 그을 때마다 다음 자리를 잘라, 어디를 그어도 조각 크기가 같다. 깨 뿌리기는 모찌 토핑과 같은 흔들기 조작으로 맞췄다.
+
+## 2026-12-05 03:31
+- 요청 요약: 새 미니게임 딸기 농장 추가 (씨앗 심기 → 물뿌리개로 물 주기 → 저절로 자람 → 익은 딸기를 바구니에 담기, 여러 칸 동시 재배). Lv.1 해금, 물은 한 번, 60초에 10개(참여 3개). 임시 도형, 그림 목록 정리
+- 수정한 파일: js/scenes/StrawberryFarmScene.js(새 파일), js/scenes/farm/farmPlot.js(새 파일), js/ui/farmView.js(새 파일), js/config/gameConfig.js, js/data/minigameData.js, js/data/assetList.js, js/main.js, js/scenes/MinigameCenterScene.js, spec.md, tasks.md, design.md, gemini-image-guide.md
+- 판단 근거: 해금 단계·물 주기 방식·시간과 목표는 사용자가 골랐다. 손님 주문이 없는 다른 형식이라 요리 공통 장면 대신 따로 장면을 두고, 밭 한 칸의 상태 변화는 별도 모듈로 나눠 여러 칸을 같은 코드로 돌렸다. 게임이 5개가 되어 미니게임 센터 카드 폭을 게임 수에 맞춰 계산하게 했다.

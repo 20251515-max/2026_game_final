@@ -49,6 +49,13 @@ export const CONFIG = {
       shakeDistance: 900, // 토핑 통을 모찌 위에서 흔들어야 하는 거리(px)
       doubleTapMs: 400, // 감싸기: 두 번 누름 사이가 이 시간(ms) 안이어야 더블클릭으로 본다
     },
+    farm: {
+      timeLimit: 60, // 초
+      goal: 10, // 성공에 필요한 수확 수
+      participationMin: 3, // 참여 보상에 필요한 최소 수확 수
+      waterDistance: 300, // 심은 밭 위에서 물뿌리개를 움직여야 하는 거리(px)
+      growTime: 6, // 물을 준 뒤 딸기가 익기까지 걸리는 시간(초)
+    },
     kimbap: {
       timeLimit: 90, // 초 (5단계를 직접 조작하므로 1개에 20초 안팎)
       goal: 3, // 성공에 필요한 정상 판매 수
