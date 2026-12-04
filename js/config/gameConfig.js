@@ -40,9 +40,14 @@ export const CONFIG = {
 
   minigames: {
     mochi: {
-      timeLimit: 60, // 초
-      goal: 5, // 성공에 필요한 정상 판매 수
+      timeLimit: 90, // 초 (5단계를 직접 조작하므로 1개에 15~25초)
+      goal: 3, // 성공에 필요한 정상 판매 수
       participationMin: 1, // 참여 보상에 필요한 최소 정상 판매 수
+      rollDistance: 1200, // 밀대를 반죽 위에서 좌우로 움직여야 하는 거리(px)
+      cuts: 3, // 과일을 자르는 횟수
+      cutSwipe: 80, // 한 번 자를 때 과일 위를 세로로 그어야 하는 길이(px)
+      shakeDistance: 900, // 토핑 통을 모찌 위에서 흔들어야 하는 거리(px)
+      doubleTapMs: 400, // 감싸기: 두 번 누름 사이가 이 시간(ms) 안이어야 더블클릭으로 본다
     },
     spot: {
       timeLimit: 60, // 초

@@ -60,32 +60,8 @@ function drawMochi(g, recipe) {
   g.lineStyle(4, COLORS.brown, 1);
   g.strokeEllipse(0, 10, 180, 130);
 
-  // 과일: 색과 모양을 함께 다르게
-  if (fruit) {
-    g.fillStyle(fruit.color, 1);
-    if (fruit.id === 'strawberry') {
-      g.fillTriangle(-20, -52, 20, -52, 0, -18);
-      g.fillCircle(-10, -52, 10);
-      g.fillCircle(10, -52, 10);
-      g.fillStyle(0x6aa84f, 1);
-      g.fillTriangle(-12, -64, 12, -64, 0, -54);
-    } else if (fruit.id === 'mango') {
-      g.fillEllipse(0, -42, 54, 34);
-    } else if (fruit.id === 'peach') {
-      // 동그란 복숭아와 잎
-      g.fillCircle(0, -44, 21);
-      g.lineStyle(2, 0xe98b7d, 1).lineBetween(0, -62, 4, -30);
-      g.fillStyle(0x6aa84f, 1).fillEllipse(14, -66, 18, 9);
-    } else if (fruit.id === 'melon') {
-      // 반달 모양 멜론 조각: 초록 껍질 위에 주황 과육
-      g.fillStyle(0x8cc26a, 1).slice(0, -26, 32, Math.PI, 0, false).fillPath();
-      g.fillStyle(fruit.color, 1).slice(0, -26, 26, Math.PI, 0, false).fillPath();
-    } else {
-      g.fillCircle(-14, -38, 12);
-      g.fillCircle(14, -38, 12);
-      g.fillCircle(0, -56, 12);
-    }
-  }
+  // 과일
+  if (fruit) drawFruitShape(g, fruit.id);
 
   // 토핑
   if (topping && topping.id === 'chocolate') {
@@ -104,5 +80,33 @@ function drawMochi(g, recipe) {
       g.fillCircle(x, y, 5);
       g.strokeCircle(x, y, 5);
     });
+  }
+}
+
+// 과일 도형 (반죽 위 (0, -42) 근처에 놓인다). 색과 모양을 함께 다르게 한다. 주방 도구 그리기(mochiKitchenView.js)도 쓴다.
+export function drawFruitShape(g, fruitId) {
+  const fruit = FRUITS.find((f) => f.id === fruitId);
+  g.fillStyle(fruit.color, 1);
+  if (fruitId === 'strawberry') {
+    g.fillTriangle(-20, -52, 20, -52, 0, -18);
+    g.fillCircle(-10, -52, 10);
+    g.fillCircle(10, -52, 10);
+    g.fillStyle(0x6aa84f, 1);
+    g.fillTriangle(-12, -64, 12, -64, 0, -54);
+  } else if (fruitId === 'mango') {
+    g.fillEllipse(0, -42, 54, 34);
+  } else if (fruitId === 'peach') {
+    // 동그란 복숭아와 잎
+    g.fillCircle(0, -44, 21);
+    g.lineStyle(2, 0xe98b7d, 1).lineBetween(0, -62, 4, -30);
+    g.fillStyle(0x6aa84f, 1).fillEllipse(14, -66, 18, 9);
+  } else if (fruitId === 'melon') {
+    // 반달 모양 멜론 조각: 초록 껍질 위에 주황 과육
+    g.fillStyle(0x8cc26a, 1).slice(0, -26, 32, Math.PI, 0, false).fillPath();
+    g.fillStyle(fruit.color, 1).slice(0, -26, 26, Math.PI, 0, false).fillPath();
+  } else {
+    g.fillCircle(-14, -38, 12);
+    g.fillCircle(14, -38, 12);
+    g.fillCircle(0, -56, 12);
   }
 }

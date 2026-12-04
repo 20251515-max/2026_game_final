@@ -111,6 +111,14 @@ ChatGPT·Gemini로 직접 만든 그림을 넣기 위한 규칙이다. 그림이
 | | `mochi/mochi_dough_{id}.png` | 256×256 | 투명 | 반죽 4: white, pink, yellow, green |
 | | `mochi/mochi_fruit_{id}.png` | 256×256 | 투명 | 반죽 위에 보이는 과일 5: strawberry, mango, shine, peach, melon |
 | | `mochi/mochi_topping_{id}.png` | 256×256 | 투명 | 토핑 2: chocolate, sugar (토핑 없음은 그림 없음) |
+| | `mochi/mochi_tool_bowl.png` | 260×180 | 투명 | 반죽 그릇 (빈 그릇. 반죽은 게임이 위에 얹는다) |
+| | `mochi/mochi_tool_pin.png` | 560×112 | 투명 | 가로로 놓인 밀대 |
+| | `mochi/mochi_tool_board.png` | 640×420 | 투명 | 위에서 본 나무 도마 |
+| | `mochi/mochi_dough_ball.png` | 240×192 | 투명 | 동그란 반죽 덩어리. **흰색**으로 그린다(게임이 반죽 색을 입힘) |
+| | `mochi/mochi_dough_flap.png` | 280×320 | 투명 | 납작하게 민 반죽의 **왼쪽 반쪽**(오른쪽이 평평한 반원). 흰색으로 그린다(오른쪽 반쪽은 게임이 뒤집어 붙여 납작한 반죽 한 장을 만든다) |
+| | `mochi/mochi_fruit_whole_{id}.png` | 240×240 | 투명 | 손질 전 통과일 5 |
+| | `mochi/mochi_fruit_cut_{id}.png` | 240×240 | 투명 | 손질한 과일 조각 5 |
+| | `mochi/mochi_tool_shaker_{id}.png` | 160×240 | 투명 | 토핑 통 2: chocolate, sugar (뚜껑이 위) |
 | 틀린 그림 찾기 | `spot/spot_{문제 id}_original.png` | 540×405 | 불투명 | 원래 그림 |
 | | `spot/spot_{문제 id}_changed.png` | 540×405 | 불투명 | 바뀐 그림 (차이점 5개) |
 | 장애물 피하기 | `dodge/dodge_sky.png` | 1280×720 | 불투명 | 움직이지 않는 하늘 배경 |
@@ -119,6 +127,7 @@ ChatGPT·Gemini로 직접 만든 그림을 넣기 위한 규칙이다. 그림이
 | | `dodge/dodge_bee.png` | 80×64 | 투명 | 움직이는 장애물(벌) |
 | | `dodge/dodge_star.png` | 64×64 | 투명 | 모을 아이템(별) |
 | | `dodge/dodge_flag.png` | 128×192 | 투명 | 목적지 깃발 (깃대 아래 끝이 그림 아래 가운데) |
+- 모찌 만드는 과정(5단계)의 도구·재료 그림은 게임 표시 크기의 2배로 적었다. 비율만 같으면 더 커도 된다. 그림이 없으면 그 물체만 도형으로 보인다.
 - 모찌 재료 그림 4종은 같은 캔버스에 겹쳐 그려 한 개의 모찌가 되도록 위치를 맞춘다(접시 → 반죽 → 과일 → 토핑 순서로 쌓임).
 - 틀린 그림은 원래 그림을 먼저 만들고, 바뀐 그림은 그 파일을 편집(AI 부분 수정이나 그림 편집 프로그램)해서 만든다. 새로 생성하면 다섯 곳 말고도 달라지므로 쓰지 않는다. 다섯 곳의 좌표(그림 왼쪽 위 기준)를 `js/data/spotData.js`에 적는다. 15~20세트를 만든다.
 
@@ -141,4 +150,4 @@ ChatGPT·Gemini로 직접 만든 그림을 넣기 위한 규칙이다. 그림이
 - 생명력 하트는 `icon_heart_full`과 `icon_heart_empty`가 둘 다 있어야 그림으로 바뀐다.
 
 ### 장수
-동물 108, 마을 6, 벽지·바닥 8, 아이템 22, 착용 의상 4, 모찌 12, 장애물 피하기 6, UI 7 = 173장 + 틀린 그림 15~20세트(30~40장)
+동물 108, 마을 6, 벽지·바닥 8, 아이템 22, 착용 의상 4, 모찌 29(완성 모찌 층 12 + 만드는 과정 17), 장애물 피하기 6, UI 7 = 190장 + 틀린 그림 15~20세트(30~40장)

@@ -293,3 +293,13 @@
 - 요청 요약: 표정 6종을 상태·행동과 연결(7-3a), 모찌 공장 과일에 복숭아·멜론 추가와 주문 반영(7-7a). 표정 그림이 없으면 기본 그림 유지
 - 수정한 파일: js/config/gameConfig.js, js/systems/care.js, js/scenes/HomeScene.js, js/data/assetList.js, js/ui/animalView.js, js/data/mochiData.js, js/ui/mochiView.js, tasks.md, prompt.txt, work-log.md
 - 판단 근거: spec.md "동물 표정" 규칙대로 평소 표정을 상태 수치에서 정하는 함수 하나(getStatusMood)를 두고 우리 집의 처음 표정과 반응 뒤 돌아가는 표정에 썼다. 기준값은 설정 파일에 따로 두어 조정할 수 있게 함. 과일은 데이터만 추가하면 버튼·주문·그림 목록에 자동으로 들어가는 구조라 데이터와 임시 도형만 더함
+
+## 2026-12-05 02:48
+- 요청 요약: 모찌 공장을 재료 버튼 고르기에서 7단계 직접 조작(반죽 고르기 → 밀대로 밀기 → 과일 손질 → 올리고 감싸기 → 토핑 뿌리기 → 상자 포장 → 손님에게 전달)으로 개편, PC·모바일 모두 지원, 제한 시간·목표 조정, 임시 도형 그래픽, 필요한 이미지 목록 정리
+- 수정한 파일: js/scenes/MochiFactoryScene.js, js/scenes/mochi/mochiSteps.js(새 파일), js/ui/dragHelper.js(새 파일), js/ui/mochiKitchenView.js(새 파일), js/ui/mochiView.js, js/config/gameConfig.js, js/data/assetList.js, spec.md, tasks.md, design.md, gemini-image-guide.md
+- 판단 근거: Phaser 기본 끌기 입력은 마우스와 터치를 똑같이 다루므로 조작을 모두 끌기·문지르기·긋기로 만들고, 단계별 조작은 장면 밖 모듈로 나눠 단계를 고치기 쉽게 했다. 판정은 전달할 때 한 번만 해서 기존 판매·보상 규칙을 그대로 유지했다.
+
+## 2026-12-05 02:57
+- 요청 요약: 모찌 공장에서 상자 포장과 손님에게 끌어 전달하는 단계를 빼고, 감싸기를 더블클릭으로 바꿈 (7단계 → 5단계, 토핑을 마치면 자동 판정)
+- 수정한 파일: js/scenes/mochi/mochiSteps.js, js/scenes/MochiFactoryScene.js, js/ui/mochiKitchenView.js, js/config/gameConfig.js, js/data/assetList.js, spec.md, tasks.md, design.md, gemini-image-guide.md
+- 판단 근거: 사용자가 판정 방식과 더블클릭 방식을 직접 골랐다(토핑 후 자동 판정, 빠른 더블클릭). 판정은 기존 sell()을 그대로 써서 판매·보상 규칙을 유지했다. 더블클릭 간격은 설정 파일에서 조정할 수 있게 했다. 쓰이지 않게 된 상자 그리기와 상자 그림 3장은 지웠다.

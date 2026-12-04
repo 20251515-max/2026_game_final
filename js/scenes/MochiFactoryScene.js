@@ -9,9 +9,12 @@ import { showConfirm } from '../ui/popup.js';
 import { createAnimal } from '../ui/animalView.js';
 import { createMochiView } from '../ui/mochiView.js';
 import { createBubble } from '../ui/bubbleView.js';
+import { makeDraggable } from '../ui/dragHelper.js';
+import { MOCHI_PROCESS, BOARD, SHELF } from './mochi/mochiSteps.js';
 
 const RULES = CONFIG.minigames.mochi;
 const REACTION_MS = 1000;
+const STEP_DELAY_MS = 350; // 한 단계를 마치고 다음 단계로 넘어가기 전 잠깐 보여 주는 시간
 
 function emptyRecipe() {
   return { dough: null, fruit: null, topping: null };
@@ -42,6 +45,10 @@ export class MochiFactoryScene extends Phaser.Scene {
     this.busy = false; // 손님 반응을 보여 주는 동안 입력을 막는다
     this.recipe = emptyRecipe();
     this.stepIndex = 0;
+    this.stepDone = false;
+    this.stepObjects = [];
+    this.stepListeners = [];
+    this.stepTimer = null;
 
     createTopBar(this, () => this.confirmQuit());
 
@@ -52,23 +59,22 @@ export class MochiFactoryScene extends Phaser.Scene {
     this.reactionText = addText(this, 0, 0, '', 'body').setWordWrapWidth(320, true);
     this.bubble.add([this.orderLayer, this.reactionText]);
 
-    // 가운데: 만드는 중인 모찌
+    // 가운데: 단계 이름과 안내, 작업대 / 아래: 재료 선반
+    this.stepTitle = addText(this, BOARD.x, 140, '', 'body');
+    this.hintText = addText(this, BOARD.x, 174, '', 'small');
     const panel = this.add.graphics();
     panel.fillStyle(COLORS.cream, 1);
-    panel.fillRoundedRect(440, 130, 400, 280, 20);
+    panel.fillRoundedRect(BOARD.x - BOARD.width / 2, BOARD.y - BOARD.height / 2, BOARD.width, BOARD.height, 20);
     panel.lineStyle(3, COLORS.brown, 1);
-    panel.strokeRoundedRect(440, 130, 400, 280, 20);
-    this.mochiView = createMochiView(this, 640, 250);
-    this.summaryText = addText(this, 640, 380, '', 'small');
+    panel.strokeRoundedRect(BOARD.x - BOARD.width / 2, BOARD.y - BOARD.height / 2, BOARD.width, BOARD.height, 20);
+    panel.fillStyle(0xf3e3c8, 1);
+    panel.fillRoundedRect(SHELF.x - SHELF.width / 2, SHELF.y - SHELF.height / 2, SHELF.width, SHELF.height, 20);
+    panel.strokeRoundedRect(SHELF.x - SHELF.width / 2, SHELF.y - SHELF.height / 2, SHELF.width, SHELF.height, 20);
 
-    // 오른쪽: 남은 시간, 판매 수, 처음부터, 판매하기
+    // 오른쪽: 남은 시간, 판매 수, 처음부터
     this.timeText = addText(this, 1080, 160, '', 'title');
     this.soldText = addText(this, 1080, 220, '', 'body');
-    createButton(this, 1080, 330, '처음부터', () => this.resetRecipe(), { width: 240, primary: false });
-    this.sellButton = createButton(this, 1080, 450, '판매하기', () => this.sell(), { width: 240 });
-
-    // 아래: 단계 탭과 재료 버튼
-    this.controls = this.add.container(0, 0);
+    createButton(this, 1080, 320, '처음부터', () => this.resetRecipe(), { width: 240, primary: false });
 
     this.nextCustomer();
     this.updateHud();
@@ -118,62 +124,81 @@ export class MochiFactoryScene extends Phaser.Scene {
     this.customer.setMood(mood);
   }
 
+  // 같은 주문으로 1단계부터 다시 만든다
   resetRecipe() {
-    if (this.busy) return;
+    if (this.busy || this.finished) return;
     this.recipe = emptyRecipe();
-    this.stepIndex = 0;
-    this.renderRecipe();
-  }
-
-  selectOption(stepKey, id) {
-    if (this.busy) return;
-    this.recipe[stepKey] = id;
-    if (this.stepIndex < MOCHI_STEPS.length - 1) this.stepIndex += 1;
-    this.renderRecipe();
+    this.startStep(0);
   }
 
   isComplete() {
     return MOCHI_STEPS.every((step) => this.recipe[step.key] !== null);
   }
 
-  renderRecipe() {
-    this.mochiView.setRecipe(this.recipe);
-    const chosen = MOCHI_STEPS.filter((s) => this.recipe[s.key]).map((s) => optionName(s.key, this.recipe[s.key]));
-    this.summaryText.setText(chosen.length ? chosen.join(' · ') : '반죽부터 골라 주세요');
-    this.sellButton.setAlpha(this.isComplete() ? 1 : 0.5);
+  // ── 단계 진행 (각 단계의 조작은 mochi/mochiSteps.js) ──
+  startStep(index) {
+    this.clearStep();
+    this.stepIndex = index;
+    this.stepDone = false;
+    const step = MOCHI_PROCESS[index];
+    this.stepTitle.setText(`${index + 1}/${MOCHI_PROCESS.length} ${step.label}`);
+    this.setHint(step.hint);
+    step.build(this);
+  }
 
-    this.controls.removeAll(true);
+  clearStep() {
+    if (this.stepTimer) this.stepTimer.remove();
+    this.stepTimer = null;
+    this.stepObjects.forEach((obj) => obj.destroy());
+    this.stepObjects = [];
+    this.stepListeners.forEach(([event, fn]) => this.input.off(event, fn));
+    this.stepListeners = [];
+  }
 
-    // 단계 탭: 누르면 그 단계로 돌아가 재료를 바꿀 수 있다
-    MOCHI_STEPS.forEach((step, i) => {
-      const done = this.recipe[step.key] !== null;
-      const label = `${i + 1}. ${step.label}${done ? ' ✓' : ''}`;
-      const tab = createButton(this, 640 + (i - 1) * 196, 480, label, () => {
-        if (this.busy) return;
-        this.stepIndex = i;
-        this.renderRecipe();
-      }, { width: 180, primary: i === this.stepIndex });
-      this.controls.add(tab);
-    });
+  completeStep() {
+    if (this.stepDone) return;
+    this.stepDone = true;
+    // 마지막 단계(토핑)를 마치면 손님에게 바로 전달해 판정한다
+    const last = this.stepIndex === MOCHI_PROCESS.length - 1;
+    this.stepTimer = this.time.delayedCall(STEP_DELAY_MS, () => (last ? this.sell() : this.startStep(this.stepIndex + 1)));
+  }
 
-    // 현재 단계의 재료 버튼
-    const step = MOCHI_STEPS[this.stepIndex];
-    const count = step.options.length;
-    step.options.forEach((option, i) => {
-      const selected = this.recipe[step.key] === option.id;
-      const x = 640 + (i - (count - 1) / 2) * 200;
-      const button = createButton(this, x, 630, selected ? `✓ ${option.name}` : option.name,
-        () => this.selectOption(step.key, option.id), { width: 190, primary: false });
-      this.controls.add(button);
+  canAct() {
+    return !this.busy && !this.finished && !this.time.paused;
+  }
+
+  setHint(text) {
+    this.hintText.setText(text);
+  }
+
+  track(obj) {
+    this.stepObjects.push(obj);
+    return obj;
+  }
+
+  listen(event, fn) {
+    this.input.on(event, fn);
+    this.stepListeners.push([event, fn]);
+  }
+
+  draggable(obj, options) {
+    const active = () => this.canAct() && !this.stepDone;
+    return makeDraggable(obj, {
+      ...options,
+      canDrag: active,
+      onDrag: options.onDrag && ((...args) => { if (active()) options.onDrag(...args); }),
+      onDrop: options.onDrop && ((...args) => active() && options.onDrop(...args)),
     });
   }
 
+  worldPoint(pointer) {
+    return this.cameras.main.getWorldPoint(pointer.x, pointer.y);
+  }
+
+  // 토핑까지 마친 모찌를 손님에게 전달하고 주문과 비교한다
   sell() {
     if (this.busy || this.finished) return;
-    if (!this.isComplete()) {
-      this.summaryText.setText('⚠ 토핑까지 골라야 팔 수 있어요');
-      return;
-    }
+    if (!this.isComplete()) return;
 
     const matched = MOCHI_STEPS.every((step) => this.recipe[step.key] === this.order[step.key]);
     this.busy = true;

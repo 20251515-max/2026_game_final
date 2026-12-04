@@ -41,6 +41,10 @@ export const ASSETS = [
     ...DOUGHS.map((d) => `mochi_dough_${d.id}`),
     ...FRUITS.map((f) => `mochi_fruit_${f.id}`),
     ...TOPPINGS.filter((t) => t.id !== 'none').map((t) => `mochi_topping_${t.id}`),
+    // 만드는 과정(5단계)의 도구와 재료 (ui/mochiKitchenView.js)
+    'mochi_tool_bowl', 'mochi_tool_pin', 'mochi_tool_board', 'mochi_dough_ball', 'mochi_dough_flap',
+    ...FRUITS.flatMap((f) => [`mochi_fruit_whole_${f.id}`, `mochi_fruit_cut_${f.id}`]),
+    ...TOPPINGS.filter((t) => t.id !== 'none').map((t) => `mochi_tool_shaker_${t.id}`),
   ]),
   ...entries('minigames/dodge', ['dodge_sky', 'dodge_ground', 'dodge_star', 'dodge_flag',
     ...new Set(DODGE_STAGES.flatMap((stage) => stage.obstacles.map((o) => `dodge_${o.type}`)))]),
