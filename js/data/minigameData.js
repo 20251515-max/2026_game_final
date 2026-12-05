@@ -7,6 +7,7 @@ export const MINIGAMES = [
   { id: 'kimbap', name: '김밥 가게', description: '주문대로 김밥을 말아 팔아요', unlockStage: 2, scene: 'KimbapShopScene' },
   { id: 'fishing', name: '낚시터', description: '입질 때 꾹 눌러 물고기를 낚아요', unlockStage: 2, scene: 'FishingScene' },
   { id: 'icecream', name: '아이스크림 가게', description: '주문 순서대로 스쿱을 쌓아 팔아요', unlockStage: 3, scene: 'IceCreamShopScene' },
+  { id: 'party', name: '생일파티', description: '친구가 원하는 파티를 기억해 꾸며요', unlockStage: 3, scene: 'BirthdayPartyScene' },
   { id: 'dodge', name: '장애물 피하기', description: '장애물을 피해 목적지로 가요', unlockStage: 3, scene: 'DodgeScene' },
 ];
 

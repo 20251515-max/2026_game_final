@@ -319,27 +319,42 @@
 - 수정한 파일: js/scenes/StrawberryFarmScene.js(새 파일), js/scenes/farm/farmPlot.js(새 파일), js/ui/farmView.js(새 파일), js/config/gameConfig.js, js/data/minigameData.js, js/data/assetList.js, js/main.js, js/scenes/MinigameCenterScene.js, spec.md, tasks.md, design.md, gemini-image-guide.md
 - 판단 근거: 해금 단계·물 주기 방식·시간과 목표는 사용자가 골랐다. 손님 주문이 없는 다른 형식이라 요리 공통 장면 대신 따로 장면을 두고, 밭 한 칸의 상태 변화는 별도 모듈로 나눠 여러 칸을 같은 코드로 돌렸다. 게임이 5개가 되어 미니게임 센터 카드 폭을 게임 수에 맞춰 계산하게 했다.
 
-## 2026-12-05 04:20
+## 2026-12-05 03:46
 - 요청 요약: 새 미니게임 아이스크림 가게 추가 (스쿱으로 맛 통에서 떠서 콘에 주문 순서대로 쌓기 → 토핑 올리기 → 손님에게 끌어다 전달). Lv.3 해금, 맛 4·스쿱 2~3·토핑 3, 120초에 8개(참여 2개). 미니게임 센터를 고정 크기 카드 2줄 × 4칸 + 넘기기로 변경. 임시 도형, 그림 목록 정리
 - 수정한 파일: js/scenes/IceCreamShopScene.js(새 파일), js/scenes/icecream/iceCreamSteps.js(새 파일), js/ui/iceCreamView.js(새 파일), js/data/iceCreamData.js(새 파일), js/config/gameConfig.js, js/data/minigameData.js, js/data/assetList.js, js/main.js, js/scenes/MinigameCenterScene.js, js/scenes/cooking/kitchenLayout.js, spec.md, tasks.md, design.md, gemini-image-guide.md
 - 판단 근거: 해금 단계·맛과 토핑 수·시간과 목표·센터 배치는 사용자가 골랐다. 손님 주문 → 단계별 조리 → 판정 구조가 모찌·김밥과 같아 공통 요리 장면을 상속했고, 게임이 계속 늘어나므로 카드를 줄이는 대신 쪽 단위로 넘기게 했다.
 
-## 2026-12-05 04:50
+## 2026-12-05 03:53
 - 요청 요약: [처음부터]가 바로 안 되는 경우 수정, 아이스크림 가게에서 손님에게 끌어다 주는 단계 제거
 - 수정한 파일: js/scenes/cooking/CookingOrderScene.js, js/scenes/icecream/iceCreamSteps.js, js/scenes/cooking/kitchenLayout.js, spec.md, tasks.md
 - 판단 근거: 오답 반응(1초) 동안 [처음부터]가 무시되던 것이 원인이라, 그때 누르면 반응 타이머를 끊고 바로 다시 시작하게 했다. 전달 단계를 빼면서 토핑 단계가 마지막이 되어 공통 장면이 바로 판정하고, 쓰지 않게 된 손님 영역(CUSTOMER_ZONE)은 지웠다.
 
-## 2026-12-05 05:20
+## 2026-12-05 04:02
 - 요청 요약: 처음부터만 있어 직전 실수만 고칠 수 없는 불편 → 요리 게임 3종에 [← 되돌리기] 추가 (마지막 행동 하나 취소, 다시 하기 화살표는 없음, [처음부터] 유지)
 - 수정한 파일: js/scenes/cooking/CookingOrderScene.js, js/scenes/icecream/iceCreamSteps.js, js/scenes/kimbap/kimbapSteps.js, js/scenes/mochi/mochiSteps.js, spec.md, tasks.md
 - 판단 근거: 사용자가 ←만, 행동 하나 단위, 처음부터 유지, 3종 공통을 골랐다. 단계 build가 이미 레시피대로 화면을 그리므로 공통 장면에 (단계, 레시피) 기록만 쌓고 되돌릴 때 그 단계를 다시 그리게 해 게임별 수정을 saveUndo 한 줄씩으로 줄였다.
 
-## 2026-12-05 06:10
+## 2026-12-05 04:20
 - 요청 요약: 새 미니게임 낚시터 추가 (원하는 곳에 던지기 → 가짜 입질 뒤 진짜 입질 때 [당기기]/스페이스바를 누르기 시작해 끝까지 꾹 누르기, 일찍·늦게·중간에 떼면 놓침). 물고기 4종 크기·점수·난이도 다름, 깊을수록 큰 물고기. Lv.2 해금, 60초에 100점(참여 30점). 임시 도형, 그림 목록 정리
 - 수정한 파일: js/scenes/FishingScene.js(새 파일), js/data/fishData.js(새 파일), js/ui/fishingView.js(새 파일), js/config/gameConfig.js, js/data/minigameData.js, js/data/assetList.js, js/main.js, spec.md, tasks.md, design.md, gemini-image-guide.md
 - 판단 근거: 해금·위치 의미·조작·시간과 목표는 사용자가 골랐다(스페이스바가 없는 모바일은 화면 [당기기]를 같은 방식으로 꾹 누름). 한 번 던지는 데 약 5초라 한 판 12번 안팎이므로, 100점이 알맞도록 물고기 점수를 5·10·20·40으로 정했다. 손님 주문이 없는 형식이라 딸기 농장처럼 따로 장면을 두었다.
 
-## 2026-12-05 06:20
+## 2026-12-05 04:24
 - 요청 요약: 낚시터가 너무 어려워 제한 시간을 60초에서 90초로 늘림
 - 수정한 파일: js/config/gameConfig.js, spec.md, tasks.md
 - 판단 근거: 사용자가 시간만 늘리자고 해서 목표 점수와 물고기 난이도는 그대로 두고 설정값 하나만 바꿨다.
+
+## 2026-12-05 04:27
+- 요청 요약: 낚시터 입질 시간(당기기 시작할 수 있는 시간) 늘리기
+- 수정한 파일: js/data/fishData.js, spec.md, tasks.md
+- 판단 근거: "조금"이라 물고기마다 0.2초씩 똑같이 늘려(피라미 1.1, 붕어 0.9, 잉어 0.75, 황금잉어 0.6초) 큰 물고기일수록 어려운 순서는 유지했다.
+
+## 2026-12-05 04:29
+- 요청 요약: work-log.md에 실제와 다른 시각이 적힌 것 바로잡기
+- 수정한 파일: work-log.md
+- 판단 근거: 시각을 확인하지 않고 짐작해 적었던 오늘 기록 6개를 대화 기록에 남은 실제 작성 시각으로 고쳤고, 앞으로는 적기 직전에 date로 실제 시각을 확인한다.
+
+## 2026-12-05 04:43
+- 요청 요약: 새 미니게임 생일파티 추가 (동물 친구의 시작 대화 → 원하는 파티 모습을 잠깐 보여 주기 → 기억한 대로 소품을 끌어다 자리에 놓기, 3라운드로 종류·개수 증가, 성공 시 생일 축하 연출). Lv.3 해금, 정해진 자리 8곳, 120초, 틀리면 다시 보여 주기, 3라운드는 색까지. 임시 도형, 그림 목록 정리
+- 수정한 파일: js/scenes/BirthdayPartyScene.js(새 파일), js/data/partyData.js(새 파일), js/ui/partyView.js(새 파일), js/ui/dialogueView.js(새 파일), js/config/gameConfig.js, js/data/minigameData.js, js/data/assetList.js, js/main.js, spec.md, tasks.md, design.md, gemini-image-guide.md
+- 판단 근거: 해금·놓는 방식·진행·난이도는 사용자가 골랐다. 판정이 분명하고 모바일에서 놓기 쉬운 고정 자리 방식으로, 정답은 어울리는 자리에만 놓이게 해 자연스러운 파티 모습을 만들고 쓰는 소품이 고루 나오게 했다. 대화 화면은 다른 게임에서도 쓸 수 있게 따로 나눴다.

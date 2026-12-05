@@ -69,6 +69,10 @@ export const CONFIG = {
       waitMax: 3.5, // 최대
       maxNibbles: 2, // 진짜 입질 전 가짜 입질(찌가 톡톡) 최대 횟수
     },
+    party: {
+      timeLimit: 120, // 초 (대화가 끝난 뒤부터 센다. 라운드별 소품 수와 보여 주는 시간은 data/partyData.js)
+      participationMin: 1, // 참여 보상에 필요한 최소 맞힌 라운드 수
+    },
     kimbap: {
       timeLimit: 90, // 초 (5단계를 직접 조작하므로 1개에 20초 안팎)
       goal: 3, // 성공에 필요한 정상 판매 수
