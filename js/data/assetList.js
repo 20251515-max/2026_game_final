@@ -37,7 +37,7 @@ const itemsOf = (...categories) => ITEMS.filter((item) => categories.includes(it
 export const ASSETS = [
   ...entries('animals', ANIMALS.flatMap((animal) => CONFIG.stages.flatMap((stage) =>
     ANIMAL_MOODS.map((mood) => `animal_${animal.id}_lv${stage.level}_${mood}`)))),
-  ...entries('village', ['bg_title', 'bg_village', 'bg_adoption', 'bg_shop', ...BUILDING_IDS.map((id) => `building_${id}`)]),
+  ...entries('village', ['bg_title', 'bg_village', 'bg_adoption', 'bg_shop', 'bg_result', ...BUILDING_IDS.map((id) => `building_${id}`)]),
   ...entries('room', itemsOf('wallpaper', 'floor').map((item) => item.id)),
   ...entries('items', itemsOf('food', 'soap', 'toy', 'furniture', 'outfit').map((item) => `item_${item.id}`)),
   // 착용 의상: 몸 앞 그림, 몸 뒤 그림이 있는 의상(망토)은 _back 그림도

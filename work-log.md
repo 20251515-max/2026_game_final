@@ -438,3 +438,13 @@
 - 요청 요약: 디자인 팩 적용 이어서 진행 — 상점 화면 (배경, 상품 카드)
 - 수정한 파일: js/ui/shopView.js(새), js/scenes/ShopScene.js, js/data/assetList.js, design.md, gemini-image-guide.md, tasks.md
 - 판단 근거: 입양소와 같은 방식(그림 bg_shop이 있으면 그림, 없으면 도형)으로 배경을 넣고, 카드 그리기만 shopView로 옮겨 구매·잠김 판정 코드는 그대로 두었다.
+
+## 2026-12-07 03:13
+- 요청 요약: 디자인 팩 적용 이어서 진행 — 결과 화면 (배경, 결과 창, 제목 띠, 획득 포인트 판)
+- 수정한 파일: js/ui/resultView.js(새), js/scenes/ResultScene.js, js/data/assetList.js, design.md, gemini-image-guide.md, tasks.md
+- 판단 근거: 12종 미니게임이 모두 같은 결과 화면을 쓰므로 받는 데이터(title, reward, rewardNote 등)는 그대로 두고 그리는 부분만 바꿔 게임별 보상 코드에 영향이 없게 했다.
+
+## 2026-12-07 03:41
+- 요청 요약: 미니게임 센터를 제안한 지도 배치(아래 들판 Lv.1 → 호숫가 → 언덕)로 바꾸고, 장소를 누르면 작은 안내 창(이름·설명·[플레이] [닫기])을 먼저 띄우기
+- 수정한 파일: js/data/minigameMapData.js(새), js/ui/minigameMapView.js(새), js/scenes/MinigameCenterScene.js, spec.md, design.md, gemini-image-guide.md, tasks.md
+- 판단 근거: 해금 조건과 장면 이름은 minigameData.js를 그대로 읽고 자리만 새 데이터 파일로 나눴으며, 12곳이 한 화면에 들어가 쪽 넘기기를 없앴고, 지도 그림은 디자인 팩 안내대로 이 화면에 들어올 때만 불러오게 했다.

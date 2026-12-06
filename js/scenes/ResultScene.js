@@ -1,10 +1,12 @@
 import { CONFIG } from '../config/gameConfig.js';
 import { getMinigame } from '../data/minigameData.js';
 import { state } from '../systems/state.js';
-import { COLORS, CSS_COLORS, addText } from '../ui/theme.js';
+import { CSS_COLORS, addText, drawPanel } from '../ui/theme.js';
 import { createButton } from '../ui/button.js';
 import { createTopBar } from '../ui/topBar.js';
 import { createAnimal, STAGE_SCALE } from '../ui/animalView.js';
+import { createBanner } from '../ui/banner.js';
+import { drawResultBackground, drawRewardPlate } from '../ui/resultView.js';
 
 // 모든 미니게임이 함께 쓰는 결과 화면. 보상은 미니게임 장면에서 이미 지급하고 여기서는 보여 주기만 한다.
 // data: { gameId, success, reward, reason, rewardNote, title? } (title이 있으면 성공·실패 문구 대신 보여 준다)
@@ -18,20 +20,18 @@ export class ResultScene extends Phaser.Scene {
   create(data) {
     const { width } = CONFIG;
     const game = getMinigame(data.gameId);
+    drawResultBackground(this, data.success);
     createTopBar(this);
 
-    const panel = this.add.graphics();
-    panel.fillStyle(COLORS.cream, 1);
-    panel.fillRoundedRect(width / 2 - 420, 140, 840, 400, 24);
-    panel.lineStyle(4, COLORS.brown, 1);
-    panel.strokeRoundedRect(width / 2 - 420, 140, 840, 400, 24);
+    drawPanel(this.add.graphics(), width / 2 - 420, 140, 840, 400);
 
     // 창 왼쪽 칸에 동물, 오른쪽 칸에 글자를 두어 겹치지 않게 한다. 긴 글은 글자 칸 너비에서 줄을 바꾼다.
     const textX = width / 2 + TEXT_SHIFT;
     addText(this, textX, 190, game.name, 'body');
-    addText(this, textX, 250, data.title || (data.success ? '★ 성공! ★' : '아쉽게 실패했어요'), 'title');
+    createBanner(this, textX, 250, data.title || (data.success ? '★ 성공! ★' : '아쉽게 실패했어요'));
     addText(this, textX, 310, data.reason, 'body').setWordWrapWidth(TEXT_WIDTH, true);
 
+    drawRewardPlate(this, textX, 400, 400, data.reward > 0);
     const rewardText = addText(this, textX + 80, 400, `+${data.reward}P`, 'title');
     rewardText.setStroke(data.reward > 0 ? CSS_COLORS.green : CSS_COLORS.cream, 8);
     addText(this, textX - 80, 400, '획득 포인트', 'body');
