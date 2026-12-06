@@ -12,6 +12,7 @@ import { drawRoom } from '../ui/roomView.js';
 import { createFurniture, clampFurniture, FURNITURE_START } from '../ui/furnitureView.js';
 import { createStatusPanel } from '../ui/statusView.js';
 import { createBubble } from '../ui/bubbleView.js';
+import { playConfetti, playSparkles } from '../ui/effectsView.js';
 import { showItemPicker } from '../ui/itemPicker.js';
 import { josa } from '../utils/korean.js';
 
@@ -65,7 +66,12 @@ export class HomeScene extends Phaser.Scene {
     const animal = state.animal;
 
     this.roomView = drawRoom(this, state.room);
-    state.room.furniture.forEach((placed) => this.addFurniturePiece(placed));
+    state.room.furniture.forEach((placed) => {
+      // 예전에 상태 판·돌봄 버튼 뒤로 놓인 가구는 보이는 자리로 옮겨 저장한다
+      const pos = clampFurniture(placed.x, placed.y);
+      if (pos.x !== placed.x || pos.y !== placed.y) state.moveFurniture(placed, pos.x, pos.y);
+      this.addFurniturePiece(placed);
+    });
 
     createTopBar(this, () => this.scene.start('VillageScene'));
     this.statusPanel = createStatusPanel(this, 30, 122, animal);
@@ -134,7 +140,8 @@ export class HomeScene extends Phaser.Scene {
       this.react(block, PLAY_REFUSAL[block]); // 배고픔(hungry) 또는 꼬질꼬질함(dirty) 표정
       return;
     }
-    const entries = toys.map((item) => ({ item, note: `${state.getItemCount(item.id)}개` }));
+    // 장난감은 써도 줄지 않으므로 개수 대신 "보유 중"
+    const entries = toys.map((item) => ({ item, note: '보유 중' }));
     showItemPicker(this, '무엇으로 놀아 줄까요?', entries, (item) => this.play(item));
   }
 
@@ -243,7 +250,7 @@ export class HomeScene extends Phaser.Scene {
     this.react('happy', item ? `${item.name}${josa(item.name, '이', '가')} 마음에 들어요!` : '홀가분해요!');
   }
 
-  // 성장 축하: 동물이 통통 튀며 커지고, 축하 창에서 새로 열린 것을 알려 준다. 확인을 누르면 화면을 새 단계로 다시 그린다.
+  // 성장 축하: 반짝이와 색종이 속에서 동물이 통통 튀며 커지고, 축하 창에서 새로 열린 것을 알려 준다. 확인을 누르면 화면을 새 단계로 다시 그린다.
   celebrate({ from, to, games }) {
     const { name } = state.animal;
     const lines = [
@@ -254,6 +261,9 @@ export class HomeScene extends Phaser.Scene {
     if (ITEMS.some((item) => item.unlockStage > from && item.unlockStage <= to)) lines.push('상점에 새 아이템이 들어왔어요!');
 
     this.time.delayedCall(800, () => {
+      // 반짝이와 색종이 (design.md "우리 집")
+      playSparkles(this, this.animalView.x, this.animalView.y - 60);
+      playConfetti(this, { x: CONFIG.width / 2, y: CONFIG.height / 2, width: CONFIG.width, height: CONFIG.height });
       this.tweens.add({
         targets: this.animalView,
         scale: STAGE_SCALE[to],
@@ -276,7 +286,8 @@ export class HomeScene extends Phaser.Scene {
       this.reaction.bubble.destroy();
     }
     this.animalView.setMood(mood);
-    const bubble = createBubble(this, 900, 290, 380, 110);
+    // 꼬리는 왼쪽 아래의 동물 쪽을 가리킨다
+    const bubble = createBubble(this, 900, 290, 380, 110, { tailX: -140, tailTipX: -180 });
     bubble.add(addText(this, 0, 0, message, 'body').setLineSpacing(6));
     const timer = this.time.delayedCall(REACTION_TIME, () => {
       bubble.destroy();

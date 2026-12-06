@@ -50,8 +50,11 @@ export class AdoptionScene extends Phaser.Scene {
       const card = this.add.container(width / 2 + (i - (ANIMALS.length - 1) / 2) * (CARD.width + CARD.gap), 390);
       const frame = this.add.graphics();
       card.add(frame);
-      card.add(createAnimal(this, 0, 0, animal.id, { scale: CARD.animalScale }));
       const isMine = adopted && adopted.species === animal.id;
+      // 우리 친구 카드는 지금 성장 단계와 입은 의상 그대로 보여 준다
+      card.add(createAnimal(this, 0, 0, animal.id, isMine
+        ? { scale: CARD.animalScale, stage: adopted.stage, outfit: adopted.outfit }
+        : { scale: CARD.animalScale }));
       card.add(isMine
         ? addText(this, 0, 110, `우리 친구\n${adopted.name}`, 'small')
         : addText(this, 0, 110, animal.name, 'body'));

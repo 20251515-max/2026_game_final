@@ -42,6 +42,7 @@ export class ResultScene extends Phaser.Scene {
       scale: STAGE_SCALE[animal.stage] * 0.6,
       mood: data.success ? 'happy' : 'normal',
       stage: animal.stage,
+      outfit: animal.outfit,
     });
 
     // 보상은 이미 지급했으므로 버튼은 화면 이동만 한다 (다시 하기는 새 판으로 시작)

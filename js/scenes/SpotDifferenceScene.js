@@ -1,6 +1,7 @@
 import { CONFIG } from '../config/gameConfig.js';
 import { SPOT_PICTURE } from '../data/spotData.js';
 import { imagePath } from '../data/assetList.js';
+import { clearReward } from '../systems/reward.js';
 import { state } from '../systems/state.js';
 import { drawNextPuzzle } from '../systems/spotDeck.js';
 import { CSS_COLORS, addText } from '../ui/theme.js';
@@ -29,6 +30,7 @@ export class SpotDifferenceScene extends Phaser.Scene {
   create() {
     this.remaining = RULES.timeLimit;
     this.found = new Set(); // 찾은 차이점 번호
+    this.wrongs = 0; // 오답 수 (0이면 완벽 클리어)
     this.finished = false;
 
     createTopBar(this, () => this.confirmQuit(), '나가기');
@@ -84,6 +86,7 @@ export class SpotDifferenceScene extends Phaser.Scene {
   // 오답: 누른 자리에 ✕를 띄우고 시간을 줄인다
   onWrong(picture, x, y) {
     showWrongMark(this, picture, x, y);
+    this.wrongs += 1;
     this.remaining = Math.max(0, this.remaining - RULES.wrongPenalty);
     this.updateHud();
     const penalty = addText(this, this.timeText.x, this.timeText.y + 30, `−${RULES.wrongPenalty}초`, 'body', '#E8505B')
@@ -118,28 +121,30 @@ export class SpotDifferenceScene extends Phaser.Scene {
     this.showResult(success);
   }
 
+  // 클리어형 보상 (systems/reward.js): 찾은 곳 + 클리어 보너스 + 완벽 클리어(오답 없음)
   showResult(success) {
     const count = this.found.size;
-    let reward = 0;
-    if (success) reward = CONFIG.reward.success;
-    else if (count >= RULES.participationMin) reward = CONFIG.reward.participation;
+    const { reward, title, note } = clearReward({
+      success,
+      count,
+      goal: RULES.goal,
+      perUnit: RULES.perUnit,
+      clearBonus: RULES.clearBonus,
+      perfect: this.wrongs === 0,
+      unit: '찾은 곳',
+      perfectHint: '오답 없이 모두 찾으면',
+    });
     state.addPoints(reward);
-
-    let rewardNote = '';
-    if (!success) {
-      rewardNote = reward > 0
-        ? '참여 포인트를 받았어요'
-        : `다른 곳을 ${RULES.participationMin}개 이상 찾으면 참여 포인트를 받을 수 있어요`;
-    }
 
     this.scene.start('ResultScene', {
       gameId: 'spot',
       success,
+      title,
       reward,
       reason: success
         ? `다른 곳 ${RULES.goal}개를 모두 찾았어요!`
         : `제한 시간이 끝났어요 (찾은 개수 ${count} / ${RULES.goal})`,
-      rewardNote,
+      rewardNote: note,
     });
   }
 }

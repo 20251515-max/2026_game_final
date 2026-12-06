@@ -16,6 +16,8 @@ function createDefault() {
     room: { wallpaper: 'wall_basic', floor: 'floor_basic', furniture: [] },
     // 틀린 그림 찾기에서 이번 차례에 아직 안 낸 문제 id와 마지막으로 낸 문제 id (systems/spotDeck.js)
     spotDeck: { queue: [], last: null },
+    // 기록형 미니게임의 게임별 최고 기록 { 게임 id: 기록 }. 예전 저장 데이터는 빈 기록으로 시작한다.
+    bestScores: {},
   };
 }
 
@@ -152,6 +154,20 @@ export const state = {
   adopt(species, name) {
     data.animals.push({ species, name, stage: 1, xp: 0, stats: { ...CONFIG.care.initialStats }, outfit: null });
     save();
+  },
+
+  // 기록형 미니게임의 최고 기록 (아직 기록이 없으면 null)
+  getBestScore(gameId) {
+    return data.bestScores[gameId] ?? null;
+  },
+
+  // 이번 기록이 최고 기록보다 높을 때만 바꾸고 저장한다. 바꿨으면 true
+  updateBestScore(gameId, score) {
+    const best = this.getBestScore(gameId);
+    if (best !== null && score <= best) return false;
+    data.bestScores = { ...data.bestScores, [gameId]: score };
+    save();
+    return true;
   },
 
   addPoints(amount) {

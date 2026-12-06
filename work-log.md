@@ -448,3 +448,28 @@
 - 요청 요약: 미니게임 센터를 제안한 지도 배치(아래 들판 Lv.1 → 호숫가 → 언덕)로 바꾸고, 장소를 누르면 작은 안내 창(이름·설명·[플레이] [닫기])을 먼저 띄우기
 - 수정한 파일: js/data/minigameMapData.js(새), js/ui/minigameMapView.js(새), js/scenes/MinigameCenterScene.js, spec.md, design.md, gemini-image-guide.md, tasks.md
 - 판단 근거: 해금 조건과 장면 이름은 minigameData.js를 그대로 읽고 자리만 새 데이터 파일로 나눴으며, 12곳이 한 화면에 들어가 쪽 넘기기를 없앴고, 지도 그림은 디자인 팩 안내대로 이 화면에 들어올 때만 불러오게 했다.
+
+## 2026-12-07 04:05
+- 요청 요약: 남은 보상 규칙 마무리 중 9-4c 기록형 (낚시터, 초콜릿 공장, 구름 바구니, 택배 배달): 점수 구간 보상, 사용자별 최고 기록 저장, 새 기록 보너스
+- 수정한 파일: js/config/gameConfig.js, js/systems/state.js, js/systems/reward.js, js/scenes/FishingScene.js, js/scenes/ChocolateFactoryScene.js, js/scenes/CloudBasketScene.js, js/data/cloudData.js, js/scenes/DeliveryScene.js, js/scenes/MinigameCenterScene.js, tasks.md
+- 판단 근거: 보상 계산과 최고 기록 저장을 recordReward 한 곳에 모아 4종이 같은 규칙을 쓰게 했고, 저장 항목 bestScores는 기본값 채우기 구조로 넣어 예전 저장 데이터가 기록 없음으로 그대로 열리게 했다.
+
+## 2026-12-07 04:07
+- 요청 요약: 남은 보상 규칙 마무리 중 9-4d 클리어형 (틀린 그림 찾기, 장애물 피하기): 진행 포인트 + 클리어 보너스 + 완벽 클리어 보너스
+- 수정한 파일: js/config/gameConfig.js, js/systems/reward.js, js/scenes/SpotDifferenceScene.js, js/scenes/DodgeScene.js, tasks.md
+- 판단 근거: 두 게임이 같은 clearReward를 쓰고 완벽 조건만 장면이 넘기게 했으며, 장애물 맵의 아이템이 목표보다 많아도 명세의 최대치(실패 50P, 클리어 100P)를 넘지 않도록 목표 개수까지만 셌다.
+
+## 2026-12-07 04:11
+- 요청 요약: 남은 보상 규칙 마무리 중 9-4e 라운드형 (짝꿍 카드, 생일파티): 마친 라운드 30/30/40P + 완벽 보너스 20P, 이것으로 9-4c·9-4d·9-4e 모두 완료
+- 수정한 파일: js/config/gameConfig.js, js/systems/reward.js, js/scenes/MatchingCardScene.js, js/scenes/BirthdayPartyScene.js, tasks.md
+- 판단 근거: 완벽 조건만 게임마다 다르므로 장면은 완벽 여부만 세고 계산은 roundReward 하나로 모았으며, 12종 모두 유형별 보상으로 바뀌어 쓰이지 않게 된 예전 참여 보상 설정을 함께 지웠다.
+
+## 2026-12-07 04:24
+- 요청 요약: 남은 목록 중 규칙이 정해진 작은 개선 (말풍선 꼬리, 장난감 "보유 중", 성장 축하 반짝이·색종이, 입양소·결과 화면 의상, 카펫 바닥 버튼 확인, 가구 가림 방지)
+- 수정한 파일: js/ui/bubbleView.js, js/ui/effectsView.js(새 파일), js/ui/partyView.js, js/ui/furnitureView.js, js/scenes/HomeScene.js, js/scenes/BirthdayPartyScene.js, js/scenes/AdoptionScene.js, js/scenes/ResultScene.js, design.md, tasks.md
+- 판단 근거: 색종이는 생일파티와 성장 축하가 같이 쓰도록 effectsView로 옮겼고, 가구는 놓을 때와 예전 저장 위치를 불러올 때 같은 clampFurniture를 써서 가려지는 자리가 남지 않게 했다.
+
+## 2026-12-07 05:39
+- 요청 요약: 8-3 동물 도감, 8-4 여러 마리 입양과 육성의 규칙·화면 구성·저장 데이터 호환 방법 제안 (코드 수정 없음)
+- 수정한 파일: 없음 (제안만)
+- 판단 근거: 지금 저장 구조가 이미 동물 배열이라 "지금 함께 지내는 동물 번호" 하나만 더하면 되고, 도감은 동물 목록에서 계산해 새 저장 항목 없이 예전 데이터와 맞도록 제안했다.

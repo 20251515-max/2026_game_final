@@ -3,6 +3,7 @@ import { getAnimal } from '../data/animalData.js';
 import {
   MAP, HOUSE, POST_OFFICE, DOOR, START, OBSTACLES, OBSTACLE_SIZE, makeHouses, makeParcels,
 } from '../data/deliveryData.js';
+import { recordReward, bestRecordText } from '../systems/reward.js';
 import { state } from '../systems/state.js';
 import { addText } from '../ui/theme.js';
 import { createTopBar } from '../ui/topBar.js';
@@ -14,7 +15,7 @@ import {
 
 // 택배 배달 (spec.md "택배 배달"). 방향키나 방향 버튼으로 마을을 돌아다니며, 우체국 문 앞에서 택배 3개를 받고
 // 택배에 그려진 동물이 사는 집 문 앞으로 가면 배달된다. 다른 집이면 안내만 나오고 택배는 그대로 들고 있다.
-// 집·우체국·나무·돌은 지나갈 수 없다. 목표 없이 제한 시간 동안 계속 배달하고, 배달 수 구간에 따라 포인트를 받는다.
+// 집·우체국·나무·돌은 지나갈 수 없다. 기록형: 목표 없이 제한 시간 동안 계속 배달하고, 배달 수가 기록이다.
 const RULES = CONFIG.minigames.delivery;
 const PLAYER_SIZE = 40; // 부딪힘 판정 크기 (정사각형)
 const SIDE_X = 1135;
@@ -63,6 +64,7 @@ export class DeliveryScene extends Phaser.Scene {
     // 오른쪽: 남은 시간, 배달 수, 들고 있는 택배, 안내, 방향 버튼
     this.timeText = addText(this, SIDE_X, 140, '', 'title');
     this.countText = addText(this, SIDE_X, 195, '', 'body');
+    addText(this, SIDE_X, 222, bestRecordText('delivery'), 'small');
     addText(this, SIDE_X, 245, '들고 있는 택배', 'small');
     this.slotLayer = this.add.container(0, 0);
     this.message = addText(this, SIDE_X, 375, '', 'small').setWordWrapWidth(260, true);
@@ -183,21 +185,17 @@ export class DeliveryScene extends Phaser.Scene {
     this.goToResult();
   }
 
-  // 성공·실패 없이 배달 수 구간에 따라 포인트를 준다
+  // 기록형 보상 (systems/reward.js): 배달 수 구간 + 새 기록 보너스, 최고 기록 저장
   goToResult() {
-    const tiers = RULES.rewardTiers;
-    const reached = tiers.filter((t) => this.delivered >= t.min).pop();
-    const next = tiers.find((t) => this.delivered < t.min);
-    const reward = reached ? reached.points : 0;
+    const { reward, title, note } = recordReward('delivery', this.delivered);
     state.addPoints(reward);
-
     this.scene.start('ResultScene', {
       gameId: 'delivery',
       success: reward > 0,
-      title: '배달 완료!',
+      title,
       reward,
       reason: `택배를 ${this.delivered}개 배달했어요`,
-      rewardNote: next ? `${next.min}개 이상 배달하면 ${next.points}P를 받을 수 있어요` : '최고 구간 포인트를 받았어요!',
+      rewardNote: note,
     });
   }
 }

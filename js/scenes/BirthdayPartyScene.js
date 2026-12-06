@@ -1,6 +1,7 @@
 import { CONFIG } from '../config/gameConfig.js';
 import { ANIMALS } from '../data/animalData.js';
 import { INTRO_LINES, ROUNDS, SPOTS, makeTarget } from '../data/partyData.js';
+import { roundReward } from '../systems/reward.js';
 import { state } from '../systems/state.js';
 import { addText } from '../ui/theme.js';
 import { createButton } from '../ui/button.js';
@@ -10,7 +11,8 @@ import { createAnimal } from '../ui/animalView.js';
 import { createBubble } from '../ui/bubbleView.js';
 import { showDialogue } from '../ui/dialogueView.js';
 import { makeDraggable } from '../ui/dragHelper.js';
-import { SPOT_SIZE, createRoom, createTable, createSpot, createProp, playConfetti } from '../ui/partyView.js';
+import { SPOT_SIZE, createRoom, createTable, createSpot, createProp } from '../ui/partyView.js';
+import { playConfetti } from '../ui/effectsView.js';
 
 // 생일파티 (spec.md "생일파티"). 동물 친구의 인사와 설명(대화) → 라운드마다 원하는 파티 모습을 잠깐 보여 주고(show)
 // → 기억한 대로 소품을 끌어다 자리에 놓고 [다 꾸몄어요](build) → 맞으면 다음 라운드, 틀리면 틀린 자리를 알려 주고 다시 보여 준다.
@@ -33,6 +35,7 @@ export class BirthdayPartyScene extends Phaser.Scene {
     this.remaining = RULES.timeLimit;
     this.round = 0;
     this.cleared = 0; // 맞힌 라운드 수
+    this.perfect = true; // 한 번도 틀리지 않으면(다시 보여 주기 없음) 완벽
     this.finished = false;
     this.phase = 'intro'; // intro → show → build → check → (show | 다음 라운드 | 축하)
     this.placed = {}; // { 자리 id: 놓은 소품 }
@@ -208,6 +211,7 @@ export class BirthdayPartyScene extends Phaser.Scene {
       return;
     }
     // 틀린 자리를 표시하고 한 번 더 보여 준다 (놓은 소품은 그대로 둔다)
+    this.perfect = false;
     wrong.forEach((s) => this.spots[s.id].setMark('wrong'));
     this.friend.setMood('sad');
     this.message.setText(`앗, ${wrong.length}군데가 달라.\n한 번 더 보여 줄게!`);
@@ -260,27 +264,25 @@ export class BirthdayPartyScene extends Phaser.Scene {
     this.goToResult(success);
   }
 
+  // 라운드형 보상 (systems/reward.js): 맞힌 라운드 30/30/40P + 완벽 보너스
   goToResult(success) {
-    let reward = 0;
-    if (success) reward = CONFIG.reward.success;
-    else if (this.cleared >= RULES.participationMin) reward = CONFIG.reward.participation;
+    const { reward, title, note } = roundReward({
+      cleared: this.cleared,
+      total: ROUNDS.length,
+      perfect: this.perfect,
+      perfectHint: '한 번도 틀리지 않으면',
+    });
     state.addPoints(reward);
-
-    let rewardNote = '';
-    if (!success) {
-      rewardNote = reward > 0
-        ? '참여 포인트를 받았어요'
-        : `${RULES.participationMin}라운드 이상 맞히면 참여 포인트를 받을 수 있어요`;
-    }
 
     this.scene.start('ResultScene', {
       gameId: 'party',
       success,
+      title,
       reward,
       reason: success
         ? `${ROUNDS.length}라운드를 모두 똑같이 꾸몄어요!`
         : `제한 시간이 끝났어요 (라운드 ${this.cleared} / ${ROUNDS.length})`,
-      rewardNote,
+      rewardNote: note,
     });
   }
 }

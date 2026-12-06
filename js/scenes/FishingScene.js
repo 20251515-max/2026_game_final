@@ -1,5 +1,6 @@
 import { CONFIG } from '../config/gameConfig.js';
 import { ZONES, pickFish } from '../data/fishData.js';
+import { recordReward, bestRecordText } from '../systems/reward.js';
 import { state } from '../systems/state.js';
 import { COLORS, addText } from '../ui/theme.js';
 import { createTopBar } from '../ui/topBar.js';
@@ -10,6 +11,7 @@ import { createPond, createRod, createBobber, createFish, createHoldButton } fro
 
 // 낚시터 (spec.md "낚시터"). 물을 누른 곳으로 찌를 던지고, 찌가 쑥 가라앉는 진짜 입질 때
 // [당기기](스페이스바)를 누르기 시작해 진행 막대가 찰 때까지 계속 누르면 잡는다.
+// 기록형: 제한 시간이 끝날 때까지 낚고, 점수가 기록이다.
 // 진행: idle(던지기 전) → casting(날아가는 중) → waiting(가짜 입질) → biting(진짜 입질) → reeling(끌어올리는 중) → showing(결과 보여 주기) → idle
 const RULES = CONFIG.minigames.fishing;
 const SHOW_MS = 1000; // 잡거나 놓친 결과를 보여 주는 시간
@@ -62,6 +64,7 @@ export class FishingScene extends Phaser.Scene {
     // 오른쪽: 남은 시간, 점수, 안내, [당기기]
     this.timeText = addText(this, SIDE_X, 160, '', 'title');
     this.scoreText = addText(this, SIDE_X, 220, '', 'body');
+    addText(this, SIDE_X, 256, bestRecordText('fishing'), 'small');
     this.message = addText(this, SIDE_X, 340, '', 'small').setWordWrapWidth(260, true);
     this.pullButton = createHoldButton(this, SIDE_X, 560, 260, 170, '당기기\n(스페이스바)', {
       onDown: () => this.pressPull(),
@@ -96,12 +99,12 @@ export class FishingScene extends Phaser.Scene {
   tick() {
     this.remaining -= 1;
     this.updateHud();
-    if (this.remaining <= 0) this.finish(false);
+    if (this.remaining <= 0) this.finish();
   }
 
   updateHud() {
     this.timeText.setText(`${this.remaining}초`);
-    this.scoreText.setText(`점수 ${this.score} / ${RULES.goal}`);
+    this.scoreText.setText(`점수 ${this.score}`);
   }
 
   setMessage(text) {
@@ -188,11 +191,6 @@ export class FishingScene extends Phaser.Scene {
     this.showResult(`${fish.name}${josa(fish.name, '을', '를')} 잡았어요! +${fish.points}점`);
     this.showLayer.add(createFish(this, POND.x, POND.y - 10, fish.id));
     this.showLayer.add(addText(this, POND.x, POND.y + 70, `${fish.name} (${fish.size})  +${fish.points}점`, 'body'));
-    if (this.score >= RULES.goal) {
-      this.finished = true; // 더 조작하지 못하게 막고 잠깐 뒤 결과로
-      this.timer.remove();
-      this.time.delayedCall(SHOW_MS, () => this.goToResult(true));
-    }
   }
 
   miss(text) {
@@ -239,34 +237,24 @@ export class FishingScene extends Phaser.Scene {
   }
 
   // 시간이 끝났을 때 (한 판에 한 번)
-  finish(success) {
+  finish() {
     if (this.finished) return;
     this.finished = true;
     this.timer.remove();
-    this.goToResult(success);
+    this.goToResult();
   }
 
-  goToResult(success) {
-    let reward = 0;
-    if (success) reward = CONFIG.reward.success;
-    else if (this.score >= RULES.participationMin) reward = CONFIG.reward.participation;
+  // 기록형 보상 (systems/reward.js): 점수 구간 + 새 기록 보너스, 최고 기록 저장
+  goToResult() {
+    const { reward, title, note } = recordReward('fishing', this.score);
     state.addPoints(reward);
-
-    let rewardNote = '';
-    if (!success) {
-      rewardNote = reward > 0
-        ? '참여 포인트를 받았어요'
-        : `${RULES.participationMin}점 이상 얻으면 참여 포인트를 받을 수 있어요`;
-    }
-
     this.scene.start('ResultScene', {
       gameId: 'fishing',
-      success,
+      success: reward > 0,
+      title,
       reward,
-      reason: success
-        ? `목표 ${RULES.goal}점을 달성했어요!`
-        : `제한 시간이 끝났어요 (점수 ${this.score} / ${RULES.goal})`,
-      rewardNote,
+      reason: `물고기를 낚아 ${this.score}점을 얻었어요`,
+      rewardNote: note,
     });
   }
 }

@@ -83,20 +83,3 @@ export function createProp(scene, x, y, propId, size = PROP_SIZE) {
   container.propId = propId;
   return container;
 }
-
-// 축하 꽃가루: area 위에서 떨어진다
-export function playConfetti(scene, area, count = 60) {
-  const colors = [0xe8505b, 0xf6c94a, 0x5aa9d6, 0x6bb64a, 0xb48ae0];
-  const left = area.x - area.width / 2;
-  for (let i = 0; i < count; i++) {
-    const piece = scene.add.rectangle(left + Math.random() * area.width, area.y - area.height / 2 - Math.random() * 120, 10, 16, colors[i % colors.length]).setDepth(300);
-    scene.tweens.add({
-      targets: piece,
-      y: area.y + area.height / 2,
-      angle: Phaser.Math.Between(180, 720),
-      duration: Phaser.Math.Between(1400, 2400),
-      delay: Math.random() * 600,
-      onComplete: () => piece.destroy(),
-    });
-  }
-}

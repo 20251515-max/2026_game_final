@@ -1,5 +1,6 @@
 import { CONFIG } from '../config/gameConfig.js';
 import { DODGE_STAGES } from '../data/dodgeStageData.js';
+import { clearReward } from '../systems/reward.js';
 import { state } from '../systems/state.js';
 import { CSS_COLORS, addText } from '../ui/theme.js';
 import { createTopBar } from '../ui/topBar.js';
@@ -215,27 +216,29 @@ export class DodgeScene extends Phaser.Scene {
     this.finished = true;
     this.timer.remove();
 
+    // 클리어형 보상 (systems/reward.js): 모은 아이템 + 클리어 보너스 + 완벽 클리어(생명력을 잃지 않음)
     const percent = Math.floor(this.progress * 100);
-    let reward = 0;
-    if (success) reward = CONFIG.reward.success;
-    else if (this.progress >= RULES.participationDistance) reward = CONFIG.reward.participation;
+    const { reward, title, note } = clearReward({
+      success,
+      count: this.collected,
+      goal: RULES.goal,
+      perUnit: RULES.perUnit,
+      clearBonus: RULES.clearBonus,
+      perfect: this.lives === RULES.lives,
+      unit: '아이템',
+      perfectHint: '생명력을 하나도 잃지 않고 도착하면',
+    });
     state.addPoints(reward);
-
-    let rewardNote = '';
-    if (!success) {
-      rewardNote = reward > 0
-        ? '참여 포인트를 받았어요'
-        : `목적지까지 ${Math.round(RULES.participationDistance * 100)}% 이상 가면 참여 포인트를 받을 수 있어요`;
-    }
 
     const result = {
       gameId: 'dodge',
       success,
+      title,
       reward,
       reason: success
         ? `아이템 ${this.collected}개를 모아 목적지에 도착했어요!`
         : `${failReason} (진행 ${percent}%, 아이템 ${this.collected} / ${RULES.goal})`,
-      rewardNote,
+      rewardNote: note,
     };
     this.time.delayedCall(FINISH_DELAY, () => this.scene.start('ResultScene', result));
   }

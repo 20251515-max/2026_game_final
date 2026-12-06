@@ -1,5 +1,5 @@
-import { CONFIG } from '../config/gameConfig.js';
 import { CARD_ROUNDS, makeDeck } from '../data/cardData.js';
+import { roundReward } from '../systems/reward.js';
 import { state } from '../systems/state.js';
 import { addText } from '../ui/theme.js';
 import { createTopBar } from '../ui/topBar.js';
@@ -9,7 +9,6 @@ import { CARD, createCard } from '../ui/cardView.js';
 // 짝꿍 카드 (spec.md "짝꿍 카드"). 뒤집힌 카드 두 장을 골라 같은 그림을 찾는다.
 // 같으면 열린 채로 두고, 다르면 잠깐 보여 준 뒤 다시 뒤집는다(틀림 1번). 3라운드(8 → 12 → 16장)를 모두 찾으면 성공,
 // 한 라운드에서 틀릴 수 있는 횟수를 다 쓰면 실패. 시간 제한은 없다.
-const RULES = CONFIG.minigames.cards;
 const MISMATCH_MS = 800; // 다른 두 장을 보여 주는 시간
 const ROUND_MS = 1200; // 라운드를 마치고 다음 라운드까지
 const END_MS = 1000; // 마지막 결과를 보여 주고 결과 화면으로 가기까지
@@ -25,6 +24,7 @@ export class MatchingCardScene extends Phaser.Scene {
 
   create() {
     this.round = 0;
+    this.perfect = true; // 모든 라운드에서 틀린 횟수가 틀릴 수 있는 횟수의 절반 이하이면 완벽
     this.cleared = 0; // 마친 라운드 수
     this.finished = false;
     this.cards = [];
@@ -114,6 +114,8 @@ export class MatchingCardScene extends Phaser.Scene {
 
   clearRound() {
     this.cleared += 1;
+    const { mistakes } = CARD_ROUNDS[this.round];
+    if (mistakes - this.mistakesLeft > mistakes / 2) this.perfect = false;
     if (this.round + 1 >= CARD_ROUNDS.length) {
       this.finished = true;
       this.message.setText('짝을 모두 찾았어요!');
@@ -143,27 +145,25 @@ export class MatchingCardScene extends Phaser.Scene {
     });
   }
 
+  // 라운드형 보상 (systems/reward.js): 마친 라운드 30/30/40P + 완벽 보너스
   goToResult(success) {
-    let reward = 0;
-    if (success) reward = CONFIG.reward.success;
-    else if (this.cleared >= RULES.participationMin) reward = CONFIG.reward.participation;
+    const { reward, title, note } = roundReward({
+      cleared: this.cleared,
+      total: CARD_ROUNDS.length,
+      perfect: this.perfect,
+      perfectHint: '라운드마다 틀린 횟수를 기회의 절반 이하로 하면',
+    });
     state.addPoints(reward);
-
-    let rewardNote = '';
-    if (!success) {
-      rewardNote = reward > 0
-        ? '참여 포인트를 받았어요'
-        : `${RULES.participationMin}라운드 이상 마치면 참여 포인트를 받을 수 있어요`;
-    }
 
     this.scene.start('ResultScene', {
       gameId: 'cards',
       success,
+      title,
       reward,
       reason: success
         ? `${CARD_ROUNDS.length}라운드의 짝을 모두 찾았어요!`
         : `기회를 모두 썼어요 (라운드 ${this.cleared} / ${CARD_ROUNDS.length})`,
-      rewardNote,
+      rewardNote: note,
     });
   }
 }

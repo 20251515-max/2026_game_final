@@ -1,5 +1,6 @@
 import { CONFIG } from '../config/gameConfig.js';
 import { CHOCOLATES, DISCARD, getChocolate, pickChocolate } from '../data/chocolateData.js';
+import { recordReward, bestRecordText } from '../systems/reward.js';
 import { state } from '../systems/state.js';
 import { addText } from '../ui/theme.js';
 import { createTopBar } from '../ui/topBar.js';
@@ -10,6 +11,7 @@ import { createBelt, createChocolate, createBin, createPressButton } from '../ui
 // 초콜릿 공장 (spec.md "초콜릿 공장"). 벨트 위 맨 앞 초콜릿을 종류에 맞는 키로 분류한다.
 // ← 딸기(하트), ↑ 밀크(네모), → 화이트(동그라미), ↓ 말차(별), SPACE 부서진 초콜릿 버리기.
 // 맞히면 콤보가 쌓여 점수가 커지고, 틀리거나 벨트 끝을 지나 놓치면 콤보만 0이 된다. 시간이 갈수록 벨트가 빨라진다.
+// 기록형: 제한 시간이 끝날 때까지 하고, 점수가 기록이다.
 const RULES = CONFIG.minigames.chocolate;
 const BELT = { left: 50, right: 930, top: 240, height: 110 };
 const BELT_Y = BELT.top + BELT.height / 2;
@@ -18,7 +20,6 @@ const MIN_GAP = 100; // 벨트 위 초콜릿 사이 최소 간격(px)
 const BIN_Y = 520;
 const BIN_GAP = 175;
 const SIDE_X = 1110;
-const FINISH_DELAY_MS = 800;
 const KEY_CODES = { LEFT: 'left', UP: 'up', RIGHT: 'right', DOWN: 'down', SPACE: 'space' };
 
 export class ChocolateFactoryScene extends Phaser.Scene {
@@ -54,6 +55,7 @@ export class ChocolateFactoryScene extends Phaser.Scene {
     this.timeText = addText(this, SIDE_X, 135, '', 'title');
     this.scoreText = addText(this, SIDE_X, 190, '', 'body');
     this.comboText = addText(this, SIDE_X, 235, '', 'body');
+    addText(this, SIDE_X, 268, bestRecordText('chocolate'), 'small');
     createDPad(this, SIDE_X, 410, { onPress: (key) => this.press(key) });
     createPressButton(this, SIDE_X, 620, '버리기', () => this.press('space'));
 
@@ -127,12 +129,6 @@ export class ChocolateFactoryScene extends Phaser.Scene {
     this.tweens.add({ targets: bin, scale: 1.08, duration: 80, yoyo: true });
     this.feedback.setText(this.combo >= 2 ? `콤보 ${this.combo}! +${points}` : `+${points}`);
     this.updateHud();
-
-    if (this.score >= RULES.goal) {
-      this.finished = true; // 더 누르지 못하게 막고 잠깐 뒤 결과로
-      this.timer.remove();
-      this.time.delayedCall(FINISH_DELAY_MS, () => this.goToResult(true));
-    }
   }
 
   breakCombo(text) {
@@ -144,12 +140,12 @@ export class ChocolateFactoryScene extends Phaser.Scene {
   tick() {
     this.remaining -= 1;
     this.updateHud();
-    if (this.remaining <= 0) this.finish(false);
+    if (this.remaining <= 0) this.finish();
   }
 
   updateHud() {
     this.timeText.setText(`${this.remaining}초`);
-    this.scoreText.setText(`점수 ${this.score} / ${RULES.goal}`);
+    this.scoreText.setText(`점수 ${this.score}`);
     this.comboText.setText(`콤보 ${this.combo}`);
   }
 
@@ -176,34 +172,24 @@ export class ChocolateFactoryScene extends Phaser.Scene {
   }
 
   // 시간이 끝났을 때 (한 판에 한 번)
-  finish(success) {
+  finish() {
     if (this.finished) return;
     this.finished = true;
     this.timer.remove();
-    this.goToResult(success);
+    this.goToResult();
   }
 
-  goToResult(success) {
-    let reward = 0;
-    if (success) reward = CONFIG.reward.success;
-    else if (this.score >= RULES.participationMin) reward = CONFIG.reward.participation;
+  // 기록형 보상 (systems/reward.js): 점수 구간 + 새 기록 보너스, 최고 기록 저장
+  goToResult() {
+    const { reward, title, note } = recordReward('chocolate', this.score);
     state.addPoints(reward);
-
-    let rewardNote = '';
-    if (!success) {
-      rewardNote = reward > 0
-        ? '참여 포인트를 받았어요'
-        : `${RULES.participationMin}점 이상이면 참여 포인트를 받을 수 있어요`;
-    }
-
     this.scene.start('ResultScene', {
       gameId: 'chocolate',
-      success,
+      success: reward > 0,
+      title,
       reward,
-      reason: success
-        ? `목표 ${RULES.goal}점을 달성했어요!`
-        : `제한 시간이 끝났어요 (점수 ${this.score} / ${RULES.goal})`,
-      rewardNote,
+      reason: `초콜릿을 분류해 ${this.score}점을 얻었어요`,
+      rewardNote: note,
     });
   }
 }

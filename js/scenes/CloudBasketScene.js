@@ -1,6 +1,7 @@
 import { CONFIG } from '../config/gameConfig.js';
 import { ANIMALS } from '../data/animalData.js';
 import { INTRO_LINES, pickCloud } from '../data/cloudData.js';
+import { recordReward, bestRecordText } from '../systems/reward.js';
 import { state } from '../systems/state.js';
 import { addText } from '../ui/theme.js';
 import { createTopBar } from '../ui/topBar.js';
@@ -13,7 +14,7 @@ import { createSky, createBasket, createCloud } from '../ui/cloudView.js';
 
 // 구름 바구니 (spec.md "구름 바구니"). 동물 친구의 인사와 설명(대화) → 하늘을 떠다니는 모양 구름을 끌어다 바구니에 담는다.
 // 구름마다 방향·속도가 다르고 화면 밖으로 나가면 사라진다. 먹구름을 담으면 감점.
-// 제한 시간 안에 목표 점수에 닿으면 담은 구름이 하늘로 떠오르고 친구가 고맙다고 인사한 뒤 성공.
+// 기록형: 제한 시간이 끝날 때까지 하고 점수가 기록이다. 시간이 끝나면 담은 구름이 하늘로 떠오르고 친구가 인사한 뒤 결과로.
 const RULES = CONFIG.minigames.cloud;
 const SKY = { left: 0, top: 90, right: 1280, bottom: 720 };
 const FLY = { top: 150, bottom: 470 }; // 구름이 떠다니는 높이 (가운데 기준)
@@ -44,6 +45,7 @@ export class CloudBasketScene extends Phaser.Scene {
     // 오른쪽: 남은 시간, 점수, 동물 친구와 말풍선 (구름보다 위에 보인다)
     this.timeText = addText(this, SIDE_X, 135, '', 'title').setDepth(200);
     this.scoreText = addText(this, SIDE_X, 185, '', 'body').setDepth(200);
+    addText(this, SIDE_X, 220, bestRecordText('cloud'), 'small').setDepth(200);
     const bubble = createBubble(this, SIDE_X - 10, 440, 240, 110).setDepth(200);
     this.message = addText(this, 0, 0, '', 'small').setWordWrapWidth(210, true);
     bubble.add(this.message);
@@ -139,7 +141,6 @@ export class CloudBasketScene extends Phaser.Scene {
       duration: 200,
     });
     this.updateHud();
-    if (this.score >= RULES.goal) this.celebrate();
   }
 
   say(text) {
@@ -149,18 +150,25 @@ export class CloudBasketScene extends Phaser.Scene {
   tick() {
     this.remaining -= 1;
     this.updateHud();
-    if (this.remaining <= 0) this.finish(false);
+    if (this.remaining <= 0) this.finish();
   }
 
   updateHud() {
     this.timeText.setText(`${this.remaining}초`);
-    this.scoreText.setText(`점수 ${this.score} / ${RULES.goal}`);
+    this.scoreText.setText(`점수 ${this.score}`);
   }
 
-  // 목표 점수에 닿았을 때: 담은 구름이 하늘로 다시 떠오르고 친구가 고맙다고 인사한다
-  celebrate() {
+  // 시간이 끝났을 때 (한 판에 한 번). 구름을 1개 이상 담았으면 끝 연출 뒤 결과로, 아니면 바로 결과로
+  finish() {
+    if (this.finished) return;
     this.finished = true;
     this.timer.remove();
+    if (this.collected.length > 0) this.celebrate();
+    else this.goToResult();
+  }
+
+  // 끝 연출: 담은 구름이 하늘로 다시 떠오르고 친구가 고맙다고 인사한다
+  celebrate() {
     this.clouds.forEach((c) => {
       c.view.disableInteractive();
       this.tweens.add({ targets: c.view, alpha: 0, duration: 400 });
@@ -180,7 +188,7 @@ export class CloudBasketScene extends Phaser.Scene {
       });
     });
     this.tweens.add({ targets: this.friend, y: this.friend.y - 30, duration: 300, yoyo: true, repeat: 4 });
-    this.time.delayedCall(CELEBRATE_MS, () => this.goToResult(true));
+    this.time.delayedCall(CELEBRATE_MS, () => this.goToResult());
   }
 
   // 중도 포기 확인. 팝업이 열린 동안 시간과 구름을 멈춘다.
@@ -201,35 +209,17 @@ export class CloudBasketScene extends Phaser.Scene {
     });
   }
 
-  // 시간이 끝났을 때 (한 판에 한 번)
-  finish(success) {
-    if (this.finished) return;
-    this.finished = true;
-    this.timer.remove();
-    this.goToResult(success);
-  }
-
-  goToResult(success) {
-    let reward = 0;
-    if (success) reward = CONFIG.reward.success;
-    else if (this.score >= RULES.participationMin) reward = CONFIG.reward.participation;
+  // 기록형 보상 (systems/reward.js): 점수 구간 + 새 기록 보너스, 최고 기록 저장
+  goToResult() {
+    const { reward, title, note } = recordReward('cloud', this.score);
     state.addPoints(reward);
-
-    let rewardNote = '';
-    if (!success) {
-      rewardNote = reward > 0
-        ? '참여 포인트를 받았어요'
-        : `${RULES.participationMin}점 이상이면 참여 포인트를 받을 수 있어요`;
-    }
-
     this.scene.start('ResultScene', {
       gameId: 'cloud',
-      success,
+      success: reward > 0,
+      title,
       reward,
-      reason: success
-        ? `구름을 모아 ${RULES.goal}점을 달성했어요!`
-        : `제한 시간이 끝났어요 (점수 ${this.score} / ${RULES.goal})`,
-      rewardNote,
+      reason: `구름 ${this.collected.length}개를 담아 ${this.score}점을 얻었어요`,
+      rewardNote: note,
     });
   }
 }

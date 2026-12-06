@@ -3,6 +3,7 @@ import { MINIGAMES, getMinigame } from '../data/minigameData.js';
 import { MAP_PLACES } from '../data/minigameMapData.js';
 import { imagePath } from '../data/assetList.js';
 import { state } from '../systems/state.js';
+import { bestRecordText } from '../systems/reward.js';
 import { makePressable } from '../ui/button.js';
 import { createTopBar } from '../ui/topBar.js';
 import { showMessage, showConfirm } from '../ui/popup.js';
@@ -10,7 +11,7 @@ import { drawMapBackground, createMapPlace } from '../ui/minigameMapView.js';
 import { josa } from '../utils/korean.js';
 
 // 미니게임 센터: 장소 12곳이 길로 이어진 지도 (spec.md "미니게임 센터", design.md "미니게임 센터 지도").
-// 장소를 누르면 안내 창(이름, 설명, [플레이] [닫기])을 먼저 띄운다. 잠긴 장소는 해금 조건을 알려 준다.
+// 장소를 누르면 안내 창(이름, 설명, 기록형은 최고 기록, [플레이] [닫기])을 먼저 띄운다. 잠긴 장소는 해금 조건을 알려 준다.
 const PLACE_SIZE = { width: 200, height: 170 }; // 누르는 범위
 
 // 지도 그림은 이 화면에서만 쓰므로 게임 시작 때가 아니라 이 화면에 들어올 때 불러온다.
@@ -49,7 +50,8 @@ export class MinigameCenterScene extends Phaser.Scene {
         showMessage(this, `${game.name}${josa(game.name, '은', '는')} ${lockText}.`);
         return;
       }
-      showConfirm(this, `${game.name}\n${game.description}`, {
+      const best = game.type === 'record' ? `\n${bestRecordText(game.id)}` : '';
+      showConfirm(this, `${game.name}\n${game.description}${best}`, {
         primaryLabel: '플레이',
         secondaryLabel: '닫기',
         onPrimary: () => this.scene.start(game.scene),

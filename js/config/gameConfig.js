@@ -10,11 +10,22 @@ export const CONFIG = {
   // 미니게임 보상 (spec.md "미니게임 유형과 보상"). 유형별 계산은 systems/reward.js
   reward: {
     success: 100, // 기본 보상 (목표 달성·클리어·라운드 3개 모두)
-    participation: 10, // (예전 방식) 아직 유형별 보상으로 바꾸지 않은 게임의 참여 보상
     goal: {
       timeBonusPerSecond: 1, // 목표 달성형 성공: 남은 시간 1초마다
       timeBonusMax: 30, // 남은 시간 보너스 최대
       failMax: 45, // 목표 달성형 실패 보상 최대 (성공 100P의 절반보다 적게: 반복 실패가 유리하지 않도록)
+    },
+    record: {
+      // 기록형: 기록이 닿은 가장 높은 구간의 포인트. 구간 기준 기록은 게임마다 recordTiers (같은 순서)
+      tierPoints: [10, 40, 80, 120, 150],
+      newRecordBonus: 20, // 최고 기록을 넘고 첫 구간 이상일 때
+    },
+    clear: {
+      perfectBonus: 20, // 클리어형: 완벽 클리어 보너스 (틀린 그림 오답 없음, 장애물 생명력 그대로)
+    },
+    round: {
+      roundPoints: [30, 30, 40], // 라운드형: 라운드를 마칠 때마다 쌓이는 포인트 (1·2·3라운드)
+      perfectBonus: 20, // 3라운드를 모두 마치고 완벽할 때 (짝꿍 카드: 틀린 횟수가 늘 절반 이하, 생일파티: 한 번도 틀리지 않음)
     },
   },
 
@@ -69,28 +80,23 @@ export const CONFIG = {
     },
     fishing: {
       timeLimit: 90, // 초 (60초는 어려워서 늘림)
-      goal: 100, // 성공에 필요한 점수 (물고기 점수는 data/fishData.js)
-      participationMin: 30, // 참여 보상에 필요한 최소 점수
+      recordTiers: [30, 60, 100, 150, 200], // 기록형 구간 (점수, 물고기 점수는 data/fishData.js)
+      recordUnit: '점',
       waitMin: 1.5, // 던진 뒤 진짜 입질까지 걸리는 시간(초) 최소
       waitMax: 3.5, // 최대
       maxNibbles: 2, // 진짜 입질 전 가짜 입질(찌가 톡톡) 최대 횟수
     },
     delivery: {
       timeLimit: 90, // 초
-      // 목표 없이 시간 안에 계속 배달. 끝났을 때 배달 수가 min 이상인 가장 높은 구간의 포인트 (3개 미만은 0P)
-      rewardTiers: [
-        { min: 3, points: 10 },
-        { min: 6, points: 50 },
-        { min: 9, points: 100 },
-        { min: 12, points: 150 },
-      ],
+      recordTiers: [3, 5, 8, 10, 12], // 기록형 구간 (배달 수)
+      recordUnit: '개',
       parcelsPerTrip: 3, // 우체국에서 한 번에 받는 택배 수
       moveSpeed: 260, // 이동 속도 (초당 px)
     },
     cloud: {
       timeLimit: 60, // 초 (대화가 끝난 뒤부터 센다)
-      goal: 150, // 성공에 필요한 점수 (모양 구름 15개)
-      participationMin: 30, // 참여 보상에 필요한 최소 점수
+      recordTiers: [30, 80, 150, 220, 300], // 기록형 구간 (점수)
+      recordUnit: '점',
       points: 10, // 모양 구름 1개 점수
       darkPenalty: 10, // 먹구름을 담으면 깎이는 점수 (0점 아래로는 내려가지 않는다)
       darkChance: 0.25, // 새 구름이 먹구름일 확률
@@ -103,8 +109,8 @@ export const CONFIG = {
     },
     chocolate: {
       timeLimit: 60, // 초
-      goal: 500, // 성공에 필요한 점수 (실수 없이 하면 30초쯤, 보통 40~50초에 닿는 정도)
-      participationMin: 100, // 참여 보상에 필요한 최소 점수
+      recordTiers: [100, 300, 500, 800, 1100], // 기록형 구간 (점수)
+      recordUnit: '점',
       basePoints: 10, // 1개 맞힐 때 기본 점수
       comboStep: 5, // 콤보가 이만큼 쌓일 때마다
       comboBonus: 5, // 1개당 점수가 이만큼 늘어난다
@@ -115,12 +121,8 @@ export const CONFIG = {
       spawnEnd: 0.6,
       brokenChance: 0.15, // 부서진 초콜릿이 나올 확률
     },
-    cards: {
-      participationMin: 1, // 참여 보상에 필요한 최소 마친 라운드 수 (시간 제한 없음, 라운드별 카드 수·기회는 data/cardData.js)
-    },
     party: {
       timeLimit: 120, // 초 (대화가 끝난 뒤부터 센다. 라운드별 소품 수와 보여 주는 시간은 data/partyData.js)
-      participationMin: 1, // 참여 보상에 필요한 최소 맞힌 라운드 수
     },
     kimbap: {
       timeLimit: 90, // 초 (5단계를 직접 조작하므로 1개에 20초 안팎)
@@ -136,12 +138,14 @@ export const CONFIG = {
       timeLimit: 60, // 초
       goal: 5, // 성공에 필요한 차이점 수 (문제마다 차이점은 이 개수만큼 있다)
       wrongPenalty: 3, // 오답 1번에 줄어드는 시간(초)
-      participationMin: 1, // 참여 보상에 필요한 최소 발견 수
+      perUnit: 15, // 클리어형: 찾은 곳 1개당 포인트
+      clearBonus: 25, // 5곳을 모두 찾았을 때 (15 × 5 + 25 = 100P)
     },
     dodge: {
       timeLimit: 60, // 초
       goal: 5, // 성공에 필요한 아이템 수 (이만큼 모은 채 목적지에 닿으면 성공)
-      participationDistance: 0.3, // 참여 보상 기준: 시작 지점부터 목적지까지 중 이 비율 이상 진행
+      perUnit: 10, // 클리어형: 모은 아이템 1개당 포인트 (목표 개수까지만 센다)
+      clearBonus: 50, // 목표만큼 모아 목적지에 닿았을 때 (10 × 5 + 50 = 100P)
       lives: 3, // 생명력
       invincibleTime: 1.5, // 충돌 후 무적 시간(초)
       moveSpeed: 320, // 좌우 이동 속도 (초당 px)

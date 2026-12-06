@@ -8,7 +8,7 @@ export const INTRO_LINES = [
   '안녕! 오늘은 하늘에 예쁜 구름이 가득해.\n나랑 같이 구름을 모아 볼래?',
   '하트, 별, 달, 토끼 모양 구름을\n끌어다 아래 바구니에 담아 줘!',
   `회색 먹구름은 담으면 안 돼.\n담으면 ${RULES.darkPenalty}점이 깎여!`,
-  `${RULES.timeLimit}초 안에 ${RULES.goal}점을 모으면 성공이야.\n그럼 시작해 볼까?`,
+  `${RULES.timeLimit}초 동안 구름을 많이 모아 줘!\n그럼 시작해 볼까?`,
 ];
 
 // 새로 나올 구름 하나: { type: 모양 또는 'dark', speed, dir: 1(왼쪽→오른쪽) 또는 -1, vy }
