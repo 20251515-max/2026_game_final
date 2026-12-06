@@ -1,5 +1,6 @@
 import { CONFIG } from '../config/gameConfig.js';
 import { state } from '../systems/state.js';
+import { goalReward } from '../systems/reward.js';
 import { COLORS, addText } from '../ui/theme.js';
 import { createTopBar } from '../ui/topBar.js';
 import { showConfirm } from '../ui/popup.js';
@@ -155,26 +156,21 @@ export class StrawberryFarmScene extends Phaser.Scene {
   }
 
   goToResult(success) {
-    let reward = 0;
-    if (success) reward = CONFIG.reward.success;
-    else if (this.harvested >= RULES.participationMin) reward = CONFIG.reward.participation;
+    // 목표 달성형 보상 (systems/reward.js)
+    const { reward, title, note } = goalReward({
+      success, remaining: this.remaining, count: this.harvested, failPerUnit: RULES.failPerUnit, unit: '수확',
+    });
     state.addPoints(reward);
-
-    let rewardNote = '';
-    if (!success) {
-      rewardNote = reward > 0
-        ? '참여 포인트를 받았어요'
-        : `딸기를 ${RULES.participationMin}개 이상 수확하면 참여 포인트를 받을 수 있어요`;
-    }
 
     this.scene.start('ResultScene', {
       gameId: 'farm',
       success,
+      title,
       reward,
       reason: success
         ? `딸기 ${RULES.goal}개를 모두 수확했어요!`
         : `제한 시간이 끝났어요 (수확 ${this.harvested} / ${RULES.goal})`,
-      rewardNote,
+      rewardNote: note,
     });
   }
 }

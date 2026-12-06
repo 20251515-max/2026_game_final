@@ -8,7 +8,7 @@ import { showConfirm } from '../../ui/popup.js';
 import { createAnimal } from '../../ui/animalView.js';
 import { createBubble } from '../../ui/bubbleView.js';
 import { makeDraggable } from '../../ui/dragHelper.js';
-import { josa } from '../../utils/korean.js';
+import { goalReward } from '../../systems/reward.js';
 import { BOARD, SHELF } from './kitchenLayout.js';
 
 const REACTION_MS = 1000;
@@ -287,27 +287,22 @@ export class CookingOrderScene extends Phaser.Scene {
     this.finished = true;
     this.timer.remove();
 
+    // 목표 달성형 보상 (systems/reward.js)
     const rules = this.rules;
-    let reward = 0;
-    if (success) reward = CONFIG.reward.success;
-    else if (this.sold >= rules.participationMin) reward = CONFIG.reward.participation;
+    const { reward, title, note } = goalReward({
+      success, remaining: this.remaining, count: this.sold, failPerUnit: rules.failPerUnit, unit: '판매',
+    });
     state.addPoints(reward);
-
-    let rewardNote = '';
-    if (!success) {
-      rewardNote = reward > 0
-        ? '참여 포인트를 받았어요'
-        : `${this.itemName}${josa(this.itemName, '을', '를')} ${rules.participationMin}개 이상 팔면 참여 포인트를 받을 수 있어요`;
-    }
 
     this.scene.start('ResultScene', {
       gameId: this.gameId,
       success,
+      title,
       reward,
       reason: success
         ? `주문 ${rules.goal}개를 모두 팔았어요!`
         : `제한 시간이 끝났어요 (판매 ${this.sold} / ${rules.goal})`,
-      rewardNote,
+      rewardNote: note,
     });
   }
 }

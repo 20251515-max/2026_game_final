@@ -40,7 +40,8 @@ function getXpProgress(animal) {
   const next = stages.find((s) => s.level === animal.stage + 1);
   if (!next) return { ratio: 1, text: 'MAX' };
   const current = stages.find((s) => s.level === animal.stage);
-  const ratio = (animal.xp - current.requiredXp) / (next.requiredXp - current.requiredXp);
+  // 경험치 기준이 오르기 전에 이미 성장한 예전 저장은 지금 단계 기준보다 경험치가 적을 수 있어 0~1로 맞춘다
+  const ratio = Phaser.Math.Clamp((animal.xp - current.requiredXp) / (next.requiredXp - current.requiredXp), 0, 1);
   return { ratio, text: `${animal.xp} / ${next.requiredXp}` };
 }
 

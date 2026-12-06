@@ -7,9 +7,15 @@ export const CONFIG = {
   renderScale: 2,
 
   startPoints: 100,
+  // 미니게임 보상 (spec.md "미니게임 유형과 보상"). 유형별 계산은 systems/reward.js
   reward: {
-    success: 100,
-    participation: 10,
+    success: 100, // 기본 보상 (목표 달성·클리어·라운드 3개 모두)
+    participation: 10, // (예전 방식) 아직 유형별 보상으로 바꾸지 않은 게임의 참여 보상
+    goal: {
+      timeBonusPerSecond: 1, // 목표 달성형 성공: 남은 시간 1초마다
+      timeBonusMax: 30, // 남은 시간 보너스 최대
+      failMax: 45, // 목표 달성형 실패 보상 최대 (성공 100P의 절반보다 적게: 반복 실패가 유리하지 않도록)
+    },
   },
 
   nameMaxLength: 8,
@@ -25,8 +31,8 @@ export const CONFIG = {
   // label: 화면에 보이는 이름 (Lv.1 아기 / Lv.2 어린 / Lv.3 어른 동물)
   stages: [
     { level: 1, label: 'Lv.1', requiredXp: 0 },
-    { level: 2, label: 'Lv.2', requiredXp: 50 },
-    { level: 3, label: 'Lv.3', requiredXp: 150 },
+    { level: 2, label: 'Lv.2', requiredXp: 100 },
+    { level: 3, label: 'Lv.3', requiredXp: 300 },
   ],
 
   // 상태 수치 (내부 이름: satiety 포만감, cleanliness 청결도, happiness 행복도)
@@ -42,7 +48,7 @@ export const CONFIG = {
     mochi: {
       timeLimit: 90, // 초 (5단계를 직접 조작하므로 1개에 15~25초)
       goal: 3, // 성공에 필요한 정상 판매 수
-      participationMin: 1, // 참여 보상에 필요한 최소 정상 판매 수
+      failPerUnit: 20, // 목표 달성형: 실패했을 때 정상 판매 1개당 포인트
       rollDistance: 1200, // 밀대를 반죽 위에서 좌우로 움직여야 하는 거리(px)
       cuts: 3, // 과일을 자르는 횟수
       cutSwipe: 80, // 한 번 자를 때 과일 위를 세로로 그어야 하는 길이(px)
@@ -52,14 +58,14 @@ export const CONFIG = {
     farm: {
       timeLimit: 60, // 초
       goal: 10, // 성공에 필요한 수확 수
-      participationMin: 3, // 참여 보상에 필요한 최소 수확 수
+      failPerUnit: 5, // 목표 달성형: 실패했을 때 수확 1개당 포인트
       waterDistance: 300, // 심은 밭 위에서 물뿌리개를 움직여야 하는 거리(px)
       growTime: 6, // 물을 준 뒤 딸기가 익기까지 걸리는 시간(초)
     },
     icecream: {
-      timeLimit: 120, // 초 (Lv.3 게임이라 길고 목표가 많다)
-      goal: 8, // 성공에 필요한 정상 판매 수
-      participationMin: 2, // 참여 보상에 필요한 최소 정상 판매 수
+      timeLimit: 90, // 초 (Lv.1 게임이라 처음 120초·8개에서 줄임)
+      goal: 5, // 성공에 필요한 정상 판매 수
+      failPerUnit: 10, // 목표 달성형: 실패했을 때 정상 판매 1개당 포인트
     },
     fishing: {
       timeLimit: 90, // 초 (60초는 어려워서 늘림)
@@ -80,6 +86,20 @@ export const CONFIG = {
       ],
       parcelsPerTrip: 3, // 우체국에서 한 번에 받는 택배 수
       moveSpeed: 260, // 이동 속도 (초당 px)
+    },
+    cloud: {
+      timeLimit: 60, // 초 (대화가 끝난 뒤부터 센다)
+      goal: 150, // 성공에 필요한 점수 (모양 구름 15개)
+      participationMin: 30, // 참여 보상에 필요한 최소 점수
+      points: 10, // 모양 구름 1개 점수
+      darkPenalty: 10, // 먹구름을 담으면 깎이는 점수 (0점 아래로는 내려가지 않는다)
+      darkChance: 0.25, // 새 구름이 먹구름일 확률
+      maxDark: 2, // 하늘에 한꺼번에 떠 있는 먹구름 수 (담지 않고 둔 먹구름이 하늘을 다 차지하지 않게)
+      maxClouds: 7, // 하늘에 한꺼번에 떠 있는 구름 수
+      spawnInterval: 0.9, // 새 구름이 들어오는 간격(초)
+      speedMin: 50, // 가로로 흘러가는 속도 (초당 px, 구름마다 이 사이에서 무작위)
+      speedMax: 140,
+      driftY: 30, // 위아래로 흘러가는 최대 속도 (초당 px)
     },
     chocolate: {
       timeLimit: 60, // 초
@@ -105,7 +125,7 @@ export const CONFIG = {
     kimbap: {
       timeLimit: 90, // 초 (5단계를 직접 조작하므로 1개에 20초 안팎)
       goal: 3, // 성공에 필요한 정상 판매 수
-      participationMin: 1, // 참여 보상에 필요한 최소 정상 판매 수
+      failPerUnit: 20, // 목표 달성형: 실패했을 때 정상 판매 1개당 포인트
       spreadDistance: 900, // 주걱으로 김 위의 밥을 문질러야 하는 거리(px)
       rollDistance: 450, // 김발을 아래에서 위로 밀어 올려야 하는 거리(px, 여러 번 나눠 밀어도 된다)
       cuts: 3, // 김밥을 자르는 횟수 (어디를 그어도 같은 간격으로 잘려 cuts + 1조각이 된다)

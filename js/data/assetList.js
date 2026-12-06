@@ -6,6 +6,7 @@ import { FILLINGS, KIMBAP_MENUS } from './kimbapData.js';
 import { FLAVORS, ICE_TOPPINGS } from './iceCreamData.js';
 import { FISHES } from './fishData.js';
 import { CHOCOLATES } from './chocolateData.js';
+import { CLOUD_SHAPES } from './cloudData.js';
 import { PROPS } from './partyData.js';
 import { PLANT_STAGES } from '../ui/farmView.js';
 import { DODGE_STAGES } from './dodgeStageData.js';
@@ -68,6 +69,7 @@ export const ASSETS = [
   ...entries('minigames/delivery', ['delivery_ground', 'delivery_house', 'delivery_post_office', 'delivery_tree', 'delivery_rock', 'delivery_parcel']),
   ...entries('minigames/chocolate', ['chocolate_belt', 'chocolate_box', 'chocolate_trash', 'chocolate_crack',
     ...CHOCOLATES.map((c) => `chocolate_${c.id}`)]),
+  ...entries('minigames/cloud', ['cloud_sky', 'cloud_basket', 'cloud_dark', ...CLOUD_SHAPES.map((shape) => `cloud_${shape}`)]),
   ...entries('minigames/dodge', ['dodge_sky', 'dodge_ground', 'dodge_star', 'dodge_flag',
     ...new Set(DODGE_STAGES.flatMap((stage) => stage.obstacles.map((o) => `dodge_${o.type}`)))]),
   ...entries('ui', UI_ICONS),

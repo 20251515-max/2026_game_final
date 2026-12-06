@@ -383,3 +383,23 @@
 - 요청 요약: 마지막 미니게임을 비눗방울 팡팡 대신 초콜릿 공장으로 구현 (←딸기 하트 ↑밀크 네모 →화이트 동그라미 ↓말차 별, SPACE 부서진 것 버리기, 콤보, 점점 빨라짐, 모바일 방향·버리기 버튼, Lv.3, 60초 500점) + 해금을 Lv.1 6종 → Lv.2 10종 → Lv.3 12종으로 변경 (꽃바구니는 자리만, 게임 이름은 그대로)
 - 수정한 파일: js/scenes/ChocolateFactoryScene.js(새), js/data/chocolateData.js(새), js/ui/chocolateView.js(새), js/ui/dpadView.js, js/data/minigameData.js, js/data/assetList.js, js/config/gameConfig.js, js/main.js, spec.md, tasks.md, design.md, gemini-image-guide.md
 - 판단 근거: 방향 버튼은 택배 배달 것을 다시 쓰되 누르는 순간 알림만 더했고, 해금은 기존 unlockStage 데이터만 바꿔 예전 저장도 불러올 때 맞춰지게 했다. 실수 없는 자동 플레이가 400점에 25초 만에 닿아 목표를 500점으로 올렸다.
+
+## 2026-12-07 00:21
+- 요청 요약: 꽃바구니 대신 구름 바구니 구현 (동물 친구 인사·설명 대화, 스페이스바·터치로 넘김 / 하트·별·달·토끼 구름을 끌어 바구니에 담기, 구름마다 방향·속도 다름, 먹구름 감점 / 60초 100점, 모양 구름 +10·먹구름 -10, 화면 밖으로 나가면 새 구름, 아래 가운데 바구니 / 성공하면 담은 구름이 하늘로 떠오르고 친구가 인사 / 해금 Lv.2 이어받기)
+- 수정한 파일: js/scenes/CloudBasketScene.js(새), js/data/cloudData.js(새), js/ui/cloudView.js(새), js/data/minigameData.js, js/data/assetList.js, js/config/gameConfig.js, js/main.js, spec.md, tasks.md, design.md, gemini-image-guide.md
+- 판단 근거: 대화는 생일파티의 dialogueView를, 끌기는 dragHelper를 그대로 써서 새 코드를 줄였고, 테스트에서 담지 않은 먹구름이 하늘 자리를 다 차지해 모양 구름이 안 나오는 문제가 보여 먹구름 동시 상한(maxDark)을 gameConfig.js에 두었다.
+
+## 2026-12-07 00:23
+- 요청 요약: 구름 바구니 목표를 모양 구름 15개로 올리기 (100점 → 150점)
+- 수정한 파일: js/config/gameConfig.js, spec.md, tasks.md
+- 판단 근거: 목표는 점수로 세므로 구름 1개 10점 기준 15개 = 150점으로 바꿨고, 시작 대화의 목표 점수는 설정값을 읽어 자동으로 바뀐다.
+
+## 2026-12-07 00:32
+- 요청 요약: 미니게임 12종을 목표 달성형·기록 경쟁형·라운드 클리어형으로 나누기 위해 현재 제한 시간·종료·성공 실패·보상을 표로 정리하고, 유형별 변경안·개인 최고 기록·포인트와 성장 밸런스 제안 (코드 수정 없음)
+- 수정한 파일: 없음 (prompt.txt, work-log.md 기록만)
+- 판단 근거: gameConfig.js와 각 장면의 종료 코드를 확인해 실제 동작 기준으로 정리했고, 택배 배달은 이미 무제한·구간 보상이라 분류가 요청과 어긋나는 점을 결정할 거리로 남겼다.
+
+## 2026-12-07 00:47
+- 요청 요약: 미니게임을 목표 달성형·기록형·클리어형·라운드형 4가지로 나누고 유형별 보상·결과 화면 적용 (택배 배달은 기록형, 기록형 최고 기록 저장, 목표 달성형 실패 보상은 반복 실패가 유리하지 않게, 아이스크림 90초 5개, 경험치 Lv.2 100XP·Lv.3 300XP, 이름 유지, 추가 라운드·스테이지 없음). spec.md·tasks.md에 먼저 반영하고 유형별로 하나씩 진행 → 이번에는 공통(9-4a)과 목표 달성형(9-4b)
+- 수정한 파일: spec.md, tasks.md, js/systems/reward.js(새), js/config/gameConfig.js, js/data/minigameData.js, js/ui/statusView.js, js/scenes/cooking/CookingOrderScene.js, js/scenes/StrawberryFarmScene.js
+- 판단 근거: 실패 보상은 1개당 포인트에 최대 45P 상한(성공 100P의 절반 미만)을 한 번 더 걸어 값을 바꿔도 규칙이 깨지지 않게 했고, 경험치 기준이 올라 예전 Lv.2 저장의 막대가 음수가 되는 문제를 보정했다. 결과 화면은 기존 title·rewardNote를 써서 아직 안 바꾼 게임에 영향이 없게 했다.
