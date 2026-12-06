@@ -11,6 +11,8 @@ import { KimbapShopScene } from './scenes/KimbapShopScene.js';
 import { StrawberryFarmScene } from './scenes/StrawberryFarmScene.js';
 import { FishingScene } from './scenes/FishingScene.js';
 import { BirthdayPartyScene } from './scenes/BirthdayPartyScene.js';
+import { MatchingCardScene } from './scenes/MatchingCardScene.js';
+import { DeliveryScene } from './scenes/DeliveryScene.js';
 import { IceCreamShopScene } from './scenes/IceCreamShopScene.js';
 import { SpotDifferenceScene } from './scenes/SpotDifferenceScene.js';
 import { DodgeScene } from './scenes/DodgeScene.js';
@@ -31,7 +33,7 @@ const gameConfig = {
     autoCenter: Phaser.Scale.CENTER_BOTH,
   },
   plugins: { scene: [{ key: 'RenderScale', plugin: RenderScalePlugin, mapping: 'renderScale' }] },
-  scene: [BootScene, TitleScene, UserSelectScene, VillageScene, AdoptionScene, HomeScene, MinigameCenterScene, MochiFactoryScene, KimbapShopScene, StrawberryFarmScene, FishingScene, IceCreamShopScene, BirthdayPartyScene, SpotDifferenceScene, DodgeScene, ResultScene, ShopScene],
+  scene: [BootScene, TitleScene, UserSelectScene, VillageScene, AdoptionScene, HomeScene, MinigameCenterScene, MochiFactoryScene, KimbapShopScene, StrawberryFarmScene, FishingScene, IceCreamShopScene, BirthdayPartyScene, MatchingCardScene, DeliveryScene, SpotDifferenceScene, DodgeScene, ResultScene, ShopScene],
 };
 
 // 글꼴(Jua)을 불러온 뒤 시작한다. 3초 안에 못 불러오면 기본 글꼴로 시작한다.

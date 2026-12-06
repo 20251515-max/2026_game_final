@@ -69,6 +69,21 @@ export const CONFIG = {
       waitMax: 3.5, // 최대
       maxNibbles: 2, // 진짜 입질 전 가짜 입질(찌가 톡톡) 최대 횟수
     },
+    delivery: {
+      timeLimit: 90, // 초
+      // 목표 없이 시간 안에 계속 배달. 끝났을 때 배달 수가 min 이상인 가장 높은 구간의 포인트 (3개 미만은 0P)
+      rewardTiers: [
+        { min: 3, points: 10 },
+        { min: 6, points: 50 },
+        { min: 9, points: 100 },
+        { min: 12, points: 150 },
+      ],
+      parcelsPerTrip: 3, // 우체국에서 한 번에 받는 택배 수
+      moveSpeed: 260, // 이동 속도 (초당 px)
+    },
+    cards: {
+      participationMin: 1, // 참여 보상에 필요한 최소 마친 라운드 수 (시간 제한 없음, 라운드별 카드 수·기회는 data/cardData.js)
+    },
     party: {
       timeLimit: 120, // 초 (대화가 끝난 뒤부터 센다. 라운드별 소품 수와 보여 주는 시간은 data/partyData.js)
       participationMin: 1, // 참여 보상에 필요한 최소 맞힌 라운드 수

@@ -358,3 +358,23 @@
 - 요청 요약: 새 미니게임 생일파티 추가 (동물 친구의 시작 대화 → 원하는 파티 모습을 잠깐 보여 주기 → 기억한 대로 소품을 끌어다 자리에 놓기, 3라운드로 종류·개수 증가, 성공 시 생일 축하 연출). Lv.3 해금, 정해진 자리 8곳, 120초, 틀리면 다시 보여 주기, 3라운드는 색까지. 임시 도형, 그림 목록 정리
 - 수정한 파일: js/scenes/BirthdayPartyScene.js(새 파일), js/data/partyData.js(새 파일), js/ui/partyView.js(새 파일), js/ui/dialogueView.js(새 파일), js/config/gameConfig.js, js/data/minigameData.js, js/data/assetList.js, js/main.js, spec.md, tasks.md, design.md, gemini-image-guide.md
 - 판단 근거: 해금·놓는 방식·진행·난이도는 사용자가 골랐다. 판정이 분명하고 모바일에서 놓기 쉬운 고정 자리 방식으로, 정답은 어울리는 자리에만 놓이게 해 자연스러운 파티 모습을 만들고 쓰는 소품이 고루 나오게 했다. 대화 화면은 다른 게임에서도 쓸 수 있게 따로 나눴다.
+
+## 2026-12-05 17:33
+- 요청 요약: 새 미니게임 짝꿍 카드 추가 (뒤집힌 카드 두 장으로 같은 그림 찾기, 3라운드 8→12→16장, 동물+아이템 그림·배치 무작위). Lv.1 해금, 시간 제한 없이 라운드마다 틀릴 수 있는 횟수 6/10/14번
+- 수정한 파일: js/scenes/MatchingCardScene.js(새 파일), js/data/cardData.js(새 파일), js/ui/cardView.js(새 파일), js/config/gameConfig.js, js/data/minigameData.js, js/data/assetList.js, js/main.js, spec.md, tasks.md, design.md, gemini-image-guide.md
+- 판단 근거: 해금·실패 조건·횟수·그림 섞기는 사용자가 골랐다. 카드 앞면은 기존 동물·아이템 그림을 그대로 써서 새 그림은 뒷면 1장만 필요하게 했고, 뒤집히는 동안 입력을 막아 세 장 이상 열리지 않게 했다. 게임이 9개가 되어 미니게임 센터가 실제로 2쪽이 된다.
+
+## 2026-12-06 23:01
+- 요청 요약: 새 미니게임 택배 배달 추가 (방향키·모바일 방향 버튼으로 마을을 돌아다니며 택배에 그려진 동물의 집으로 배달, 나무·돌 장애물, 잘못된 집은 안내 후 다시). Lv.2 해금, 한 화면 지도, 우체국에서 3개씩, 120초에 8개(참여 3개)
+- 수정한 파일: js/scenes/DeliveryScene.js(새 파일), js/data/deliveryData.js(새 파일), js/ui/deliveryView.js(새 파일), js/ui/dpadView.js(새 파일), js/config/gameConfig.js, js/data/minigameData.js, js/data/assetList.js, js/main.js, spec.md, tasks.md, design.md, gemini-image-guide.md
+- 판단 근거: 해금·지도·택배 받는 방식·시간과 목표는 사용자가 골랐다. 문 앞 칸에 들어가는 순간 한 번만 반응하게 해 서 있는 동안 안내가 반복되지 않게 했고, 지도를 훑어 모든 문 앞에 실제로 걸어갈 수 있는지 확인했다. 상하좌우 버튼은 기존 좌우·점프 버튼과 달라 따로 나눴다.
+
+## 2026-12-06 23:12
+- 요청 요약: 택배 배달을 8개에서 끝내지 않고 시간 동안 무제한 배달, 배달 수 구간에 따라 포인트 (3개 10P, 6개 50P, 9개 100P, 12개 150P), 결과 화면은 항상 "배달 완료!", 한 번에 3개는 그대로
+- 수정한 파일: js/config/gameConfig.js, js/scenes/DeliveryScene.js, js/scenes/ResultScene.js, spec.md, tasks.md
+- 판단 근거: 결과 화면은 공용이라 성공·실패 문구를 바꾸는 선택 항목(title)만 더해 다른 게임에 영향이 없게 했고, 구간은 숫자 조정이 쉽도록 gameConfig.js에 두었다.
+
+## 2026-12-06 23:22
+- 요청 요약: 택배 배달 제한 시간을 120초에서 90초로 줄이기
+- 수정한 파일: js/config/gameConfig.js, spec.md, tasks.md
+- 판단 근거: 시간은 gameConfig.js 숫자 하나로 정해져 있어 그 값만 바꾸고, 보상 구간은 요청이 없어 그대로 두었다.

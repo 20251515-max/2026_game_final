@@ -121,6 +121,13 @@ ChatGPT·Gemini로 직접 만든 그림을 넣기 위한 규칙이다. 그림이
 | | `mochi/mochi_tool_shaker_{id}.png` | 160×240 | 투명 | 토핑 통 2: chocolate, sugar (뚜껑이 위) |
 | 틀린 그림 찾기 | `spot/spot_{문제 id}_original.png` | 540×405 | 불투명 | 원래 그림 |
 | | `spot/spot_{문제 id}_changed.png` | 540×405 | 불투명 | 바뀐 그림 (차이점 5개) |
+| 택배 배달 | `delivery/delivery_ground.png` | 1940×1220 | 불투명 | 위에서 본 마을 풀밭 (길은 있어도 되지만 건물·나무는 그리지 않는다) |
+| | `delivery/delivery_house.png` | 300×220 | 투명 | 동물 친구의 집 (빨간 지붕, 아래 가운데 문). 6채가 같은 그림을 쓰고 사는 동물 얼굴은 게임이 간판에 그린다 |
+| | `delivery/delivery_post_office.png` | 340×220 | 투명 | 우체국 (파란 지붕, 아래 가운데 문, 택배 그림 간판) |
+| | `delivery/delivery_tree.png` | 120×120 | 투명 | 위에서 본 둥근 나무 |
+| | `delivery/delivery_rock.png` | 112×84 | 투명 | 회색 돌 |
+| | `delivery/delivery_parcel.png` | 128×128 | 투명 | 갈색 택배 상자 (가운데에 받을 동물 얼굴이 올라가므로 무늬는 단순하게) |
+| 짝꿍 카드 | `cards/card_back.png` | 220×264 | 투명 | 카드 뒷면 (모서리가 둥근 분홍 카드에 무늬). 앞면은 기존 동물·아이템 그림을 쓴다 |
 | 생일파티 | `party/party_room.png` | 1720×940 | 불투명 | 파티 방 (위 62%는 벽, 아래는 바닥). 소품을 놓는 점선 자리는 게임이 그린다 |
 | | `party/party_table.png` | 720×240 | 투명 | 흰 식탁보를 덮은 낮은 탁자 (윗면이 그림 위쪽) |
 | | `party/party_prop_{소품}.png` | 192×192 | 투명 | 소품 9: cake, garland, hat, balloon_red, balloon_blue, balloon_yellow, gift_red, gift_blue, gift_yellow |
@@ -184,4 +191,4 @@ ChatGPT·Gemini로 직접 만든 그림을 넣기 위한 규칙이다. 그림이
 - 생명력 하트는 `icon_heart_full`과 `icon_heart_empty`가 둘 다 있어야 그림으로 바뀐다.
 
 ### 장수
-동물 108, 마을 6, 벽지·바닥 8, 아이템 22, 착용 의상 4, 모찌 29(완성 모찌 층 12 + 만드는 과정 17), 딸기 농장 11, 김밥 가게 18, 아이스크림 가게 14, 낚시터 7, 생일파티 11, 장애물 피하기 6, UI 7 = 251장 + 틀린 그림 15~20세트(30~40장)
+동물 108, 마을 6, 벽지·바닥 8, 아이템 22, 착용 의상 4, 모찌 29(완성 모찌 층 12 + 만드는 과정 17), 딸기 농장 11, 김밥 가게 18, 아이스크림 가게 14, 낚시터 7, 생일파티 11, 짝꿍 카드 1, 택배 배달 6, 장애물 피하기 6, UI 7 = 258장 + 틀린 그림 15~20세트(30~40장)

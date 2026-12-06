@@ -7,7 +7,7 @@ import { createTopBar } from '../ui/topBar.js';
 import { createAnimal, STAGE_SCALE } from '../ui/animalView.js';
 
 // 모든 미니게임이 함께 쓰는 결과 화면. 보상은 미니게임 장면에서 이미 지급하고 여기서는 보여 주기만 한다.
-// data: { gameId, success, reward, reason, rewardNote }
+// data: { gameId, success, reward, reason, rewardNote, title? } (title이 있으면 성공·실패 문구 대신 보여 준다)
 const TEXT_SHIFT = 110; // 글자 칸 가운데: 화면 가운데에서 오른쪽으로 (왼쪽 220px은 동물 칸)
 const TEXT_WIDTH = 580; // 글자 칸 너비 (창 오른쪽 끝까지)
 export class ResultScene extends Phaser.Scene {
@@ -29,7 +29,7 @@ export class ResultScene extends Phaser.Scene {
     // 창 왼쪽 칸에 동물, 오른쪽 칸에 글자를 두어 겹치지 않게 한다. 긴 글은 글자 칸 너비에서 줄을 바꾼다.
     const textX = width / 2 + TEXT_SHIFT;
     addText(this, textX, 190, game.name, 'body');
-    addText(this, textX, 250, data.success ? '★ 성공! ★' : '아쉽게 실패했어요', 'title');
+    addText(this, textX, 250, data.title || (data.success ? '★ 성공! ★' : '아쉽게 실패했어요'), 'title');
     addText(this, textX, 310, data.reason, 'body').setWordWrapWidth(TEXT_WIDTH, true);
 
     const rewardText = addText(this, textX + 80, 400, `+${data.reward}P`, 'title');

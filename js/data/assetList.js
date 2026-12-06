@@ -63,6 +63,8 @@ export const ASSETS = [
     ...ICE_TOPPINGS.filter((t) => t.id !== 'none').flatMap((t) => [`icecream_item_${t.id}`, `icecream_topping_${t.id}`])]),
   ...entries('minigames/fishing', ['fishing_pond', 'fishing_rod', 'fishing_bobber', ...FISHES.map((f) => `fishing_fish_${f.id}`)]),
   ...entries('minigames/party', ['party_room', 'party_table', ...PROPS.map((p) => `party_prop_${p.id}`)]),
+  ...entries('minigames/cards', ['card_back']),
+  ...entries('minigames/delivery', ['delivery_ground', 'delivery_house', 'delivery_post_office', 'delivery_tree', 'delivery_rock', 'delivery_parcel']),
   ...entries('minigames/dodge', ['dodge_sky', 'dodge_ground', 'dodge_star', 'dodge_flag',
     ...new Set(DODGE_STAGES.flatMap((stage) => stage.obstacles.map((o) => `dodge_${o.type}`)))]),
   ...entries('ui', UI_ICONS),
