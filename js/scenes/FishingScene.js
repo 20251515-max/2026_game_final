@@ -3,7 +3,7 @@ import { ZONES, pickFish } from '../data/fishData.js';
 import { state } from '../systems/state.js';
 import { COLORS, addText } from '../ui/theme.js';
 import { createTopBar } from '../ui/topBar.js';
-import { showConfirm } from '../ui/popup.js';
+import { showQuitConfirm } from '../ui/popup.js';
 import { createGauge } from '../ui/gaugeView.js';
 import { josa } from '../utils/korean.js';
 import { createPond, createRod, createBobber, createFish, createHoldButton } from '../ui/fishingView.js';
@@ -38,7 +38,7 @@ export class FishingScene extends Phaser.Scene {
     this.reel = 0; // 끌어올린 정도 0~1
     this.fishTimers = [];
 
-    createTopBar(this, () => this.confirmQuit());
+    createTopBar(this, () => this.confirmQuit(), '나가기');
 
     // 연못과 물가
     createPond(this, POND, ZONES.length);
@@ -225,17 +225,15 @@ export class FishingScene extends Phaser.Scene {
     if (this.finished) return;
     this.time.paused = true;
     this.tweens.pauseAll();
-    showConfirm(this, '지금 나가면 이번 게임의 포인트를 받을 수 없어요.\n마을로 돌아갈까요?', {
-      primaryLabel: '계속하기',
-      secondaryLabel: '마을로 돌아가기',
-      onPrimary: () => {
+    showQuitConfirm(this, {
+      onContinue: () => {
         this.time.paused = false;
         this.tweens.resumeAll();
       },
-      onSecondary: () => {
+      onLeave: (target) => {
         this.finished = true; // 중도 포기: 이번 판 포인트 없음
         this.time.paused = false;
-        this.scene.start('VillageScene');
+        this.scene.start(target);
       },
     });
   }

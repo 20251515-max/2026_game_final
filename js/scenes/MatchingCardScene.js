@@ -3,7 +3,7 @@ import { CARD_ROUNDS, makeDeck } from '../data/cardData.js';
 import { state } from '../systems/state.js';
 import { addText } from '../ui/theme.js';
 import { createTopBar } from '../ui/topBar.js';
-import { showConfirm } from '../ui/popup.js';
+import { showQuitConfirm } from '../ui/popup.js';
 import { CARD, createCard } from '../ui/cardView.js';
 
 // 짝꿍 카드 (spec.md "짝꿍 카드"). 뒤집힌 카드 두 장을 골라 같은 그림을 찾는다.
@@ -31,7 +31,7 @@ export class MatchingCardScene extends Phaser.Scene {
     this.opened = []; // 지금 열어 본 카드 (최대 2장)
     this.busy = false; // 카드가 뒤집히거나 다른 두 장을 보여 주는 동안 누르지 못한다
 
-    createTopBar(this, () => this.confirmQuit());
+    createTopBar(this, () => this.confirmQuit(), '나가기');
     this.roundText = addText(this, SIDE_X, 170, '', 'body');
     this.pairText = addText(this, SIDE_X, 240, '', 'body');
     this.chanceText = addText(this, SIDE_X, 300, '', 'body');
@@ -130,17 +130,15 @@ export class MatchingCardScene extends Phaser.Scene {
     if (this.finished) return;
     this.time.paused = true;
     this.tweens.pauseAll();
-    showConfirm(this, '지금 나가면 이번 게임의 포인트를 받을 수 없어요.\n마을로 돌아갈까요?', {
-      primaryLabel: '계속하기',
-      secondaryLabel: '마을로 돌아가기',
-      onPrimary: () => {
+    showQuitConfirm(this, {
+      onContinue: () => {
         this.time.paused = false;
         this.tweens.resumeAll();
       },
-      onSecondary: () => {
+      onLeave: (target) => {
         this.finished = true; // 중도 포기: 이번 판 포인트 없음
         this.time.paused = false;
-        this.scene.start('VillageScene');
+        this.scene.start(target);
       },
     });
   }

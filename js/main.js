@@ -21,6 +21,7 @@ import { DodgeScene } from './scenes/DodgeScene.js';
 import { ResultScene } from './scenes/ResultScene.js';
 import { ShopScene } from './scenes/ShopScene.js';
 import { RenderScalePlugin } from './systems/renderScale.js';
+import { bindONEstoreGame, initializeONEstore } from './systems/onestore.js';
 
 const gameConfig = {
   type: Phaser.AUTO,
@@ -39,10 +40,15 @@ const gameConfig = {
 };
 
 // 글꼴(Jua)을 불러온 뒤 시작한다. 3초 안에 못 불러오면 기본 글꼴로 시작한다.
-window.addEventListener('load', () => {
+async function bootGame() {
+  // In a regular browser initializeAsync resolves with err; the game remains playable there.
+  await initializeONEstore();
   const fontReady = document.fonts.load('26px Jua');
   const timeout = new Promise((resolve) => setTimeout(resolve, 3000));
   Promise.race([fontReady, timeout])
     .catch(() => {})
-    .then(() => new Phaser.Game(gameConfig));
-});
+    .then(() => bindONEstoreGame(new Phaser.Game(gameConfig)));
+}
+
+if (document.readyState === 'complete') bootGame();
+else window.addEventListener('load', bootGame, { once: true });

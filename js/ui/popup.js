@@ -52,6 +52,26 @@ export function showMenu(scene, message, options) {
   return layer;
 }
 
+// 미니게임 중도 포기 확인 (모든 미니게임 공통, spec.md "중도 포기"): [계속하기] [게임 목록으로] [마을로 돌아가기]
+// onLeave(sceneKey): 게임 목록(MinigameCenterScene) 또는 마을(VillageScene)로 나갈 때. 두 경우 모두 중도 포기다.
+const QUIT_BUTTON_WIDTH = 205;
+const QUIT_BUTTON_GAP = 215;
+export function showQuitConfirm(scene, { onContinue, onLeave }) {
+  const layer = createWindow(scene, '지금 나가면 이번 게임의 포인트를 받을 수 없어요.\n어디로 갈까요?');
+  const y = CONFIG.height / 2 + 100;
+  [
+    { label: '계속하기', primary: true, run: () => onContinue() },
+    { label: '게임 목록으로', primary: false, run: () => onLeave('MinigameCenterScene') },
+    { label: '마을로 돌아가기', primary: false, run: () => onLeave('VillageScene') },
+  ].forEach(({ label, primary, run }, i) => {
+    layer.add(createButton(scene, CONFIG.width / 2 + (i - 1) * QUIT_BUTTON_GAP, y, label, () => {
+      layer.destroy();
+      run();
+    }, { width: QUIT_BUTTON_WIDTH, primary }));
+  });
+  return layer;
+}
+
 // 두 개의 선택지가 있는 확인 팝업. 왼쪽이 주 버튼.
 export function showConfirm(scene, message, { primaryLabel, secondaryLabel, onPrimary, onSecondary }) {
   const layer = createWindow(scene, message);

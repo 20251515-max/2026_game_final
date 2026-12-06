@@ -3,7 +3,7 @@ import { state } from '../systems/state.js';
 import { goalReward } from '../systems/reward.js';
 import { COLORS, addText } from '../ui/theme.js';
 import { createTopBar } from '../ui/topBar.js';
-import { showConfirm } from '../ui/popup.js';
+import { showQuitConfirm } from '../ui/popup.js';
 import { makeDraggable } from '../ui/dragHelper.js';
 import { BASKET, createSeedBag, createWateringCan, createBasket } from '../ui/farmView.js';
 import { createFarmPlot } from './farm/farmPlot.js';
@@ -28,7 +28,7 @@ export class StrawberryFarmScene extends Phaser.Scene {
     this.harvested = 0;
     this.finished = false;
 
-    createTopBar(this, () => this.confirmQuit());
+    createTopBar(this, () => this.confirmQuit(), '나가기');
 
     const panel = this.add.graphics();
     panel.fillStyle(0xcfe8b8, 1).fillRoundedRect(FIELD.x - FIELD.width / 2, FIELD.y - FIELD.height / 2 + 10, FIELD.width, FIELD.height - 20, 20);
@@ -133,16 +133,14 @@ export class StrawberryFarmScene extends Phaser.Scene {
   confirmQuit() {
     if (this.finished) return;
     this.time.paused = true;
-    showConfirm(this, '지금 나가면 이번 게임의 포인트를 받을 수 없어요.\n마을로 돌아갈까요?', {
-      primaryLabel: '계속하기',
-      secondaryLabel: '마을로 돌아가기',
-      onPrimary: () => {
+    showQuitConfirm(this, {
+      onContinue: () => {
         this.time.paused = false;
       },
-      onSecondary: () => {
+      onLeave: (target) => {
         this.finished = true; // 중도 포기: 이번 판 포인트 없음
         this.time.paused = false;
-        this.scene.start('VillageScene');
+        this.scene.start(target);
       },
     });
   }

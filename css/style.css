@@ -5,12 +5,15 @@ body {
   height: 100%;
   overflow: hidden;
   background: #795B46;
+  overscroll-behavior: none;
 }
 
 #game {
   width: 100vw;
   height: 100vh;
   height: 100dvh;
+  box-sizing: border-box;
+  padding: var(--safe-area-top, 0px) var(--safe-area-right, 0px) var(--safe-area-bottom, 0px) var(--safe-area-left, 0px);
 }
 
 canvas {

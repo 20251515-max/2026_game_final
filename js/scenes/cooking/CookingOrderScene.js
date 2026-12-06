@@ -4,7 +4,7 @@ import { state } from '../../systems/state.js';
 import { COLORS, addText } from '../../ui/theme.js';
 import { createButton } from '../../ui/button.js';
 import { createTopBar } from '../../ui/topBar.js';
-import { showConfirm } from '../../ui/popup.js';
+import { showQuitConfirm } from '../../ui/popup.js';
 import { createAnimal } from '../../ui/animalView.js';
 import { createBubble } from '../../ui/bubbleView.js';
 import { makeDraggable } from '../../ui/dragHelper.js';
@@ -50,7 +50,7 @@ export class CookingOrderScene extends Phaser.Scene {
     this.stepTimer = null;
     this.history = []; // 되돌리기 기록 [{ stepIndex, recipe }]
 
-    createTopBar(this, () => this.confirmQuit());
+    createTopBar(this, () => this.confirmQuit(), '나가기');
 
     // 왼쪽: 손님과 주문 말풍선
     this.customerLayer = this.add.container(0, 0);
@@ -266,17 +266,15 @@ export class CookingOrderScene extends Phaser.Scene {
     if (this.finished || this.sold >= this.rules.goal) return;
     this.time.paused = true;
     this.tweens.pauseAll();
-    showConfirm(this, '지금 나가면 이번 게임의 포인트를 받을 수 없어요.\n마을로 돌아갈까요?', {
-      primaryLabel: '계속하기',
-      secondaryLabel: '마을로 돌아가기',
-      onPrimary: () => {
+    showQuitConfirm(this, {
+      onContinue: () => {
         this.time.paused = false;
         this.tweens.resumeAll();
       },
-      onSecondary: () => {
+      onLeave: (target) => {
         this.finished = true; // 중도 포기: 이번 판 포인트 없음
         this.time.paused = false;
-        this.scene.start('VillageScene');
+        this.scene.start(target);
       },
     });
   }

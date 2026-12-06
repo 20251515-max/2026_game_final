@@ -5,7 +5,7 @@ import { state } from '../systems/state.js';
 import { drawNextPuzzle } from '../systems/spotDeck.js';
 import { CSS_COLORS, addText } from '../ui/theme.js';
 import { createTopBar } from '../ui/topBar.js';
-import { showConfirm } from '../ui/popup.js';
+import { showQuitConfirm } from '../ui/popup.js';
 import { createSpotPicture, drawFoundMark, showWrongMark } from '../ui/spotView.js';
 
 const RULES = CONFIG.minigames.spot;
@@ -31,7 +31,7 @@ export class SpotDifferenceScene extends Phaser.Scene {
     this.found = new Set(); // 찾은 차이점 번호
     this.finished = false;
 
-    createTopBar(this, () => this.confirmQuit());
+    createTopBar(this, () => this.confirmQuit(), '나가기');
 
     this.timeText = addText(this, 200, 155, '', 'body');
     addText(this, 640, 155, `두 그림에서 다른 곳 ${RULES.goal}개를 찾아 보세요`, 'body');
@@ -97,17 +97,15 @@ export class SpotDifferenceScene extends Phaser.Scene {
     if (this.finished) return;
     this.time.paused = true;
     this.tweens.pauseAll();
-    showConfirm(this, '지금 나가면 이번 게임의 포인트를 받을 수 없어요.\n마을로 돌아갈까요?', {
-      primaryLabel: '계속하기',
-      secondaryLabel: '마을로 돌아가기',
-      onPrimary: () => {
+    showQuitConfirm(this, {
+      onContinue: () => {
         this.time.paused = false;
         this.tweens.resumeAll();
       },
-      onSecondary: () => {
+      onLeave: (target) => {
         this.finished = true; // 중도 포기: 이번 판 포인트 없음
         this.time.paused = false;
-        this.scene.start('VillageScene');
+        this.scene.start(target);
       },
     });
   }

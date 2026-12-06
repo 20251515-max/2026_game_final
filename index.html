@@ -2,16 +2,26 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>몽글몽글 동물마을</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
   <link rel="stylesheet" href="css/style.css">
-  <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
+  <script type="module">
+    // Keep this bootstrap at the document top level: SDK -> Phaser -> game code.
+    import { createSDK } from 'https://h5sdk.onestore.net/lib/v1.2.0/onestore-h5-sdk.min.js';
+
+    window.oneStoreSDK = createSDK();
+
+    const phaserScript = document.createElement('script');
+    phaserScript.src = 'https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js';
+    phaserScript.addEventListener('load', () => import('./js/main.js'));
+    phaserScript.addEventListener('error', () => console.error('Phaser failed to load.'));
+    document.head.append(phaserScript);
+  </script>
 </head>
 <body>
   <div id="game"></div>
-  <script type="module" src="js/main.js"></script>
 </body>
 </html>

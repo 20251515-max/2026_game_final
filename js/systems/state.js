@@ -35,6 +35,13 @@ function save() {
 }
 
 export const state = {
+  // ONE store's exit event allows only a short, synchronous save window.
+  saveNow() {
+    if (!userKey) return false;
+    save();
+    return true;
+  },
+
   // 아이디를 고를 때 accounts.js가 부른다. 저장 데이터가 없으면 새로 시작한다.
   load(key) {
     userKey = key;

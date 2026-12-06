@@ -6,8 +6,8 @@ import { createButton } from './button.js';
 export const TOP_BAR_HEIGHT = 104;
 
 // 상단 바: 왼쪽 [마을로], 가운데 이름·성장 단계(입양 전에는 안내), 오른쪽 포인트
-// onBack이 없으면 [마을로] 버튼을 숨긴다
-export function createTopBar(scene, onBack = null) {
+// onBack이 없으면 [마을로] 버튼을 숨긴다. backLabel: 버튼 글자 (미니게임은 '나가기')
+export function createTopBar(scene, onBack = null, backLabel = '마을로') {
   const bar = scene.add.container(0, 0).setDepth(500);
 
   const bg = scene.add.graphics();
@@ -18,7 +18,7 @@ export function createTopBar(scene, onBack = null) {
   bar.add(bg);
 
   if (onBack) {
-    bar.add(createButton(scene, 100, TOP_BAR_HEIGHT / 2, '마을로', onBack, { width: 170, primary: false }));
+    bar.add(createButton(scene, 100, TOP_BAR_HEIGHT / 2, backLabel, onBack, { width: 170, primary: false }));
   }
 
   const animal = state.animal;

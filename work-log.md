@@ -403,3 +403,8 @@
 - 요청 요약: 미니게임을 목표 달성형·기록형·클리어형·라운드형 4가지로 나누고 유형별 보상·결과 화면 적용 (택배 배달은 기록형, 기록형 최고 기록 저장, 목표 달성형 실패 보상은 반복 실패가 유리하지 않게, 아이스크림 90초 5개, 경험치 Lv.2 100XP·Lv.3 300XP, 이름 유지, 추가 라운드·스테이지 없음). spec.md·tasks.md에 먼저 반영하고 유형별로 하나씩 진행 → 이번에는 공통(9-4a)과 목표 달성형(9-4b)
 - 수정한 파일: spec.md, tasks.md, js/systems/reward.js(새), js/config/gameConfig.js, js/data/minigameData.js, js/ui/statusView.js, js/scenes/cooking/CookingOrderScene.js, js/scenes/StrawberryFarmScene.js
 - 판단 근거: 실패 보상은 1개당 포인트에 최대 45P 상한(성공 100P의 절반 미만)을 한 번 더 걸어 값을 바꿔도 규칙이 깨지지 않게 했고, 경험치 기준이 올라 예전 Lv.2 저장의 막대가 음수가 되는 문제를 보정했다. 결과 화면은 기존 title·rewardNote를 써서 아직 안 바꾼 게임에 영향이 없게 했다.
+
+## 2026-12-07 00:56
+- 요청 요약: 미니게임 중 [마을로]를 누르면 게임 목록으로 돌아가는 버튼이 없는 게임이 있다는 문제 확인 → 12종 모두 팝업이 [계속하기] [마을로 돌아가기] 두 개뿐이었음(명세도 같음). 12종 공통으로 상단 버튼을 [나가기], 팝업을 [계속하기] [게임 목록으로] [마을로 돌아가기]로 변경
+- 수정한 파일: js/ui/popup.js, js/ui/topBar.js, js/scenes/BirthdayPartyScene.js, js/scenes/ChocolateFactoryScene.js, js/scenes/CloudBasketScene.js, js/scenes/cooking/CookingOrderScene.js, js/scenes/DeliveryScene.js, js/scenes/DodgeScene.js, js/scenes/FishingScene.js, js/scenes/MatchingCardScene.js, js/scenes/SpotDifferenceScene.js, js/scenes/StrawberryFarmScene.js, spec.md, tasks.md
+- 판단 근거: 게임마다 복사돼 있던 팝업을 showQuitConfirm 하나로 모아 앞으로 게임이 늘어도 빠지는 일이 없게 했고, 상단 바 기본 글자는 [마을로]로 두어 다른 화면에는 영향이 없게 했다.
