@@ -2,11 +2,12 @@ import { CONFIG, getUnlockText } from '../config/gameConfig.js';
 import { ITEM_CATEGORIES, getCategory, getItemPrice, getCategoryItems } from '../data/itemData.js';
 import { state } from '../systems/state.js';
 import { getPurchaseBlock, buyItem } from '../systems/shop.js';
-import { COLORS, CSS_COLORS, addText, drawLock } from '../ui/theme.js';
+import { CSS_COLORS, addText, drawLock } from '../ui/theme.js';
 import { createButton, makePressable } from '../ui/button.js';
 import { createTopBar } from '../ui/topBar.js';
 import { showMessage, showConfirm } from '../ui/popup.js';
 import { drawItemIcon } from '../ui/itemView.js';
+import { drawShopBackground, drawShopCard } from '../ui/shopView.js';
 import { josa } from '../utils/korean.js';
 
 const COLUMNS = 4;
@@ -22,6 +23,7 @@ export class ShopScene extends Phaser.Scene {
   }
 
   create() {
+    drawShopBackground(this);
     this.topBar = createTopBar(this, () => this.scene.start('VillageScene'));
     this.tabLayer = this.add.container(0, 0);
     this.listLayer = this.add.container(0, 0);
@@ -69,10 +71,7 @@ export class ShopScene extends Phaser.Scene {
     const card = this.add.container(x, y);
 
     const frame = this.add.graphics();
-    frame.fillStyle(COLORS.cream, 1);
-    frame.fillRoundedRect(-130, -105, 260, 210, 20);
-    frame.lineStyle(block === 'owned' ? 8 : 3, block === 'owned' ? COLORS.green : COLORS.brown, 1);
-    frame.strokeRoundedRect(-130, -105, 260, 210, 20);
+    drawShopCard(frame, 260, 210, block === 'owned');
 
     card.add([
       frame,

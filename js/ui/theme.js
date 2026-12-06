@@ -18,6 +18,12 @@ export const CSS_COLORS = {
   brown: '#795B46',
 };
 
+// 버튼 색 (디자인 팩 공통 UI). 주 버튼은 분홍 바탕에 흰 글자, 보조 버튼은 크림 바탕에 갈색 테두리
+export const BUTTON_COLORS = {
+  primary: { fill: 0xf283a9, shadow: 0xcf5f87, border: 0xffffff, textStroke: '#B94673' },
+  secondary: { fill: 0xfff2d8, shadow: 0xe3cfa8, border: 0x795b46 },
+};
+
 export const FONT = 'Jua, sans-serif';
 
 export const FONT_SIZE = {
@@ -53,5 +59,14 @@ export function drawLock(scene, x, y) {
   g.strokePath();
   g.fillStyle(COLORS.brown, 1);
   g.fillRoundedRect(-13, -6, 26, 20, 4);
+  return g;
+}
+
+// 크림색 둥근 창 (팝업·안내 판). 아래 그림자, 흰 안쪽 선, 갈색 테두리
+export function drawPanel(g, x, y, width, height, radius = 28) {
+  g.fillStyle(0x000000, 0.18).fillRoundedRect(x + 4, y + 8, width, height, radius);
+  g.fillStyle(COLORS.cream, 1).fillRoundedRect(x, y, width, height, radius);
+  g.lineStyle(3, 0xffffff, 0.9).strokeRoundedRect(x + 8, y + 8, width - 16, height - 16, radius - 8);
+  g.lineStyle(4, COLORS.brown, 1).strokeRoundedRect(x, y, width, height, radius);
   return g;
 }

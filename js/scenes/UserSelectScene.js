@@ -1,7 +1,7 @@
 import { CONFIG, getStage } from '../config/gameConfig.js';
 import { accounts } from '../systems/accounts.js';
 import { addCenteredDom } from '../systems/renderScale.js';
-import { CSS_COLORS, FONT, FONT_SIZE, addText } from '../ui/theme.js';
+import { CSS_COLORS, FONT, FONT_SIZE, addText, drawPanel } from '../ui/theme.js';
 import { createButton } from '../ui/button.js';
 import { showMessage, showConfirm } from '../ui/popup.js';
 import { drawTitleBackground } from '../ui/villageView.js';
@@ -32,6 +32,9 @@ export class UserSelectScene extends Phaser.Scene {
 
   create() {
     drawTitleBackground(this);
+    // 그림이 많은 배경 위에서도 글자가 잘 읽히게 살짝 밝게 가리고 가운데에 크림색 판을 둔다
+    this.add.rectangle(CONFIG.width / 2, CONFIG.height / 2, CONFIG.width, CONFIG.height, 0xffffff, 0.35);
+    drawPanel(this.add.graphics(), 90, 30, CONFIG.width - 180, CONFIG.height - 60);
     this.layer = this.add.container(0, 0);
     this.inputs = [];
     this.showList();

@@ -1,47 +1,50 @@
-import { COLORS, addText, darken, drawLock } from './theme.js';
+import { BUTTON_COLORS, addText, drawLock } from './theme.js';
 
-// 둥근 버튼. 누르면 95% 크기로 줄고 색이 조금 진해진다.
-// options.primary: 주 버튼(분홍) / 보조 버튼(크림 + 갈색 테두리)
+// 둥근 버튼 (design.md "버튼"). 누르면 95% 크기로 줄고 색이 조금 진해진다.
+// options.primary: 주 버튼(분홍 + 흰 글자) / 보조 버튼(크림 + 갈색 테두리)
 // options.lockText: 있으면 잠김 상태(반투명 + 자물쇠 + 해금 조건). 잠겨도 누르면 onClick이 불린다.
 export function createButton(scene, x, y, label, onClick, options = {}) {
   const { width = 220, height = 88, primary = true, size = 'body', lockText = null } = options;
-  const fill = primary ? COLORS.pink : COLORS.cream;
+  const look = primary ? BUTTON_COLORS.primary : BUTTON_COLORS.secondary;
+  const radius = Math.min(24, height / 2);
 
   const button = scene.add.container(x, y);
   const bg = scene.add.graphics();
-  const draw = (color) => {
+  // 아래 그림자 + 흰 테두리 + 바탕 + 윗면 빛 (디자인 팩 공통 UI)
+  const draw = (down) => {
+    const left = -width / 2;
+    const top = -height / 2;
     bg.clear();
-    bg.fillStyle(color, 1);
-    bg.fillRoundedRect(-width / 2, -height / 2, width, height, 16);
-    if (!primary) {
-      bg.lineStyle(3, COLORS.brown, 1);
-      bg.strokeRoundedRect(-width / 2, -height / 2, width, height, 16);
-    }
+    bg.fillStyle(look.shadow, 1).fillRoundedRect(left, top + 5, width, height, radius);
+    bg.fillStyle(down ? look.shadow : look.fill, 1).fillRoundedRect(left, top, width, height, radius);
+    bg.fillStyle(0xffffff, down ? 0.15 : 0.35).fillRoundedRect(left + 10, top + 6, width - 20, Math.min(22, height * 0.3), Math.min(11, radius));
+    bg.lineStyle(3, look.border, 1).strokeRoundedRect(left, top, width, height, radius);
   };
-  draw(fill);
+  draw(false);
   button.add(bg);
 
+  const styleLabel = (text) => (primary ? text.setColor('#FFFFFF').setStroke(look.textStroke, 4) : text);
   if (lockText) {
     button.add(drawLock(scene, -width / 2 + 30, -12));
-    button.add(addText(scene, 12, -14, label, size));
-    button.add(addText(scene, 0, 22, lockText, 'small'));
+    button.add(styleLabel(addText(scene, 12, -14, label, size)));
+    button.add(styleLabel(addText(scene, 0, 22, lockText, 'small')));
     button.setAlpha(0.5);
   } else {
-    button.add(addText(scene, 0, 0, label, size));
+    button.add(styleLabel(addText(scene, 0, 0, label, size)));
   }
 
   let pressed = false;
   const release = () => {
     pressed = false;
     button.setScale(1);
-    draw(fill);
+    draw(false);
   };
 
   button.setSize(width, height).setInteractive({ useHandCursor: true });
   button.on('pointerdown', () => {
     pressed = true;
     button.setScale(0.95);
-    draw(darken(fill));
+    draw(true);
   });
   button.on('pointerout', release);
   button.on('pointerup', () => {

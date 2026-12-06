@@ -408,3 +408,33 @@
 - 요청 요약: 미니게임 중 [마을로]를 누르면 게임 목록으로 돌아가는 버튼이 없는 게임이 있다는 문제 확인 → 12종 모두 팝업이 [계속하기] [마을로 돌아가기] 두 개뿐이었음(명세도 같음). 12종 공통으로 상단 버튼을 [나가기], 팝업을 [계속하기] [게임 목록으로] [마을로 돌아가기]로 변경
 - 수정한 파일: js/ui/popup.js, js/ui/topBar.js, js/scenes/BirthdayPartyScene.js, js/scenes/ChocolateFactoryScene.js, js/scenes/CloudBasketScene.js, js/scenes/cooking/CookingOrderScene.js, js/scenes/DeliveryScene.js, js/scenes/DodgeScene.js, js/scenes/FishingScene.js, js/scenes/MatchingCardScene.js, js/scenes/SpotDifferenceScene.js, js/scenes/StrawberryFarmScene.js, spec.md, tasks.md
 - 판단 근거: 게임마다 복사돼 있던 팝업을 showQuitConfirm 하나로 모아 앞으로 게임이 늘어도 빠지는 일이 없게 했고, 상단 바 기본 글자는 [마을로]로 두어 다른 화면에는 영향이 없게 했다.
+
+## 2026-12-07 02:50
+- 요청 요약: 디자인 팩(ZIP) 분위기 적용 1단계 — 시작 화면에 bg_title 적용, 동물 줄 제거, 제목·시작 버튼 새 디자인, 게임 이름을 "꿈빛 동물마을"로 변경. 동물 6종의 Lv.1·2·3 성장 특징(귀·꼬리·털·무늬·얼굴·체형, 의상 제외)을 정해 문서에 반영
+- 수정한 파일: assets/images/village/bg_title.png(새), js/ui/titleView.js(새), js/scenes/TitleScene.js, index.html, spec.md, design.md, gemini-image-guide.md, tasks.md
+- 판단 근거: 배경 그림에 동물 6마리가 이미 있어 동물 그리기 코드만 빼고 다른 장면·기능은 건드리지 않았으며, 성장 특징은 단계마다 새로 생기는 무늬나 털을 하나 이상 두되 종의 고유 색과 의상 자리(목·머리·어깨)는 유지하도록 정했다.
+
+## 2026-12-07 02:57
+- 요청 요약: 디자인 팩 적용 이어서 진행 — 공통 UI(버튼, 팝업 창, 상단 바)를 디자인 팩 공통 UI 모양으로 바꾸고, 새 배경 위에서 글자가 안 읽히던 사용자 선택 화면에 크림색 판 추가
+- 수정한 파일: js/ui/theme.js, js/ui/button.js, js/ui/popup.js, js/ui/topBar.js, js/scenes/UserSelectScene.js, design.md, tasks.md
+- 판단 근거: 모든 화면이 같은 버튼·팝업·상단 바를 쓰므로 공통 부품을 먼저 바꾸면 화면마다 따로 고치지 않아도 분위기가 통일되고, 크기·위치·함수 모양은 그대로 두어 동작과 배치에 영향이 없게 했다.
+
+## 2026-12-07 03:03
+- 요청 요약: 디자인 팩 적용 이어서 진행 — 입양소와 이름 짓기 화면 디자인 (배경, 제목 띠, 동물 카드, 이름 짓기 판)
+- 수정한 파일: js/ui/banner.js(새), js/ui/adoptionView.js(새), js/scenes/AdoptionScene.js, js/data/assetList.js, design.md, gemini-image-guide.md, tasks.md
+- 판단 근거: 입양소 배경 그림(bg_adoption)은 아직 없어 그림이 있으면 그림, 없으면 도형으로 그리게 했고, 제목 띠는 다른 장소 화면에서도 쓰도록 따로 파일로 뺐으며 카드 크기·위치와 입양 흐름은 바꾸지 않았다.
+
+## 2026-12-07 03:06
+- 요청 요약: 디자인 팩 적용 이어서 진행 — 마을 화면 (그림 없을 때의 배경 도형, 건물 이름판, 입양 안내 글자)
+- 수정한 파일: js/ui/villageView.js, js/scenes/VillageScene.js, design.md, tasks.md
+- 판단 근거: bg_village 그림이 아직 없어 그림이 들어오면 그대로 바뀌는 구조는 두고 도형 배경만 디자인 팩 분위기로 바꿨으며, 건물 위치와 누르는 범위는 그대로 두었다.
+
+## 2026-12-07 03:08
+- 요청 요약: 디자인 팩 적용 이어서 진행 — 우리 집 화면 (상태 판, 게이지, 동물 이름표, 아이템 고르기 창)
+- 수정한 파일: js/ui/statusView.js, js/ui/itemPicker.js, js/scenes/HomeScene.js, design.md, tasks.md
+- 판단 근거: 방·가구 그림은 이미 들어가 있어 그대로 두고, 판과 창은 공통 drawPanel을 써서 다른 화면과 모양을 맞췄으며 돌봄·꾸미기 코드는 건드리지 않았다.
+
+## 2026-12-07 03:10
+- 요청 요약: 디자인 팩 적용 이어서 진행 — 상점 화면 (배경, 상품 카드)
+- 수정한 파일: js/ui/shopView.js(새), js/scenes/ShopScene.js, js/data/assetList.js, design.md, gemini-image-guide.md, tasks.md
+- 판단 근거: 입양소와 같은 방식(그림 bg_shop이 있으면 그림, 없으면 도형)으로 배경을 넣고, 카드 그리기만 shopView로 옮겨 구매·잠김 판정 코드는 그대로 두었다.

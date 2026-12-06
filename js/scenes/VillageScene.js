@@ -28,7 +28,7 @@ export class VillageScene extends Phaser.Scene {
     BUILDINGS.forEach((b) => this.createBuilding(b));
 
     if (!state.isAdopted) {
-      const arrow = addText(this, 190, 250, '▼ 여기!', 'body');
+      const arrow = addText(this, 190, 250, '▼ 여기!', 'body').setStroke('#FFFFFF', 6);
       this.tweens.add({ targets: arrow, y: 265, duration: 500, yoyo: true, repeat: -1 });
     }
 

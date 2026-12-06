@@ -1,5 +1,5 @@
 import { CONFIG } from '../config/gameConfig.js';
-import { COLORS, addText } from './theme.js';
+import { COLORS, addText, drawPanel } from './theme.js';
 import { addImage } from './assetImage.js';
 
 // 우리 집의 상태 판: 아이콘 + 이름 + 게이지 + 숫자. 나중에 아이콘을 이미지로 바꿀 때는 이 파일만 고친다.
@@ -17,12 +17,7 @@ const ROW_GAP = 52;
 // (x, y)는 판의 왼쪽 위
 export function createStatusPanel(scene, x, y, animal) {
   const panel = scene.add.container(x, y);
-  const bg = scene.add.graphics();
-  bg.fillStyle(COLORS.cream, 1);
-  bg.fillRoundedRect(0, 0, 420, 228, 20);
-  bg.lineStyle(3, COLORS.brown, 1);
-  bg.strokeRoundedRect(0, 0, 420, 228, 20);
-  panel.add(bg);
+  panel.add(drawPanel(scene.add.graphics(), 0, 0, 420, 228, 24));
 
   STAT_ROWS.forEach((row, i) => {
     const value = row.value(animal);
@@ -54,8 +49,10 @@ function addRow(scene, panel, y, iconKey, label, ratio, fillColor, valueText) {
   gauge.fillRoundedRect(0, 0, GAUGE_WIDTH, GAUGE_HEIGHT, 12);
   const filled = Math.round(GAUGE_WIDTH * Phaser.Math.Clamp(ratio, 0, 1));
   if (filled > 0) {
+    const w = Math.max(filled, GAUGE_HEIGHT);
     gauge.fillStyle(fillColor, 1);
-    gauge.fillRoundedRect(0, 0, Math.max(filled, GAUGE_HEIGHT), GAUGE_HEIGHT, 12);
+    gauge.fillRoundedRect(0, 0, w, GAUGE_HEIGHT, 12);
+    gauge.fillStyle(0xffffff, 0.45).fillRoundedRect(6, 4, w - 12, 6, 3); // 윗면 빛
   }
   gauge.lineStyle(3, COLORS.brown, 1);
   gauge.strokeRoundedRect(0, 0, GAUGE_WIDTH, GAUGE_HEIGHT, 12);

@@ -3,7 +3,7 @@ import { MINIGAMES } from '../data/minigameData.js';
 import { ITEMS } from '../data/itemData.js';
 import { state } from '../systems/state.js';
 import { getOwnedItems, isCareFull, useConsumable, getPlayBlock, playWith, getStatusMood } from '../systems/care.js';
-import { CSS_COLORS, addText } from '../ui/theme.js';
+import { COLORS, CSS_COLORS, addText } from '../ui/theme.js';
 import { createButton } from '../ui/button.js';
 import { createTopBar } from '../ui/topBar.js';
 import { showMessage, showConfirm, showMenu } from '../ui/popup.js';
@@ -72,7 +72,13 @@ export class HomeScene extends Phaser.Scene {
 
     this.animalView = createAnimal(this, width / 2, 400, animal.species,
       { scale: STAGE_SCALE[animal.stage], mood: getStatusMood(), outfit: animal.outfit, stage: animal.stage });
-    addText(this, width / 2, 520, `${animal.name} · ${getStage(animal.stage).label}`, 'body');
+    // 이름표: 흰 둥근 판 + 분홍 테두리
+    const nameText = addText(this, width / 2, 520, `${animal.name} · ${getStage(animal.stage).label}`, 'body');
+    const plateW = nameText.width + 60;
+    this.add.graphics()
+      .fillStyle(0xffffff, 0.9).fillRoundedRect(width / 2 - plateW / 2, 496, plateW, 48, 24)
+      .lineStyle(3, COLORS.pink, 1).strokeRoundedRect(width / 2 - plateW / 2, 496, plateW, 48, 24);
+    this.children.bringToTop(nameText);
 
     const buttonX = (i) => width / 2 + (i - 1.5) * 250;
     CONSUMABLE_CARE.forEach((care, i) => {

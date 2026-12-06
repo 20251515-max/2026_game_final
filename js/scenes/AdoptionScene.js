@@ -2,11 +2,13 @@ import { CONFIG } from '../config/gameConfig.js';
 import { ANIMALS, getAnimal } from '../data/animalData.js';
 import { state } from '../systems/state.js';
 import { addCenteredDom } from '../systems/renderScale.js';
-import { COLORS, CSS_COLORS, FONT, FONT_SIZE, addText } from '../ui/theme.js';
+import { CSS_COLORS, FONT, FONT_SIZE, addText, drawPanel } from '../ui/theme.js';
 import { createButton, makePressable } from '../ui/button.js';
 import { createTopBar } from '../ui/topBar.js';
 import { showMessage } from '../ui/popup.js';
 import { createAnimal } from '../ui/animalView.js';
+import { createBanner } from '../ui/banner.js';
+import { drawAdoptionBackground, drawAdoptionCard } from '../ui/adoptionView.js';
 
 // 입양소 동물 카드 (높이 300). 동물이 6종이어도 화면 너비(1280) 안에 들어가는 크기
 const CARD = { width: 190, gap: 12, animalScale: 0.55 };
@@ -17,6 +19,7 @@ export class AdoptionScene extends Phaser.Scene {
   }
 
   create() {
+    drawAdoptionBackground(this);
     createTopBar(this, () => this.scene.start('VillageScene'));
     this.layer = this.add.container(0, 0);
     this.nameInput = null;
@@ -38,8 +41,8 @@ export class AdoptionScene extends Phaser.Scene {
     const adopted = state.animal;
     let selectedId = null;
 
-    this.layer.add(addText(this, width / 2, 150, '입양소', 'title'));
-    this.layer.add(addText(this, width / 2, 200,
+    this.layer.add(createBanner(this, width / 2, 158, '입양소'));
+    this.layer.add(addText(this, width / 2, 215,
       adopted ? '마을의 다른 동물 친구들을 구경해 보세요' : '함께 지낼 동물 친구를 골라 주세요', 'body'));
 
     // 동물 수에 맞춰 카드를 한 줄로 가운데 정렬한다 (6종까지 한 화면에 들어간다)
@@ -56,11 +59,7 @@ export class AdoptionScene extends Phaser.Scene {
       card.add(check);
 
       card.drawFrame = (selected) => {
-        frame.clear();
-        frame.fillStyle(COLORS.cream, 1);
-        frame.fillRoundedRect(-CARD.width / 2, -150, CARD.width, 300, 20);
-        frame.lineStyle(selected ? 8 : 3, selected ? COLORS.green : COLORS.brown, 1);
-        frame.strokeRoundedRect(-CARD.width / 2, -150, CARD.width, 300, 20);
+        drawAdoptionCard(frame, CARD.width, 300, selected);
         check.setVisible(selected);
       };
       card.drawFrame(false);
@@ -100,6 +99,8 @@ export class AdoptionScene extends Phaser.Scene {
     const { width } = CONFIG;
     const max = CONFIG.nameMaxLength;
 
+    // 입양 증명서처럼 보이는 판
+    this.layer.add(drawPanel(this.add.graphics(), width / 2 - 360, 114, 720, 466));
     this.layer.add(createAnimal(this, width / 2, 290, speciesId, { scale: 0.75, mood: 'happy' }));
     this.layer.add(addText(this, width / 2, 420, `${getAnimal(speciesId).name}의 이름을 지어 주세요 (최대 ${max}글자)`, 'body'));
 

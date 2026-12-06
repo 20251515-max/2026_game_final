@@ -10,11 +10,17 @@ export const TOP_BAR_HEIGHT = 104;
 export function createTopBar(scene, onBack = null, backLabel = '마을로') {
   const bar = scene.add.container(0, 0).setDepth(500);
 
+  // 크림색 바 + 아래 분홍 띠 + 갈색 선, 가운데 이름표와 오른쪽 포인트는 둥근 판 위에 쓴다
   const bg = scene.add.graphics();
   bg.fillStyle(COLORS.cream, 1);
   bg.fillRect(0, 0, CONFIG.width, TOP_BAR_HEIGHT);
+  bg.fillStyle(COLORS.pink, 1);
+  bg.fillRect(0, TOP_BAR_HEIGHT - 8, CONFIG.width, 8);
   bg.lineStyle(4, COLORS.brown, 1);
   bg.lineBetween(0, TOP_BAR_HEIGHT, CONFIG.width, TOP_BAR_HEIGHT);
+  bg.fillStyle(0xffffff, 0.8).fillRoundedRect(CONFIG.width / 2 - 260, 22, 520, 56, 28);
+  bg.fillStyle(0xffffff, 0.8).fillRoundedRect(CONFIG.width - 250, 22, 230, 56, 28);
+  bg.lineStyle(3, COLORS.pink, 1).strokeRoundedRect(CONFIG.width - 250, 22, 230, 56, 28);
   bar.add(bg);
 
   if (onBack) {
@@ -27,7 +33,7 @@ export function createTopBar(scene, onBack = null, backLabel = '마을로') {
     : '입양소에서 동물 친구를 만나 보세요!';
   bar.add(addText(scene, CONFIG.width / 2, TOP_BAR_HEIGHT / 2, center, 'body'));
 
-  const pointsText = addText(scene, CONFIG.width - 30, TOP_BAR_HEIGHT / 2, '', 'body').setOrigin(1, 0.5);
+  const pointsText = addText(scene, CONFIG.width - 135, TOP_BAR_HEIGHT / 2, '', 'body');
   bar.add(pointsText);
   bar.refreshPoints = () => pointsText.setText(`포인트 ${state.points}P`);
   bar.refreshPoints();
