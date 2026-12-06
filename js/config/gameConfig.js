@@ -81,6 +81,20 @@ export const CONFIG = {
       parcelsPerTrip: 3, // 우체국에서 한 번에 받는 택배 수
       moveSpeed: 260, // 이동 속도 (초당 px)
     },
+    chocolate: {
+      timeLimit: 60, // 초
+      goal: 500, // 성공에 필요한 점수 (실수 없이 하면 30초쯤, 보통 40~50초에 닿는 정도)
+      participationMin: 100, // 참여 보상에 필요한 최소 점수
+      basePoints: 10, // 1개 맞힐 때 기본 점수
+      comboStep: 5, // 콤보가 이만큼 쌓일 때마다
+      comboBonus: 5, // 1개당 점수가 이만큼 늘어난다
+      maxPoints: 30, // 1개당 최고 점수
+      speedStart: 110, // 벨트 속도 (초당 px): 시작 → 끝으로 점점 빨라진다
+      speedEnd: 260,
+      spawnStart: 1.4, // 다음 초콜릿이 나오는 간격(초): 시작 → 끝으로 점점 짧아진다
+      spawnEnd: 0.6,
+      brokenChance: 0.15, // 부서진 초콜릿이 나올 확률
+    },
     cards: {
       participationMin: 1, // 참여 보상에 필요한 최소 마친 라운드 수 (시간 제한 없음, 라운드별 카드 수·기회는 data/cardData.js)
     },

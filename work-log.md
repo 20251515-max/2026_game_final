@@ -378,3 +378,8 @@
 - 요청 요약: 택배 배달 제한 시간을 120초에서 90초로 줄이기
 - 수정한 파일: js/config/gameConfig.js, spec.md, tasks.md
 - 판단 근거: 시간은 gameConfig.js 숫자 하나로 정해져 있어 그 값만 바꾸고, 보상 구간은 요청이 없어 그대로 두었다.
+
+## 2026-12-06 23:43
+- 요청 요약: 마지막 미니게임을 비눗방울 팡팡 대신 초콜릿 공장으로 구현 (←딸기 하트 ↑밀크 네모 →화이트 동그라미 ↓말차 별, SPACE 부서진 것 버리기, 콤보, 점점 빨라짐, 모바일 방향·버리기 버튼, Lv.3, 60초 500점) + 해금을 Lv.1 6종 → Lv.2 10종 → Lv.3 12종으로 변경 (꽃바구니는 자리만, 게임 이름은 그대로)
+- 수정한 파일: js/scenes/ChocolateFactoryScene.js(새), js/data/chocolateData.js(새), js/ui/chocolateView.js(새), js/ui/dpadView.js, js/data/minigameData.js, js/data/assetList.js, js/config/gameConfig.js, js/main.js, spec.md, tasks.md, design.md, gemini-image-guide.md
+- 판단 근거: 방향 버튼은 택배 배달 것을 다시 쓰되 누르는 순간 알림만 더했고, 해금은 기존 unlockStage 데이터만 바꿔 예전 저장도 불러올 때 맞춰지게 했다. 실수 없는 자동 플레이가 400점에 25초 만에 닿아 목표를 500점으로 올렸다.
