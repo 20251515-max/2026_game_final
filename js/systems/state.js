@@ -8,7 +8,8 @@ function createDefault() {
   return {
     points: CONFIG.startPoints,
     visitedVillage: false,
-    animals: [], // { species, name, stage, xp, stats } — 여러 마리 육성에 대비해 배열로 둔다
+    animals: [], // 입양한 순서대로 { species, name, stage, xp, stats, outfit }
+    activeAnimal: 0, // 함께 지내는 친구 번호 (animals의 순서). 예전 저장 데이터는 첫 번째 친구
     unlockedGames: MINIGAMES.filter((g) => g.unlockStage <= 1).map((g) => g.id),
     // 보유 아이템 { 아이템 id: 개수 }. 기본 벽지·바닥은 처음부터 1개씩 갖고 있다.
     inventory: Object.fromEntries(ITEMS.filter((item) => item.isDefault).map((item) => [item.id, 1])),
@@ -53,8 +54,9 @@ export const state = {
     data.room = { ...createDefault().room, ...data.room };
     // 상태 수치가 생기기 전에 입양한 동물에게 기본값을 채운다
     data.animals = data.animals.map((a) => ({ xp: 0, stats: { ...CONFIG.care.initialStats }, outfit: null, ...a }));
+    if (!data.animals[data.activeAnimal]) data.activeAnimal = 0;
     // 성장 단계와 열린 미니게임이 어긋난 저장 데이터를 맞춘다 (메모리에서만, 다음 저장 때 반영)
-    if (data.animals[0]) unlockGamesUpTo(data.animals[0].stage);
+    if (data.animals.length) unlockGamesUpTo(this.highestStage);
   },
 
   // 게임 종료 때 accounts.js가 부른다. 마지막으로 저장한 뒤 메모리를 비워
@@ -73,9 +75,38 @@ export const state = {
     return data.visitedVillage;
   },
 
-  // MVP는 한 마리만 키운다
+  // 함께 지내는 친구 (입양 전이면 null)
   get animal() {
-    return data.animals[0] ?? null;
+    return data.animals[data.activeAnimal] ?? null;
+  },
+
+  // 입양한 모든 친구 (입양한 순서)
+  get animals() {
+    return data.animals;
+  },
+
+  get activeAnimalIndex() {
+    return data.activeAnimal;
+  },
+
+  // 지금까지 키운 가장 높은 단계. 미니게임·상점 아이템 해금의 기준 (입양 전이면 1)
+  get highestStage() {
+    return data.animals.reduce((top, a) => Math.max(top, a.stage), 1);
+  },
+
+  // 친구가 3마리 미만이고 모두 Lv.3이면 한 마리 더 입양할 수 있다. 막혀 있으면 이유: 'full' | 'growing'
+  getAdoptBlock() {
+    if (data.animals.length >= CONFIG.maxAnimals) return 'full';
+    const top = CONFIG.stages[CONFIG.stages.length - 1].level;
+    if (data.animals.some((a) => a.stage < top)) return 'growing';
+    return null;
+  },
+
+  // 함께 지내는 친구를 앞(-1)·뒤(+1)로 바꾼다 (끝에서는 처음으로 돌아간다)
+  switchAnimal(step) {
+    const count = data.animals.length;
+    data.activeAnimal = (data.activeAnimal + step + count) % count;
+    save();
   },
 
   get isAdopted() {
@@ -151,8 +182,10 @@ export const state = {
     save();
   },
 
+  // 새 친구는 함께 지내는 친구가 된다. 입양할 수 있는지는 장면에서 getAdoptBlock으로 먼저 확인한다.
   adopt(species, name) {
     data.animals.push({ species, name, stage: 1, xp: 0, stats: { ...CONFIG.care.initialStats }, outfit: null });
+    data.activeAnimal = data.animals.length - 1;
     save();
   },
 

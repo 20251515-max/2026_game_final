@@ -9,6 +9,24 @@ const R = 80;
 const EYE = 0x4a3628;
 const CHEEK = 0xf5afbd;
 const BEAK = 0xf6b53d;
+const SILHOUETTE = 0x6b5446; // 도감의 아직 못 본 모습 (design.md "동물 도감과 여러 마리")
+const SILHOUETTE_CSS = '#6B5446';
+
+// 그림의 윤곽만 한 색으로 칠한 사본을 만든다 (Canvas로 그리는 기기에서도 보이도록 색 입히기(tint) 대신 사본을 쓴다)
+function silhouetteKey(scene, key) {
+  const silKey = `${key}_silhouette`;
+  if (!scene.textures.exists(silKey)) {
+    const source = scene.textures.get(key).getSourceImage();
+    const texture = scene.textures.createCanvas(silKey, source.width, source.height);
+    const ctx = texture.getContext();
+    ctx.drawImage(source, 0, 0);
+    ctx.globalCompositeOperation = 'source-in';
+    ctx.fillStyle = SILHOUETTE_CSS;
+    ctx.fillRect(0, 0, source.width, source.height);
+    texture.refresh();
+  }
+  return silKey;
+}
 
 export const STAGE_SCALE = { 1: 0.8, 2: 1.0, 3: 1.2 };
 
@@ -19,8 +37,10 @@ const imageAt = (scene) => scene.add.image(0, R, '__DEFAULT').setOrigin(0.5, 0.9
 
 // outfit: 입은 의상 id (없으면 null). container.setOutfit(id)로 바꾼다.
 // stage: 성장 단계 (그림을 고를 때 쓴다. 크기는 scale로 따로 정한다)
-export function createAnimal(scene, x, y, speciesId, { scale = 1, mood = 'normal', outfit = null, stage = 1 } = {}) {
-  const animal = getAnimal(speciesId);
+// silhouette: true이면 그 모습의 윤곽만 한 가지 어두운 색으로 (얼굴·무늬·색은 숨긴다)
+export function createAnimal(scene, x, y, speciesId, { scale = 1, mood = 'normal', outfit = null, stage = 1, silhouette = false } = {}) {
+  const base = getAnimal(speciesId);
+  const animal = silhouette ? { ...base, body: SILHOUETTE, earColor: SILHOUETTE, earInner: SILHOUETTE, belly: null } : base;
   const container = scene.add.container(x, y).setScale(scale);
   const outfitBack = scene.add.container();
   const g = scene.add.graphics();
@@ -43,7 +63,7 @@ export function createAnimal(scene, x, y, speciesId, { scale = 1, mood = 'normal
     const moodKey = `animal_${speciesId}_lv${stage}_${nextMood}`;
     const key = hasImage(scene, moodKey) ? moodKey : `animal_${speciesId}_lv${stage}_normal`;
     const useImage = hasImage(scene, key);
-    if (useImage) bodyImage.setTexture(key).setDisplaySize(IMAGE_SIZE, IMAGE_SIZE);
+    if (useImage) bodyImage.setTexture(silhouette ? silhouetteKey(scene, key) : key).setDisplaySize(IMAGE_SIZE, IMAGE_SIZE);
     bodyImage.setVisible(useImage);
     if (useImage) return;
     drawEars(g, animal);
@@ -55,7 +75,7 @@ export function createAnimal(scene, x, y, speciesId, { scale = 1, mood = 'normal
       g.fillStyle(animal.belly, 1);
       g.fillEllipse(0, 14, 124, 128);
     }
-    drawFace(g, animal, nextMood);
+    if (!silhouette) drawFace(g, animal, nextMood);
   };
   container.setMood(mood);
   return container;

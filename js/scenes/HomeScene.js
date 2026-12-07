@@ -85,6 +85,15 @@ export class HomeScene extends Phaser.Scene {
       .fillStyle(0xffffff, 0.9).fillRoundedRect(width / 2 - plateW / 2, 496, plateW, 48, 24)
       .lineStyle(3, COLORS.pink, 1).strokeRoundedRect(width / 2 - plateW / 2, 496, plateW, 48, 24);
     this.children.bringToTop(nameText);
+    // 친구가 2마리 이상이면 이름표 양옆의 [◀] [▶]로 함께 지내는 친구를 바꾼다
+    if (state.animals.length > 1) {
+      [-1, 1].forEach((step) => {
+        createButton(this, width / 2 + step * (plateW / 2 + 44), 520, step < 0 ? '◀' : '▶', () => {
+          state.switchAnimal(step);
+          this.scene.restart();
+        }, { width: 64, height: 52, primary: false });
+      });
+    }
 
     const buttonX = (i) => width / 2 + (i - 1.5) * 250;
     CONSUMABLE_CARE.forEach((care, i) => {
@@ -251,14 +260,16 @@ export class HomeScene extends Phaser.Scene {
   }
 
   // 성장 축하: 반짝이와 색종이 속에서 동물이 통통 튀며 커지고, 축하 창에서 새로 열린 것을 알려 준다. 확인을 누르면 화면을 새 단계로 다시 그린다.
-  celebrate({ from, to, games }) {
+  celebrate({ from, to, games, newTop }) {
     const { name } = state.animal;
     const lines = [
       `축하해요! ${name}${josa(name, '이', '가')} 쑥쑥 자랐어요!`,
       `${getStage(from).label} → ${getStage(to).label}`,
     ];
     games.forEach((id) => lines.push(`새 미니게임: ${MINIGAMES.find((g) => g.id === id).name}`));
-    if (ITEMS.some((item) => item.unlockStage > from && item.unlockStage <= to)) lines.push('상점에 새 아이템이 들어왔어요!');
+    // 상점 아이템은 가장 높은 단계가 처음 오를 때만 새로 열린다 (여러 마리)
+    if (newTop && ITEMS.some((item) => item.unlockStage > from && item.unlockStage <= to)) lines.push('상점에 새 아이템이 들어왔어요!');
+    lines.push('동물 도감에 새 모습이 생겼어요!');
 
     this.time.delayedCall(800, () => {
       // 반짝이와 색종이 (design.md "우리 집")

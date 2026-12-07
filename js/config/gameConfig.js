@@ -30,6 +30,7 @@ export const CONFIG = {
   },
 
   nameMaxLength: 8,
+  maxAnimals: 3, // 함께 지낼 수 있는 친구 수 (같은 종 가능, 모든 친구가 Lv.3이면 한 마리 더 입양)
 
   // 아이디(사용자별 저장)
   user: {

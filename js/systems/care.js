@@ -65,12 +65,14 @@ function getStageForXp(xp) {
 }
 
 // 돌봄 뒤 경험치가 다음 단계 기준에 닿았으면 성장시킨다.
-// 성장하면 { from, to, games: 새로 열린 미니게임 id }, 아니면 null. 마지막 단계에서는 경험치만 쌓이고 돌봄은 계속할 수 있다.
+// 성장하면 { from, to, games: 새로 열린 미니게임 id, newTop: 가장 높은 단계가 새로 올랐는지 }, 아니면 null.
+// 마지막 단계에서는 경험치만 쌓이고 돌봄은 계속할 수 있다.
 function checkGrowth() {
   const animal = state.animal;
   const to = getStageForXp(animal.xp);
   if (to <= animal.stage) return null;
   const from = animal.stage;
+  const newTop = to > state.highestStage;
   const games = state.growTo(to);
-  return { from, to, games };
+  return { from, to, games, newTop };
 }

@@ -34,29 +34,31 @@ export class AdoptionScene extends Phaser.Scene {
     }
   }
 
-  // 동물 고르기 (입양 후에는 구경만)
-  showSelect() {
+  // 동물 고르기. picking: 입양할 친구를 고르는 중(처음 입양 또는 새 친구 입양), 아니면 구경과 도감·새 친구 입양 버튼
+  showSelect(picking = !state.animal) {
     this.clearLayer();
     const { width } = CONFIG;
-    const adopted = state.animal;
+    const isFirst = !state.animal;
     let selectedId = null;
 
     this.layer.add(createBanner(this, width / 2, 158, '입양소'));
-    this.layer.add(addText(this, width / 2, 215,
-      adopted ? '마을의 다른 동물 친구들을 구경해 보세요' : '함께 지낼 동물 친구를 골라 주세요', 'body'));
+    let subtitle = '마을의 다른 동물 친구들을 구경해 보세요';
+    if (picking) subtitle = isFirst ? '함께 지낼 동물 친구를 골라 주세요' : '새로 함께 지낼 친구를 골라 주세요';
+    this.layer.add(addText(this, width / 2, 215, subtitle, 'body'));
 
     // 동물 수에 맞춰 카드를 한 줄로 가운데 정렬한다 (6종까지 한 화면에 들어간다)
     const cards = ANIMALS.map((animal, i) => {
       const card = this.add.container(width / 2 + (i - (ANIMALS.length - 1) / 2) * (CARD.width + CARD.gap), 390);
       const frame = this.add.graphics();
       card.add(frame);
-      const isMine = adopted && adopted.species === animal.id;
-      // 우리 친구 카드는 지금 성장 단계와 입은 의상 그대로 보여 준다
-      card.add(createAnimal(this, 0, 0, animal.id, isMine
-        ? { scale: CARD.animalScale, stage: adopted.stage, outfit: adopted.outfit }
+      // 구경할 때 그 종의 우리 친구 카드는 가장 많이 자란 친구의 단계와 의상으로 보여 준다
+      const friends = picking ? [] : state.animals.filter((a) => a.species === animal.id);
+      const shown = friends.reduce((top, a) => (!top || a.stage > top.stage ? a : top), null);
+      card.add(createAnimal(this, 0, 0, animal.id, shown
+        ? { scale: CARD.animalScale, stage: shown.stage, outfit: shown.outfit }
         : { scale: CARD.animalScale }));
-      card.add(isMine
-        ? addText(this, 0, 110, `우리 친구\n${adopted.name}`, 'small')
+      card.add(shown
+        ? addText(this, 0, 110, `우리 친구\n${shown.name}${friends.length > 1 ? ` 외 ${friends.length - 1}` : ''}`, 'small')
         : addText(this, 0, 110, animal.name, 'body'));
       const check = addText(this, 0, -140, '✓ 선택', 'small').setVisible(false);
       card.add(check);
@@ -67,7 +69,7 @@ export class AdoptionScene extends Phaser.Scene {
       };
       card.drawFrame(false);
 
-      if (!adopted) {
+      if (picking) {
         makePressable(card, CARD.width, 300, () => {
           selectedId = animal.id;
           cards.forEach((c, j) => c.drawFrame(ANIMALS[j].id === selectedId));
@@ -78,14 +80,20 @@ export class AdoptionScene extends Phaser.Scene {
       return card;
     });
 
-    if (adopted) {
-      this.layer.add(createButton(this, width / 2, 630, '추가 입양', () => {
-        showMessage(this, '지금은 한 마리만 키울 수 있어요.\n추후 더 많은 친구를 입양할 수 있어요.');
-      }, { width: 300, lockText: '추후 구현 예정' }));
+    if (!picking) {
+      this.layer.add(createButton(this, width / 2 - 170, 630, '동물 도감', () => this.scene.start('DexScene'), { width: 300, primary: false }));
+      const block = state.getAdoptBlock();
+      const lockText = { full: `친구는 ${CONFIG.maxAnimals}마리까지`, growing: '모든 친구가 Lv.3이 되면' }[block] ?? null;
+      this.layer.add(createButton(this, width / 2 + 170, 630, '새 친구 입양', () => {
+        if (block === 'full') showMessage(this, `친구는 ${CONFIG.maxAnimals}마리까지 함께 지낼 수 있어요.`);
+        else if (block === 'growing') showMessage(this, '모든 친구가 Lv.3이 되면\n새 친구를 입양할 수 있어요.');
+        else this.showSelect(true);
+      }, { width: 300, lockText }));
       return;
     }
 
-    const confirm = createButton(this, width / 2, 630, '이 친구로 할래요', () => {
+    const confirmX = isFirst ? width / 2 : width / 2 + 170;
+    const confirm = createButton(this, confirmX, 630, '이 친구로 할래요', () => {
       if (!selectedId) {
         showMessage(this, '먼저 동물 친구를 골라 주세요.');
         return;
@@ -94,6 +102,9 @@ export class AdoptionScene extends Phaser.Scene {
     }, { width: 300 });
     confirm.setAlpha(0.5);
     this.layer.add(confirm);
+    if (!isFirst) {
+      this.layer.add(createButton(this, width / 2 - 170, 630, '돌아가기', () => this.showSelect(false), { width: 300, primary: false }));
+    }
   }
 
   // 이름 짓기
@@ -132,16 +143,22 @@ export class AdoptionScene extends Phaser.Scene {
       // 입력 칸은 캔버스 위에 떠 있어 팝업에 가려지지 않으므로 먼저 없앤다
       this.nameInput.destroy();
       this.nameInput = null;
+      const isFirst = !state.animal;
       state.adopt(speciesId, name);
-      showMessage(this, `${name}${withParticle(name)} 가족이 되었어요!\n이제 마을의 모든 곳을 이용할 수 있어요.`,
-        () => this.scene.start('VillageScene'));
+      if (isFirst) {
+        showMessage(this, `${name}${withParticle(name)} 가족이 되었어요!\n이제 마을의 모든 곳을 이용할 수 있어요.`,
+          () => this.scene.start('VillageScene'));
+      } else {
+        showMessage(this, `${name}${withParticle(name)} 가족이 되었어요!\n이제 우리 집에서 함께 지내요.`,
+          () => this.scene.start('HomeScene'));
+      }
     };
 
     input.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && !e.isComposing) submit();
     });
 
-    this.layer.add(createButton(this, width / 2 - 140, 640, '다시 고르기', () => this.showSelect(), { width: 240, primary: false }));
+    this.layer.add(createButton(this, width / 2 - 140, 640, '다시 고르기', () => this.showSelect(true), { width: 240, primary: false }));
     this.layer.add(createButton(this, width / 2 + 140, 640, '입양하기', submit, { width: 240 }));
   }
 }

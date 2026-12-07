@@ -20,6 +20,7 @@ import { SpotDifferenceScene } from './scenes/SpotDifferenceScene.js';
 import { DodgeScene } from './scenes/DodgeScene.js';
 import { ResultScene } from './scenes/ResultScene.js';
 import { ShopScene } from './scenes/ShopScene.js';
+import { DexScene } from './scenes/DexScene.js';
 import { RenderScalePlugin } from './systems/renderScale.js';
 import { bindONEstoreGame, initializeONEstore } from './systems/onestore.js';
 
@@ -36,7 +37,7 @@ const gameConfig = {
     autoCenter: Phaser.Scale.CENTER_BOTH,
   },
   plugins: { scene: [{ key: 'RenderScale', plugin: RenderScalePlugin, mapping: 'renderScale' }] },
-  scene: [BootScene, TitleScene, UserSelectScene, VillageScene, AdoptionScene, HomeScene, MinigameCenterScene, MochiFactoryScene, KimbapShopScene, StrawberryFarmScene, FishingScene, IceCreamShopScene, BirthdayPartyScene, MatchingCardScene, DeliveryScene, ChocolateFactoryScene, CloudBasketScene, SpotDifferenceScene, DodgeScene, ResultScene, ShopScene],
+  scene: [BootScene, TitleScene, UserSelectScene, VillageScene, AdoptionScene, HomeScene, MinigameCenterScene, MochiFactoryScene, KimbapShopScene, StrawberryFarmScene, FishingScene, IceCreamShopScene, BirthdayPartyScene, MatchingCardScene, DeliveryScene, ChocolateFactoryScene, CloudBasketScene, SpotDifferenceScene, DodgeScene, ResultScene, ShopScene, DexScene],
 };
 
 // 글꼴(Jua)을 불러온 뒤 시작한다. 3초 안에 못 불러오면 기본 글꼴로 시작한다.
