@@ -10,14 +10,18 @@ import { createReverb } from '../audio/synth.js';
 class SoundSystem {
   constructor() {
     this.ctx = null;
-    this.settings = { music: true, sfx: true };
+    this.settings = { enabled: true };
     this.trackId = null; // 지금 장면의 곡 (음악을 꺼 두었어도 기억해 두었다가 켜면 이 곡을 튼다)
     this.player = null; // 지금 연주 중인 곡 (언제나 하나뿐)
     this.lastPlayed = {};
   }
 
   init(game) {
-    this.settings = { ...this.settings, ...storage.loadSoundSettings() };
+    const saved = storage.loadSoundSettings();
+    // 이전 { music, sfx } 저장값은 둘 다 켜져 있을 때만 켜짐으로 옮긴다.
+    this.settings = saved && typeof saved.enabled === 'boolean'
+      ? { enabled: saved.enabled }
+      : { enabled: !(saved && (saved.music === false || saved.sfx === false)) };
     const manager = game.sound;
     if (!manager || !manager.context) return; // 소리를 낼 수 없는 브라우저: 조용히 게임만 한다
     this.ctx = manager.context;
@@ -39,7 +43,7 @@ class SoundSystem {
 
   // 효과음. options.pitch: 반음 단위로 높이기
   play(name, options = {}) {
-    if (!this.ctx || !this.settings.sfx || this.ctx.state !== 'running') return;
+    if (!this.ctx || !this.settings.enabled || this.ctx.state !== 'running') return;
     const now = performance.now();
     const gap = SOUND.minGapMs[name] ?? SOUND.minGapMs.default;
     if (now - (this.lastPlayed[name] || 0) < gap) return;
@@ -57,20 +61,24 @@ class SoundSystem {
   restartMusic() {
     if (this.player) this.player.stop();
     this.player = null;
-    if (!this.ctx || !this.settings.music || !this.trackId) return;
+    if (!this.ctx || !this.settings.enabled || !this.trackId) return;
     this.player = new MusicPlayer(this.ctx, this.musicBus, this.reverbSend, this.trackId);
     this.player.start();
   }
 
-  setMusicOn(on) {
-    this.settings.music = on;
+  setOn(on) {
+    this.settings.enabled = on;
     storage.saveSoundSettings(this.settings);
     this.restartMusic();
   }
 
-  setSfxOn(on) {
-    this.settings.sfx = on;
-    storage.saveSoundSettings(this.settings);
+  toggle() {
+    this.setOn(!this.settings.enabled);
+    return this.settings.enabled;
+  }
+
+  get isOn() {
+    return this.settings.enabled;
   }
 }
 

@@ -32,6 +32,9 @@ const gameConfig = {
   width: CONFIG.width * CONFIG.renderScale,
   height: CONFIG.height * CONFIG.renderScale,
   backgroundColor: '#B9E3F5',
+  antialias: true,
+  roundPixels: true,
+  render: { antialias: true, pixelArt: false, roundPixels: true },
   dom: { createContainer: true }, // 이름·아이디 입력 칸
   scale: {
     mode: Phaser.Scale.FIT,

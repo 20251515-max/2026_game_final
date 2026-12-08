@@ -1,7 +1,6 @@
 import { CONFIG } from '../config/gameConfig.js';
 import { addText, drawPanel } from './theme.js';
 import { createButton } from './button.js';
-import { sound } from '../systems/sound.js';
 
 const DEPTH = 1000;
 
@@ -22,7 +21,6 @@ function createWindow(scene, message) {
   layer.add([shade, box, text]);
   return layer;
 }
-
 export function showMessage(scene, message, onClose) {
   const layer = createWindow(scene, message);
   const ok = createButton(scene, CONFIG.width / 2, CONFIG.height / 2 + 100, '확인', () => {
@@ -32,7 +30,6 @@ export function showMessage(scene, message, onClose) {
   layer.add(ok);
   return layer;
 }
-
 // 여러 갈래 중 하나를 고르는 창. options: [{ label, onClick }] (최대 4개), 아래에 [닫기]
 export function showMenu(scene, message, options) {
   const layer = createWindow(scene, message);
@@ -89,32 +86,3 @@ export function showConfirm(scene, message, { primaryLabel, secondaryLabel, onPr
   return layer;
 }
 
-// 소리 설정 창 (위쪽 바 [소리]): [배경음악 켜짐/꺼짐] [효과음 켜짐/꺼짐]. 누를 때마다 바뀌고 바로 저장된다.
-// 창이 열린 동안 장면의 시간을 멈춘다 (미니게임 제한 시간이 줄지 않게)
-export function showSoundSettings(scene) {
-  const layer = createWindow(scene, '소리 설정');
-  const wasPaused = scene.time.paused;
-  scene.time.paused = true;
-  const y = CONFIG.height / 2 + 15;
-  [
-    { x: -150, name: '배경음악', isOn: () => sound.settings.music, turn: (on) => sound.setMusicOn(on) },
-    { x: 150, name: '효과음', isOn: () => sound.settings.sfx, turn: (on) => sound.setSfxOn(on) },
-  ].forEach((row) => {
-    let button = null;
-    const draw = () => {
-      if (button) button.destroy();
-      const on = row.isOn();
-      button = createButton(scene, CONFIG.width / 2 + row.x, y, `${row.name} ${on ? '켜짐' : '꺼짐'}`, () => {
-        row.turn(!on);
-        draw();
-      }, { width: 270, primary: on });
-      layer.add(button);
-    };
-    draw();
-  });
-  layer.add(createButton(scene, CONFIG.width / 2, y + 105, '닫기', () => {
-    scene.time.paused = wasPaused;
-    layer.destroy();
-  }, { primary: false }));
-  return layer;
-}

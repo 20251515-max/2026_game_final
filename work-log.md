@@ -559,3 +559,8 @@
 - 요청 요약: 새 그림 적용 마무리 - 전체 회귀 테스트(미니게임 12종 실제 모드, 튜토리얼 12개, 소리)와 문서 정리
 - 수정한 파일: design.md(마을 건물 자리·잠김 표시, 지도 장소 그림 크기, 그림 규격표), asset_manifest.md·art-plan.md(적용 상태), tasks.md(7-D9), .gitignore(quick_assets_src/, dream_village_quick_assets.zip)
 - 판단 근거: 그림 교체가 장면 시작·튜토리얼·소리 흐름에 영향이 없는지 지난 작업과 같은 테스트로 다시 확인했고, 압축 원본은 배포에서 빼고 적용본만 assets/images에 둔다
+
+## 2026-12-08 23:35
+- 요청 요약: 최종 디자인 마무리 1차 — 그림 비율·렌더 선명도·도형 조작물의 입체감 점검, 배경음악·효과음 통합 소리 토글로 단순화
+- 수정한 파일: js/main.js, js/systems/sound.js, js/ui/topBar.js, js/ui/button.js, js/ui/popup.js, js/ui/assetImage.js, spec.md, design.md, tasks.md, prompt.txt, work-log.md
+- 판단 근거: 원본의 낮은 해상도 자체는 코드로 복원할 수 없으므로 확대 왜곡을 먼저 없애고 공통 그림자·고해상도 렌더 설정으로 남은 도형과 새 PNG가 같은 깊이감을 갖게 했으며, 소리 상태는 한 값으로 저장해 화면 이동·재실행에도 유지되게 했다.

@@ -73,6 +73,14 @@ export function createButton(scene, x, y, label, onClick, options = {}) {
     onClick();
   });
 
+  // 짧은 상태형 버튼(소리 켜기/끄기 등)은 장면을 다시 만들지 않고 문구만 바꾼다.
+  button.setLabel = (nextLabel) => {
+    if (lockText || labels.length !== 1) return;
+    const labelText = labels[0].text;
+    labelText.setText(nextLabel).setScale(1);
+    if (labelText.width > width - 24) labelText.setScale((width - 24) / labelText.width);
+  };
+
   return button;
 }
 

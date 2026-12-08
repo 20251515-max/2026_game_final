@@ -2,7 +2,7 @@ import { CONFIG, getStage, getUserLevel } from '../config/gameConfig.js';
 import { state } from '../systems/state.js';
 import { COLORS, FONT_DISPLAY, addText } from './theme.js';
 import { createButton } from './button.js';
-import { showSoundSettings } from './popup.js';
+import { sound } from '../systems/sound.js';
 import { SKIN, drawGauge, fillRoundedGradient } from './uiSkin.js';
 
 export const TOP_BAR_HEIGHT = 104;
@@ -32,9 +32,12 @@ export function createTopBar(scene, onBack = null, backLabel = '마을로') {
   if (onBack) {
     bar.add(createButton(scene, 100, TOP_BAR_HEIGHT / 2, backLabel, onBack, { width: 170, primary: false }));
   }
-  // 소리 설정 (배경음악·효과음 켜고 끄기)
-  bar.add(createButton(scene, SOUND_BUTTON.x, TOP_BAR_HEIGHT / 2, '소리', () => showSoundSettings(scene),
-    { width: SOUND_BUTTON.width, height: 72, primary: false }));
+  // 배경음악과 효과음을 함께 켜고 끈다. 설정은 기기에 저장된다.
+  const soundButton = createButton(scene, SOUND_BUTTON.x, TOP_BAR_HEIGHT / 2, sound.isOn ? '소리 끄기' : '소리 켜기', () => {
+    const on = sound.toggle();
+    soundButton.setLabel(on ? '소리 끄기' : '소리 켜기');
+  }, { width: SOUND_BUTTON.width, height: 72, primary: false });
+  bar.add(soundButton);
 
   const animal = state.animal;
   const center = animal
