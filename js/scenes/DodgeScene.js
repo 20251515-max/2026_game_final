@@ -1,3 +1,4 @@
+import { sound } from '../systems/sound.js';
 import { CONFIG } from '../config/gameConfig.js';
 import { DODGE_STAGES, DODGE_TUTORIAL_STAGE } from '../data/dodgeStageData.js';
 import { clearReward } from '../systems/reward.js';
@@ -137,7 +138,10 @@ export class DodgeScene extends Phaser.Scene {
     p.x = Phaser.Math.Clamp(p.x, PLAYER_BODY, this.stage.length - PLAYER_BODY);
     this.farthestX = Math.max(this.farthestX, p.x);
 
-    if (jump && p.y === 0) p.vy = RULES.jumpSpeed;
+    if (jump && p.y === 0) {
+      p.vy = RULES.jumpSpeed;
+      sound.play('jump');
+    }
     p.vy -= RULES.gravity * dt;
     p.y += p.vy * dt;
     if (p.y <= 0) {
@@ -158,6 +162,7 @@ export class DodgeScene extends Phaser.Scene {
       if (!this.overlaps(item.x, item.y, ITEM_HIT, ITEM_HIT)) return true;
       item.destroy();
       this.collected += 1;
+      sound.play('star');
       this.updateHud();
       return false;
     });
@@ -168,6 +173,7 @@ export class DodgeScene extends Phaser.Scene {
     if (this.invincibleLeft > 0) return;
     const hit = this.obstacles.some((o) => this.overlaps(o.x, o.y, o.width * HIT_MARGIN, o.height * HIT_MARGIN));
     if (!hit) return;
+    sound.play('hurt');
     if (!this.tutorial) this.lives -= 1; // 튜토리얼은 부딪혀도 생명력이 줄지 않는다
     this.invincibleLeft = RULES.invincibleTime;
     this.playerView.setMood('sad');
@@ -189,6 +195,7 @@ export class DodgeScene extends Phaser.Scene {
         this.finish(true);
         return;
       }
+      sound.play('error');
       this.showNotice(`아이템을 ${this.goal - this.collected}개 더 모아야 해요!`);
     }
     this.atGoal = reached;

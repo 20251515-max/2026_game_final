@@ -1,3 +1,4 @@
+import { sound } from '../../systems/sound.js';
 import { CONFIG } from '../../config/gameConfig.js';
 import { ANIMALS } from '../../data/animalData.js';
 import { state } from '../../systems/state.js';
@@ -206,6 +207,7 @@ export class CookingOrderScene extends Phaser.Scene {
     }
     // 마지막 단계를 마치면 손님에게 바로 전달해 판정한다
     const last = this.stepIndex === this.process.length - 1;
+    if (!last) sound.play('step');
     this.stepTimer = this.time.delayedCall(STEP_DELAY_MS, () => (last ? this.sell() : this.startStep(this.stepIndex + 1)));
   }
 
@@ -231,11 +233,16 @@ export class CookingOrderScene extends Phaser.Scene {
 
   draggable(obj, options) {
     const active = () => this.canAct() && !this.stepDone;
+    obj.on('dragstart', () => { if (active()) sound.play('pick'); });
     return makeDraggable(obj, {
       ...options,
       canDrag: active,
       onDrag: options.onDrag && ((...args) => { if (active()) options.onDrag(...args); }),
-      onDrop: options.onDrop && ((...args) => active() && options.onDrop(...args)),
+      onDrop: options.onDrop && ((...args) => {
+        const kept = active() && options.onDrop(...args);
+        if (kept) sound.play('drop');
+        return kept;
+      }),
     });
   }
 
@@ -254,6 +261,7 @@ export class CookingOrderScene extends Phaser.Scene {
     if (matched) {
       this.sold += 1;
       this.updateHud();
+      sound.play('sell');
       this.showReaction('♥ 고마워요!\n정말 맛있겠다!', 'happy');
       if (this.tutorial) {
         this.guide.hideHand();
@@ -270,6 +278,7 @@ export class CookingOrderScene extends Phaser.Scene {
         this.nextCustomer();
       });
     } else {
+      sound.play('wrong');
       this.showReaction('앗, 주문이랑 달라요…\n다시 만들어 줄래요?', 'sad');
       this.retryTimer = this.time.delayedCall(REACTION_MS, () => this.retry());
     }

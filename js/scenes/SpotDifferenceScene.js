@@ -1,3 +1,4 @@
+import { sound } from '../systems/sound.js';
 import { CONFIG } from '../config/gameConfig.js';
 import { SPOT_PICTURE, SPOT_PUZZLES } from '../data/spotData.js';
 import { imagePath } from '../data/assetList.js';
@@ -90,6 +91,7 @@ export class SpotDifferenceScene extends Phaser.Scene {
     }
 
     this.found.add(index);
+    sound.play('correct');
     this.pictures.forEach((picture) => drawFoundMark(this, picture, this.puzzle.differences[index]));
     this.updateHud();
     if (this.tutorial) {
@@ -111,6 +113,7 @@ export class SpotDifferenceScene extends Phaser.Scene {
 
   // 오답: 누른 자리에 ✕를 띄우고 시간을 줄인다
   onWrong(picture, x, y) {
+    sound.play('wrong');
     showWrongMark(this, picture, x, y);
     if (this.tutorial) return; // 튜토리얼은 시간이 줄지 않는다
     this.wrongs += 1;

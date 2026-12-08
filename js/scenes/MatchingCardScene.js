@@ -1,3 +1,4 @@
+import { sound } from '../systems/sound.js';
 import { CARD_PICTURES, CARD_ROUNDS, makeDeck } from '../data/cardData.js';
 import { roundReward } from '../systems/reward.js';
 import { state } from '../systems/state.js';
@@ -105,6 +106,7 @@ export class MatchingCardScene extends Phaser.Scene {
   pick(card) {
     if (this.finished || this.busy || this.time.paused || card.isOpen) return;
     this.busy = true;
+    sound.play('flip');
     card.flip(true, () => {
       this.opened.push(card);
       if (this.opened.length < 2) {
@@ -120,6 +122,7 @@ export class MatchingCardScene extends Phaser.Scene {
     const [a, b] = this.opened;
     this.opened = [];
     if (a.picture.type === b.picture.type && a.picture.id === b.picture.id) {
+      sound.play('match');
       a.setMatched();
       b.setMatched();
       this.found += 1;
@@ -130,6 +133,7 @@ export class MatchingCardScene extends Phaser.Scene {
       return;
     }
     // 다르면 잠깐 보여 주고 다시 뒤집는다
+    sound.play('wrong');
     this.mistakesLeft -= 1;
     this.updateHud();
     if (this.mistakesLeft <= 0) {
@@ -153,6 +157,7 @@ export class MatchingCardScene extends Phaser.Scene {
   }
 
   clearRound() {
+    sound.play('clear');
     if (this.tutorial) {
       this.finished = true;
       this.time.delayedCall(END_MS, () => this.guide.complete());

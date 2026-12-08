@@ -22,6 +22,7 @@ import { ResultScene } from './scenes/ResultScene.js';
 import { ShopScene } from './scenes/ShopScene.js';
 import { DexScene } from './scenes/DexScene.js';
 import { RenderScalePlugin } from './systems/renderScale.js';
+import { SoundScenePlugin, sound } from './systems/sound.js';
 import { bindONEstoreGame, initializeONEstore } from './systems/onestore.js';
 
 const gameConfig = {
@@ -36,19 +37,28 @@ const gameConfig = {
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH,
   },
-  plugins: { scene: [{ key: 'RenderScale', plugin: RenderScalePlugin, mapping: 'renderScale' }] },
+  plugins: {
+    scene: [
+      { key: 'RenderScale', plugin: RenderScalePlugin, mapping: 'renderScale' },
+      { key: 'SoundPlugin', plugin: SoundScenePlugin }, // 장면마다 배경음악 고르기
+    ],
+  },
   scene: [BootScene, TitleScene, UserSelectScene, VillageScene, AdoptionScene, HomeScene, MinigameCenterScene, MochiFactoryScene, KimbapShopScene, StrawberryFarmScene, FishingScene, IceCreamShopScene, BirthdayPartyScene, MatchingCardScene, DeliveryScene, ChocolateFactoryScene, CloudBasketScene, SpotDifferenceScene, DodgeScene, ResultScene, ShopScene, DexScene],
 };
 
-// 글꼴(Jua)을 불러온 뒤 시작한다. 3초 안에 못 불러오면 기본 글꼴로 시작한다.
+// 글꼴(본문 Jua, 제목 Bagel Fat One, assets/fonts)을 불러온 뒤 시작한다. 3초 안에 못 불러오면 기본 글꼴로 시작한다.
 async function bootGame() {
   // In a regular browser initializeAsync resolves with err; the game remains playable there.
   await initializeONEstore();
-  const fontReady = document.fonts.load('26px Jua');
+  const fontReady = Promise.all([document.fonts.load('26px Jua'), document.fonts.load("26px 'Bagel Fat One'")]);
   const timeout = new Promise((resolve) => setTimeout(resolve, 3000));
   Promise.race([fontReady, timeout])
     .catch(() => {})
-    .then(() => bindONEstoreGame(new Phaser.Game(gameConfig)));
+    .then(() => {
+      const game = new Phaser.Game(gameConfig);
+      sound.init(game);
+      bindONEstoreGame(game);
+    });
 }
 
 if (document.readyState === 'complete') bootGame();

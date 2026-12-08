@@ -6,10 +6,12 @@
 // - monggle-village-user:<key>  : 그 아이디의 게임 데이터
 // - monggle-village-save        : 아이디 기능 전의 저장 데이터. 아이디로 옮기면 지운다.
 // - monggle-village-save-backup : 옮긴 예전 데이터의 백업. 이 키가 있으면 이미 옮긴 것으로 보고 다시 옮기지 않는다.
+// - monggle-village-sound       : 소리 설정 { music, sfx } (아이디와 관계없이 이 기기에 하나)
 const PREFIX = 'monggle-village-';
 const USERS_KEY = `${PREFIX}users`;
 const LEGACY_KEY = `${PREFIX}save`;
 const LEGACY_BACKUP_KEY = `${PREFIX}save-backup`;
+const SOUND_KEY = `${PREFIX}sound`;
 
 function userDataKey(key) {
   return `${PREFIX}user:${key}`;
@@ -47,6 +49,16 @@ export const storage = {
 
   saveUserData(key, data) {
     localStorage.setItem(userDataKey(key), JSON.stringify(data));
+  },
+
+  // 소리 설정. 없거나 읽을 수 없으면 null
+  loadSoundSettings() {
+    const data = readJson(SOUND_KEY);
+    return data && typeof data === 'object' && !Array.isArray(data) ? data : null;
+  },
+
+  saveSoundSettings(settings) {
+    localStorage.setItem(SOUND_KEY, JSON.stringify(settings));
   },
 
   // 아직 옮기지 않은 예전 저장 데이터. 없거나, 이미 옮겼거나, 읽을 수 없으면 null (읽을 수 없는 데이터도 지우지 않는다)

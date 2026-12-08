@@ -1,3 +1,4 @@
+import { sound } from '../../systems/sound.js';
 import { CONFIG } from '../../config/gameConfig.js';
 import { DOUGHS, FRUITS } from '../../data/mochiData.js';
 import { createButton } from '../../ui/button.js';
@@ -61,6 +62,7 @@ export const MOCHI_PROCESS = [
           rolled += Math.abs(dx);
           const progress = Math.min(1, rolled / RULES.rollDistance);
           dough.setScale(1 + 1.3 * progress, 1 + 0.6 * progress);
+          sound.play('rub');
           gauge.setValue(progress);
           if (progress >= 1) scene.completeStep();
         },
@@ -122,6 +124,7 @@ export const MOCHI_PROCESS = [
         start = null; // 한 번 그을 때 한 번만 자른다
         cuts += 1;
         gauge.setValue(cuts / RULES.cuts);
+        sound.play('chop');
         if (cuts < RULES.cuts) return;
         fruit.destroy();
         marks.clear();
@@ -149,6 +152,7 @@ export const MOCHI_PROCESS = [
         const now = scene.time.now;
         if (now - lastTap > RULES.doubleTapMs) { // 첫 번째 누름
           lastTap = now;
+          sound.play('pop');
           return;
         }
         parts.forEach((obj) => obj.destroy());
@@ -200,6 +204,7 @@ export const MOCHI_PROCESS = [
               dots += 1;
               drawSprinkle(sprinkles, id, mochi.x + Phaser.Math.Between(-70, 70), mochi.y + Phaser.Math.Between(-25, 55));
             }
+            sound.play('shake');
             gauge.setValue(shaken / RULES.shakeDistance);
             if (shaken >= RULES.shakeDistance) done(id);
           },

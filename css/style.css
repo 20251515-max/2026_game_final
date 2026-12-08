@@ -1,3 +1,16 @@
+/* 게임 글꼴 (assets/fonts, SIL Open Font License). 게임에 쓰는 글자만 남겨 크기를 줄였다 */
+@font-face {
+  font-family: 'Jua';
+  src: url('../assets/fonts/jua.woff2') format('woff2');
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Bagel Fat One';
+  src: url('../assets/fonts/bagel-fat-one.woff2') format('woff2');
+  font-display: block;
+}
+
 html,
 body {
   margin: 0;

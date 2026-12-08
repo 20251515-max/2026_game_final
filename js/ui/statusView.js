@@ -1,6 +1,7 @@
 import { CONFIG } from '../config/gameConfig.js';
 import { COLORS, addText, drawPanel } from './theme.js';
 import { addImage } from './assetImage.js';
+import { drawGauge } from './uiSkin.js';
 
 // 우리 집의 상태 판: 아이콘 + 이름 + 게이지 + 숫자. 나중에 아이콘을 이미지로 바꿀 때는 이 파일만 고친다.
 // 화면에서는 어린이가 알기 쉬운 이름을 쓴다. 배고픔은 내부 포만감의 반대이므로 (최대치 − 포만감)으로 보여 준다.
@@ -44,19 +45,7 @@ function addRow(scene, panel, y, iconKey, label, ratio, fillColor, valueText) {
   panel.add(drawStatIcon(scene, 34, y, iconKey));
   panel.add(addText(scene, 62, y, label, 'body').setOrigin(0, 0.5));
 
-  const gauge = scene.add.graphics({ x: 164, y: y - GAUGE_HEIGHT / 2 });
-  gauge.fillStyle(0xffffff, 1);
-  gauge.fillRoundedRect(0, 0, GAUGE_WIDTH, GAUGE_HEIGHT, 12);
-  const filled = Math.round(GAUGE_WIDTH * Phaser.Math.Clamp(ratio, 0, 1));
-  if (filled > 0) {
-    const w = Math.max(filled, GAUGE_HEIGHT);
-    gauge.fillStyle(fillColor, 1);
-    gauge.fillRoundedRect(0, 0, w, GAUGE_HEIGHT, 12);
-    gauge.fillStyle(0xffffff, 0.45).fillRoundedRect(6, 4, w - 12, 6, 3); // 윗면 빛
-  }
-  gauge.lineStyle(3, COLORS.brown, 1);
-  gauge.strokeRoundedRect(0, 0, GAUGE_WIDTH, GAUGE_HEIGHT, 12);
-  panel.add(gauge);
+  panel.add(drawGauge(scene.add.graphics(), 164, y - GAUGE_HEIGHT / 2, GAUGE_WIDTH, GAUGE_HEIGHT, ratio, fillColor));
 
   panel.add(addText(scene, 364, y, valueText, 'small'));
 }

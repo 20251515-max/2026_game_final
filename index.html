@@ -4,15 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>꿈빛 동물마을</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
   <link rel="stylesheet" href="css/style.css">
   <script type="module">
     // Keep this bootstrap at the document top level: SDK -> Phaser -> game code.
     import { createSDK } from 'https://h5sdk.onestore.net/lib/v1.2.0/onestore-h5-sdk.min.js';
 
-    window.oneStoreSDK = createSDK();
+    try {
+      window.oneStoreSDK = createSDK();
+    } catch (error) {
+      // A regular browser must still start the game when no ONE store bridge exists.
+      window.oneStoreSDK = null;
+      console.warn('ONE store SDK initialization was skipped.', error);
+    }
 
     const phaserScript = document.createElement('script');
     phaserScript.src = 'https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js';

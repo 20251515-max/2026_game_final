@@ -1,3 +1,4 @@
+import { sound } from '../systems/sound.js';
 import { CONFIG } from '../config/gameConfig.js';
 import { ANIMALS } from '../data/animalData.js';
 import { INTRO_LINES, ROUNDS, TUTORIAL_ROUNDS, SPOTS, makeTarget } from '../data/partyData.js';
@@ -190,6 +191,7 @@ export class BirthdayPartyScene extends Phaser.Scene {
   place(spotId, propId) {
     this.removePlaced(spotId);
     const spot = SPOTS.find((s) => s.id === spotId);
+    sound.play('place');
     const prop = createProp(this, spot.x, spot.y, propId).setDepth(10);
     prop.spotId = spotId;
     this.placed[spotId] = prop;
@@ -229,7 +231,11 @@ export class BirthdayPartyScene extends Phaser.Scene {
     return makeDraggable(obj, {
       ...options,
       canDrag: active,
-      onDrop: (...args) => active() && options.onDrop(...args),
+      onDrop: (...args) => {
+        const kept = active() && options.onDrop(...args);
+        if (kept) sound.play('place');
+        return kept;
+      },
     });
   }
 
@@ -240,6 +246,7 @@ export class BirthdayPartyScene extends Phaser.Scene {
     const wrong = SPOTS.filter((s) => (this.placed[s.id] ? this.placed[s.id].propId : undefined) !== this.target[s.id]);
     if (wrong.length === 0) {
       this.cleared += 1;
+      sound.play('clear');
       this.friend.setMood('happy');
       this.message.setText('맞아! 바로 이거야!');
       if (this.tutorial) {
@@ -256,6 +263,7 @@ export class BirthdayPartyScene extends Phaser.Scene {
     }
     // 틀린 자리를 표시하고 한 번 더 보여 준다 (놓은 소품은 그대로 둔다)
     this.perfect = false;
+    sound.play('wrong');
     wrong.forEach((s) => this.spots[s.id].setMark('wrong'));
     this.friend.setMood('sad');
     this.message.setText(`앗, ${wrong.length}군데가 달라.\n한 번 더 보여 줄게!`);
@@ -271,6 +279,7 @@ export class BirthdayPartyScene extends Phaser.Scene {
     this.finished = true;
     this.timer.remove();
     this.setPhase('celebrate');
+    sound.play('party');
     this.friend.setMood('happy');
     this.message.setText('고마워! 덕분에\n최고의 생일파티야!');
     const banner = this.add.graphics().setDepth(301);

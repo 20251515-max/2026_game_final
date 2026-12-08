@@ -1,6 +1,7 @@
 import { CONFIG } from '../config/gameConfig.js';
 import { addText, drawPanel } from './theme.js';
 import { createButton } from './button.js';
+import { sound } from '../systems/sound.js';
 
 const DEPTH = 1000;
 
@@ -9,7 +10,7 @@ function createWindow(scene, message) {
   const { width, height } = CONFIG;
   const layer = scene.add.container(0, 0).setDepth(DEPTH);
 
-  const shade = scene.add.rectangle(width / 2, height / 2, width, height, 0x000000, 0.35);
+  const shade = scene.add.rectangle(width / 2, height / 2, width, height, 0x2b1a10, 0.45); // 따뜻한 갈색으로 뒤 화면을 가린다
   shade.setInteractive(); // 뒤쪽 버튼이 눌리지 않게 막는다
 
   const box = drawPanel(scene.add.graphics(), width / 2 - 340, height / 2 - 170, 680, 340);
@@ -85,5 +86,35 @@ export function showConfirm(scene, message, { primaryLabel, secondaryLabel, onPr
     onSecondary();
   }, { width: 260, primary: false });
   layer.add([primary, secondary]);
+  return layer;
+}
+
+// 소리 설정 창 (위쪽 바 [소리]): [배경음악 켜짐/꺼짐] [효과음 켜짐/꺼짐]. 누를 때마다 바뀌고 바로 저장된다.
+// 창이 열린 동안 장면의 시간을 멈춘다 (미니게임 제한 시간이 줄지 않게)
+export function showSoundSettings(scene) {
+  const layer = createWindow(scene, '소리 설정');
+  const wasPaused = scene.time.paused;
+  scene.time.paused = true;
+  const y = CONFIG.height / 2 + 15;
+  [
+    { x: -150, name: '배경음악', isOn: () => sound.settings.music, turn: (on) => sound.setMusicOn(on) },
+    { x: 150, name: '효과음', isOn: () => sound.settings.sfx, turn: (on) => sound.setSfxOn(on) },
+  ].forEach((row) => {
+    let button = null;
+    const draw = () => {
+      if (button) button.destroy();
+      const on = row.isOn();
+      button = createButton(scene, CONFIG.width / 2 + row.x, y, `${row.name} ${on ? '켜짐' : '꺼짐'}`, () => {
+        row.turn(!on);
+        draw();
+      }, { width: 270, primary: on });
+      layer.add(button);
+    };
+    draw();
+  });
+  layer.add(createButton(scene, CONFIG.width / 2, y + 105, '닫기', () => {
+    scene.time.paused = wasPaused;
+    layer.destroy();
+  }, { primary: false }));
   return layer;
 }

@@ -1,3 +1,4 @@
+import { sound } from '../systems/sound.js';
 import { CONFIG } from '../config/gameConfig.js';
 import { CHOCOLATES, DISCARD, getChocolate, pickChocolate } from '../data/chocolateData.js';
 import { recordReward, bestRecordText } from '../systems/reward.js';
@@ -14,6 +15,7 @@ import { TutorialGuide } from '../ui/tutorialGuide.js';
 // 맞히면 콤보가 쌓여 점수가 커지고, 틀리거나 벨트 끝을 지나 놓치면 콤보만 0이 된다. 시간이 갈수록 벨트가 빨라진다.
 // 기록형: 제한 시간이 끝날 때까지 하고, 점수가 기록이다.
 const RULES = CONFIG.minigames.chocolate;
+const COMBO_PITCH = [0, 2, 4, 5, 7, 9, 11, 12]; // 맞힐 때 소리 높이(반음): 콤보 1, 2, 3…번째
 const BELT = { left: 50, right: 930, top: 240, height: 110 };
 const BELT_Y = BELT.top + BELT.height / 2;
 const CHOC_SIZE = 80;
@@ -177,6 +179,7 @@ export class ChocolateFactoryScene extends Phaser.Scene {
 
     this.chocolates.shift();
     this.combo += 1;
+    sound.play('correct', { pitch: COMBO_PITCH[Math.min(this.combo, COMBO_PITCH.length) - 1] }); // 콤보가 쌓일수록 높은 음
     const points = Math.min(RULES.maxPoints, RULES.basePoints + Math.floor(this.combo / RULES.comboStep) * RULES.comboBonus);
     this.score += points;
     const bin = this.bins[key];
@@ -190,6 +193,7 @@ export class ChocolateFactoryScene extends Phaser.Scene {
   }
 
   breakCombo(text) {
+    sound.play('wrong');
     this.combo = 0;
     this.feedback.setText(text);
     this.updateHud();

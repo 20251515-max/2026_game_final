@@ -1,3 +1,4 @@
+import { sound } from '../systems/sound.js';
 import { CONFIG, getUserLevel } from '../config/gameConfig.js';
 import { getMinigame } from '../data/minigameData.js';
 import { ITEMS } from '../data/itemData.js';
@@ -27,6 +28,7 @@ export class ResultScene extends Phaser.Scene {
     drawResultBackground(this, data.success);
     const { xp, levelUp } = claimMinigameXp(data.gameId, data.reward); // 위쪽 바의 레벨이 새 경험치로 보이도록 먼저 받는다
     createTopBar(this);
+    sound.play(data.success ? 'win' : 'lose');
 
     drawPanel(this.add.graphics(), width / 2 - 420, 140, 840, 400);
 
@@ -59,7 +61,10 @@ export class ResultScene extends Phaser.Scene {
       { width: 270, primary: false });
     createButton(this, width / 2 + 300, 630, '다시 하기', () => startMinigame(this, game.id), { width: 270 });
 
-    if (levelUp) showLevelUp(this, levelUp);
+    if (levelUp) {
+      this.time.delayedCall(900, () => sound.play('levelup')); // 결과 음악 뒤에
+      showLevelUp(this, levelUp);
+    }
   }
 }
 

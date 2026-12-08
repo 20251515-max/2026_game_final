@@ -1,3 +1,4 @@
+import { sound } from '../systems/sound.js';
 import { CONFIG, getUnlockText } from '../config/gameConfig.js';
 import { ITEM_CATEGORIES, getCategory, getItemPrice, getCategoryItems } from '../data/itemData.js';
 import { state } from '../systems/state.js';
@@ -102,11 +103,13 @@ export class ShopScene extends Phaser.Scene {
   onItemPressed(item, block, price) {
     const name = item.name;
     if (block === 'locked') {
+      sound.play('error');
       const condition = getUnlockText(item.unlockLevel);
       showMessage(this, `${name}${josa(name, '은', '는')} ${condition}.`);
     } else if (block === 'owned') {
       showMessage(this, `${name}${josa(name, '은', '는')} 이미 갖고 있어요.`);
     } else if (block === 'points') {
+      sound.play('error');
       showMessage(this, `포인트가 ${price - state.points}P 모자라요.
 미니게임을 하고 포인트를 모아 보세요!`);
     } else {
@@ -121,6 +124,7 @@ export class ShopScene extends Phaser.Scene {
 
   purchase(item, price) {
     if (!buyItem(item)) return;
+    sound.play('buy');
     this.topBar.refreshPoints();
     this.renderItems(this.categoryId);
 

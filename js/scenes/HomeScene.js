@@ -1,3 +1,4 @@
+import { sound } from '../systems/sound.js';
 import { CONFIG, getStage } from '../config/gameConfig.js';
 import { ITEMS } from '../data/itemData.js';
 import { state } from '../systems/state.js';
@@ -120,6 +121,7 @@ export class HomeScene extends Phaser.Scene {
     const result = useConsumable(item);
     if (!result) return;
     this.refreshStatus();
+    sound.play(care.category === 'food' ? 'eat' : 'wash');
     this.react('happy', care.doneText(item));
     this.showGain(care.gainText(result));
     if (result.growth) this.celebrate(result.growth);
@@ -147,6 +149,7 @@ export class HomeScene extends Phaser.Scene {
     if (!result) return;
     const { happiness, satiety, cleanliness } = result.stats;
     this.refreshStatus();
+    sound.play('play');
     this.react('happy', `신나요! ${item.name} 놀이 재미있어요!`);
     // 포만감이 줄면 화면의 배고픔은 그만큼 늘어난다
     this.showGain(`행복 +${happiness}  ·  배고픔 +${-satiety}  ·  청결 −${-cleanliness}  ·  경험치 +${result.xp}`);
@@ -260,6 +263,7 @@ export class HomeScene extends Phaser.Scene {
     this.time.delayedCall(800, () => {
       // 반짝이와 색종이 (design.md "우리 집")
       const { root } = this.friends.selectedFriend;
+      sound.play('grow');
       playSparkles(this, root.x, root.y - 60, 100);
       playConfetti(this, { x: CONFIG.width / 2, y: CONFIG.height / 2, width: CONFIG.width, height: CONFIG.height });
       this.friends.grow(from, to, () => {

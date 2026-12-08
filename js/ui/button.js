@@ -1,6 +1,8 @@
-import { BUTTON_COLORS, addText, drawLock } from './theme.js';
+import { sound } from '../systems/sound.js';
+import { BUTTON_COLORS, FONT_DISPLAY, addText, drawLock } from './theme.js';
+import { SKIN, fillRoundedGradient } from './uiSkin.js';
 
-// 둥근 버튼 (design.md "버튼"). 누르면 95% 크기로 줄고 색이 조금 진해진다.
+// 둥근 버튼 (design.md "버튼"). 누르면 95% 크기로 줄고, 몸통이 아래 두께 쪽으로 눌려 들어간다.
 // options.primary: 주 버튼(분홍 + 흰 글자) / 보조 버튼(크림 + 갈색 테두리)
 // options.lockText: 있으면 잠김 상태(반투명 + 자물쇠 + 해금 조건). 잠겨도 누르면 onClick이 불린다.
 export function createButton(scene, x, y, label, onClick, options = {}) {
@@ -10,46 +12,64 @@ export function createButton(scene, x, y, label, onClick, options = {}) {
 
   const button = scene.add.container(x, y);
   const bg = scene.add.graphics();
-  // 아래 그림자 + 흰 테두리 + 바탕 + 윗면 빛 (디자인 팩 공통 UI)
+  // 부드러운 그림자 + 아래 두께 + 위가 밝은 몸통 + 윗면 빛 + 흰 안쪽 테 + 바깥 윤곽
+  const PRESS = 4; // 누르면 몸통이 내려가는 거리
   const draw = (down) => {
     const left = -width / 2;
-    const top = -height / 2;
+    const top = -height / 2 + (down ? PRESS : 0);
     bg.clear();
-    bg.fillStyle(look.shadow, 1).fillRoundedRect(left, top + 5, width, height, radius);
-    bg.fillStyle(down ? look.shadow : look.fill, 1).fillRoundedRect(left, top, width, height, radius);
-    bg.fillStyle(0xffffff, down ? 0.15 : 0.35).fillRoundedRect(left + 10, top + 6, width - 20, Math.min(22, height * 0.3), Math.min(11, radius));
-    bg.lineStyle(3, look.border, 1).strokeRoundedRect(left, top, width, height, radius);
+    bg.fillStyle(SKIN.shadow, 0.16).fillRoundedRect(left + 2, -height / 2 + 10, width, height, radius);
+    bg.fillStyle(look.outline, 1).fillRoundedRect(left - 1.5, -height / 2 + 4.5, width + 3, height + 3, radius + 1.5);
+    bg.fillStyle(look.lip, 1).fillRoundedRect(left, -height / 2 + 6, width, height - 1.5, radius);
+    fillRoundedGradient(bg, left, top, width, height, radius, look.top, look.bottom);
+    bg.fillStyle(0xffffff, down ? 0.18 : 0.4).fillRoundedRect(left + 9, top + 5, width - 18, Math.min(24, height * 0.32), Math.min(12, radius - 4));
+    if (width >= 120) bg.fillStyle(0xffffff, down ? 0.5 : 0.9).fillCircle(left + Math.min(26, radius + 4), top + 13, 3.5);
+    bg.lineStyle(2.5, look.ring, 0.85).strokeRoundedRect(left + 3.5, top + 3.5, width - 7, height - 7, radius - 3.5);
+    bg.lineStyle(3, look.outline, 1).strokeRoundedRect(left, top, width, height, radius);
   };
   draw(false);
   button.add(bg);
 
-  const styleLabel = (text) => (primary ? text.setColor('#FFFFFF').setStroke(look.textStroke, 4) : text);
+  // 글자: 제목 글꼴, 주 버튼은 흰 글자 + 진분홍 외곽선. 버튼보다 길면 줄여서 넣는다
+  const labels = [];
+  const styleLabel = (text, maxWidth) => {
+    text.setFontFamily(FONT_DISPLAY).setColor(look.text).setPadding(3, 3, 3, 3);
+    if (look.textStroke) text.setStroke(look.textStroke, 5);
+    if (text.width > maxWidth) text.setScale(maxWidth / text.width);
+    labels.push({ text, y: text.y });
+    return text;
+  };
   if (lockText) {
     button.add(drawLock(scene, -width / 2 + 30, -12));
-    button.add(styleLabel(addText(scene, 12, -14, label, size)));
-    button.add(styleLabel(addText(scene, 0, 22, lockText, 'small')));
+    button.add(styleLabel(addText(scene, 12, -14, label, size), width - 76));
+    button.add(styleLabel(addText(scene, 0, 22, lockText, 'small'), width - 20));
     button.setAlpha(0.5);
   } else {
-    button.add(styleLabel(addText(scene, 0, 0, label, size)));
+    button.add(styleLabel(addText(scene, 0, 0, label, size), width - 24));
   }
+  const press = (down) => {
+    draw(down);
+    labels.forEach(({ text, y: baseY }) => text.setY(baseY + (down ? PRESS : 0)));
+  };
 
   let pressed = false;
   const release = () => {
     pressed = false;
     button.setScale(1);
-    draw(false);
+    press(false);
   };
 
   button.setSize(width, height).setInteractive({ useHandCursor: true });
   button.on('pointerdown', () => {
     pressed = true;
     button.setScale(0.95);
-    draw(true);
+    press(true);
   });
   button.on('pointerout', release);
   button.on('pointerup', () => {
     if (!pressed) return;
     release();
+    sound.play('click');
     onClick();
   });
 
@@ -72,6 +92,7 @@ export function makePressable(container, width, height, onClick) {
     if (!pressed) return;
     pressed = false;
     container.setScale(1);
+    sound.play('click');
     onClick();
   });
   return container;

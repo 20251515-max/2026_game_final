@@ -1,3 +1,4 @@
+import { sound } from '../../systems/sound.js';
 import { CONFIG } from '../../config/gameConfig.js';
 import { FILLINGS, FILLINGS_PER_KIMBAP, getMenu } from '../../data/kimbapData.js';
 import { COLORS } from '../../ui/theme.js';
@@ -69,6 +70,7 @@ export const KIMBAP_PROCESS = [
               spread += Math.hypot(dx, dy);
               const progress = Math.min(1, spread / RULES.spreadDistance);
               rice.setScale(0.3 + 0.7 * progress);
+              sound.play('rub');
               gauge.setValue(progress);
               if (progress >= 1) scene.completeStep();
             },
@@ -148,6 +150,7 @@ export const KIMBAP_PROCESS = [
         sheet.y = top + (SHEET.height * left) / 2;
         roll.setScale(0.9 + 0.1 * progress, 0.3 + 0.7 * progress);
         roll.y = top + SHEET.height * left;
+        sound.play('rub');
         gauge.setValue(progress);
         if (progress >= 1) {
           sheet.setVisible(false);
@@ -186,6 +189,7 @@ export const KIMBAP_PROCESS = [
         start = null; // 한 번 그을 때 한 번만 자른다
         cuts += 1;
         drawCuts(marks, roll, cuts);
+        sound.play('chop');
         gauge.setValue(cuts / RULES.cuts);
         if (cuts >= RULES.cuts) scene.completeStep();
       });
@@ -216,6 +220,7 @@ export const KIMBAP_PROCESS = [
             drawSesame(sesame, sx, roll.y + Phaser.Math.Between(-ROLL.height / 2 + 10, ROLL.height / 2 - 10));
           }
           const progress = Math.min(1, shaken / RULES.sesameDistance);
+          sound.play('shake');
           gauge.setValue(progress);
           if (progress >= 1) scene.completeStep();
         },

@@ -1,3 +1,4 @@
+import { sound } from '../systems/sound.js';
 import { CONFIG } from '../config/gameConfig.js';
 import { ZONES, pickFish } from '../data/fishData.js';
 import { recordReward, bestRecordText } from '../systems/reward.js';
@@ -124,6 +125,7 @@ export class FishingScene extends Phaser.Scene {
     }
     this.reel = Math.min(1, this.reel + delta / 1000 / this.fish.reelTime);
     this.gauge.setValue(this.reel);
+    sound.play('reel');
     // 찌가 물가 쪽으로 끌려온다
     this.bobber.setPosition(
       Phaser.Math.Linear(this.castAt.x, ROD_TIP.x, this.reel * 0.8),
@@ -160,6 +162,7 @@ export class FishingScene extends Phaser.Scene {
   cast(x, y) {
     if (!this.canAct() || this.phase !== 'idle') return;
     this.phase = 'casting';
+    sound.play('cast');
     this.castAt = { x, y };
     const zone = ZONES[Phaser.Math.Clamp(Math.floor((y - POND_TOP) / BAND), 0, ZONES.length - 1)];
     this.fish = pickFish(zone.id);
@@ -183,12 +186,14 @@ export class FishingScene extends Phaser.Scene {
   }
 
   nibble() {
+    sound.play('nibble');
     this.bobber.setState('nibble');
     this.later(250, () => this.phase === 'waiting' && this.bobber.setState('float'));
   }
 
   bite() {
     this.phase = 'biting';
+    sound.play('bite');
     this.bobber.setState('bite');
     this.updateGuide();
     if (this.tutorial && !this.solo) return; // 튜토리얼 첫 마리는 누를 때까지 기다린다
@@ -232,6 +237,7 @@ export class FishingScene extends Phaser.Scene {
   // ── 결과 ──
   catchFish() {
     const fish = this.fish;
+    sound.play('catch');
     this.score += fish.points;
     this.updateHud();
     this.showResult(`${fish.name}${josa(fish.name, '을', '를')} 잡았어요! +${fish.points}점`);
@@ -247,6 +253,7 @@ export class FishingScene extends Phaser.Scene {
   }
 
   miss(text) {
+    sound.play('miss');
     this.showResult(text);
   }
 

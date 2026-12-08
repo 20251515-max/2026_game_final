@@ -1,3 +1,4 @@
+import { sound } from '../systems/sound.js';
 import { CONFIG } from '../config/gameConfig.js';
 import { ANIMALS } from '../data/animalData.js';
 import { INTRO_LINES, pickCloud } from '../data/cloudData.js';
@@ -172,6 +173,7 @@ export class CloudBasketScene extends Phaser.Scene {
     this.clouds = this.clouds.filter((c) => c !== cloud);
     cloud.view.disableInteractive();
     if (cloud.type === 'dark') {
+      sound.play('thunder');
       this.score = Math.max(0, this.score - RULES.darkPenalty);
       this.say(`앗, 먹구름이야!\n-${RULES.darkPenalty}점`);
       this.friend.setMood('normal');
@@ -181,6 +183,7 @@ export class CloudBasketScene extends Phaser.Scene {
       return;
     }
 
+    sound.play('collect');
     this.score += RULES.points;
     this.say(`예쁜 구름이야!\n+${RULES.points}점`);
     this.friend.setMood('happy');

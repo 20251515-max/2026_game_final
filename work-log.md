@@ -528,3 +528,13 @@
 - 요청 요약: 규칙·조작은 지키되 화면 배치·좌표·크기·UI를 새 디자인에 맞게 재구성(모찌 손님이 탁자 위에 선 것처럼 보이는 문제 포함), art_handoff_v2 배포 제외, art-plan.md 기준 이미지 제작 목록(파일명·크기·투명·요소) 정리
 - 수정한 파일: js/scenes/cooking/kitchenLayout.js, js/scenes/cooking/CookingOrderScene.js, js/ui/kitchenBackgroundView.js, js/ui/bubbleView.js, js/scenes/MochiFactoryScene.js, js/scenes/KimbapShopScene.js, js/scenes/IceCreamShopScene.js, js/scenes/mochi/mochiSteps.js, js/scenes/icecream/iceCreamSteps.js, js/data/assetList.js, .gitignore, art-plan.md, design.md, asset_manifest.md, tasks.md
 - 판단 근거: 요리 3종은 좌표를 kitchenLayout.js 한곳에서 정하므로 구도를 함께 바꾸고, 나머지 화면은 그림이 생길 때 그 그림에 맞춰 재구성하도록 제작 목록에 비울 곳을 적었다
+
+## 2026-12-08 21:47
+- 요청 요약: 표지 분위기에 맞게 글씨체·버튼·팝업·말풍선·상태 게이지·상단 바를 통일하고, 납작한 도형 느낌을 줄여 완성도 있게. 기능은 그대로, 테스트 후 문서 반영
+- 수정한 파일: assets/fonts/(jua.woff2, bagel-fat-one.woff2, OFL 2개), css/style.css, index.html, js/main.js, js/ui/uiSkin.js(새 파일), js/ui/theme.js, js/ui/button.js, js/ui/bubbleView.js, js/ui/gaugeView.js, js/ui/statusView.js, js/ui/topBar.js, js/ui/popup.js, js/ui/titleView.js, design.md, tasks.md
+- 판단 근거: 모든 화면이 같은 공통 UI 함수(버튼·판·말풍선·게이지·상단 바)를 쓰므로 그 함수들만 바꾸면 위치·판정을 건드리지 않고 전체 화면이 한 번에 통일된다
+
+## 2026-12-08 22:26
+- 요청 요약: 밝고 따뜻한 배경음악과 돌봄·구매·성장·레벨 업·버튼·미니게임 12종 효과음 추가, 배경음악·효과음 따로 켜고 끄기와 저장, 화면 전환 시 음악 중복 방지, 저작권 문제 없게 하고 CREDITS.md 정리. 기존 기능·디자인은 그대로
+- 수정한 파일: js/audio/synth.js·sfx.js·music.js(새 파일), js/systems/sound.js(새 파일), js/data/soundData.js(새 파일), js/systems/storage.js(소리 설정 저장), js/main.js(소리 플러그인·초기화), js/ui/topBar.js([소리] 버튼), js/ui/popup.js(소리 설정 창), js/ui/button.js·titleView.js(누르는 소리), 효과음 연결: ShopScene·HomeScene·ResultScene·AdoptionScene·cooking/CookingOrderScene·mochi/mochiSteps·kimbap/kimbapSteps·farm/farmPlot·StrawberryFarmScene·FishingScene·CloudBasketScene·ChocolateFactoryScene·DeliveryScene·SpotDifferenceScene·MatchingCardScene·DodgeScene·BirthdayPartyScene, spec.md(소리), design.md(소리), CREDITS.md(새 파일), tasks.md
+- 판단 근거: 음원 파일 대신 코드 합성을 써서 저작권 문제와 파일 용량을 없애고, Phaser 사운드 관리자 출력에 연결해 원스토어 무음·일시정지 처리를 그대로 따르게 했다

@@ -1,3 +1,4 @@
+import { sound } from '../systems/sound.js';
 import { CONFIG } from '../config/gameConfig.js';
 import { state } from '../systems/state.js';
 import { goalReward } from '../systems/reward.js';
@@ -137,6 +138,7 @@ export class StrawberryFarmScene extends Phaser.Scene {
   }
 
   draggable(obj, options) {
+    obj.on('dragstart', () => { if (this.canAct()) sound.play('pick'); });
     return makeDraggable(obj, {
       ...options,
       canDrag: () => this.canAct(),
@@ -159,6 +161,7 @@ export class StrawberryFarmScene extends Phaser.Scene {
 
   harvest() {
     this.harvested += 1;
+    sound.play('harvest');
     this.basket.setCount(this.harvested);
     this.updateHud();
     if (this.tutorial && this.harvested >= this.goal) {

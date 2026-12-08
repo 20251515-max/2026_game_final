@@ -1,3 +1,4 @@
+import { sound } from '../systems/sound.js';
 import { CONFIG } from '../config/gameConfig.js';
 import { getAnimal } from '../data/animalData.js';
 import {
@@ -134,6 +135,7 @@ export class DeliveryScene extends Phaser.Scene {
       return;
     }
     this.carried = makeParcels(this.perTrip);
+    sound.play('parcel');
     this.updateHud();
     this.say(`택배 ${this.carried.length}개를 받았어요.\n상자에 그려진 동물의 집으로!`);
     if (this.tutorial) {
@@ -152,10 +154,12 @@ export class DeliveryScene extends Phaser.Scene {
     }
     const index = this.carried.indexOf(house.species);
     if (index < 0) {
+      sound.play('wrong');
       this.say(`여기는 ${name}네 집이에요.\n택배에 그려진 동물을 다시 확인해요!`);
       return;
     }
     this.carried.splice(index, 1);
+    sound.play('deliver');
     this.delivered += 1;
     this.updateHud();
     this.tweens.add({ targets: house.view.face, y: house.view.face.y - 14, duration: 150, yoyo: true, repeat: 1 });

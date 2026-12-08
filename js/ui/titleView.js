@@ -1,4 +1,5 @@
-import { FONT } from './theme.js';
+import { sound } from '../systems/sound.js';
+import { FONT, FONT_DISPLAY } from './theme.js';
 import { CONFIG } from '../config/gameConfig.js';
 
 // 시작 화면의 제목 간판, 소개 띠, [시작하기] 버튼 (design.md "시작 화면"). 그림 없이 도형과 글자로 그린다.
@@ -9,9 +10,9 @@ const LEAF = 0x7cc35a;
 const PINK = 0xf27fa5;
 const PINK_LIGHT = 0xffb3cb;
 
-function styledText(scene, x, y, content, size, color, stroke, strokeWidth) {
+function styledText(scene, x, y, content, size, color, stroke, strokeWidth, fontFamily = FONT_DISPLAY) {
   return scene.add.text(x, y, content, {
-    fontFamily: FONT,
+    fontFamily,
     fontSize: `${size}px`,
     color,
     stroke,
@@ -76,7 +77,7 @@ export function createTitleLogo(scene, x, y, first, second) {
 // 제목 아래 소개 띠
 export function createSubtitleRibbon(scene, x, y, content) {
   const ribbon = scene.add.container(x, y);
-  const text = styledText(scene, 0, 0, content, 26, '#7A4A2A', '#FFFFFF', 0);
+  const text = styledText(scene, 0, 0, content, 26, '#7A4A2A', '#FFFFFF', 0, FONT);
   const w = text.width + 120;
   const h = 48;
   const g = scene.add.graphics();
@@ -134,6 +135,7 @@ export function createStartButton(scene, x, y, label, onClick) {
   button.on('pointerup', () => {
     if (!pressed) return;
     release();
+    sound.play('click');
     onClick();
   });
   return button;

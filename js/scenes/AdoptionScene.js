@@ -1,3 +1,4 @@
+import { sound } from '../systems/sound.js';
 import { CONFIG, getStage, getUserLevel } from '../config/gameConfig.js';
 import { ANIMALS, getAnimal } from '../data/animalData.js';
 import { state } from '../systems/state.js';
@@ -150,6 +151,7 @@ export class AdoptionScene extends Phaser.Scene {
       this.nameInput = null;
       const isFirst = !state.animal;
       state.adopt(speciesId, name);
+      sound.play('adopt');
       if (isFirst) {
         showMessage(this, `${name}${withParticle(name)} 가족이 되었어요!\n이제 마을의 모든 곳을 이용할 수 있어요.`,
           () => this.scene.start('VillageScene'));

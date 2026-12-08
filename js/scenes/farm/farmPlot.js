@@ -1,3 +1,4 @@
+import { sound } from '../../systems/sound.js';
 import { CONFIG } from '../../config/gameConfig.js';
 import { addText } from '../../ui/theme.js';
 import { createGauge } from '../../ui/gaugeView.js';
@@ -38,6 +39,7 @@ export function createFarmPlot(scene, x, y, onRipe) {
     if (plot.state !== 'empty') return false;
     plot.state = 'planted';
     plot.water = 0;
+    sound.play('plant');
     showPlant('seed');
     gauge.setValue(0);
     gauge.setVisible(true);
@@ -49,12 +51,14 @@ export function createFarmPlot(scene, x, y, onRipe) {
   plot.addWater = (amount) => {
     if (plot.state !== 'planted') return;
     plot.water += amount;
+    sound.play('water');
     drops.clear();
     for (let i = 0; i < 6; i++) drawWaterDrop(drops, x + Phaser.Math.Between(-70, 70), y + Phaser.Math.Between(-50, 40));
     gauge.setValue(plot.water / RULES.waterDistance);
     if (plot.water < RULES.waterDistance) return;
     drops.clear();
     plot.state = 'growing';
+    sound.play('step');
     plot.grow = 0;
     gauge.setVisible(false);
     label.setText('');
@@ -72,6 +76,7 @@ export function createFarmPlot(scene, x, y, onRipe) {
       return;
     }
     plot.state = 'ripe';
+    sound.play('ripe');
     showPlant('ripe');
     plot.berry = createStrawberry(scene, x, y - 20).setDepth(3);
     onRipe(plot, plot.berry);
