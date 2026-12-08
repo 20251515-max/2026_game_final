@@ -160,7 +160,7 @@ export const MOCHI_PROCESS = [
   },
   {
     label: '토핑 뿌리기',
-    hint: '토핑 통을 모찌 위에서 흔들어요 (토핑 없음은 [토핑 없이])',
+    hint: '토핑 통을 모찌 위에서 흔들어요',
     guide(scene, guide) {
       const i = ['chocolate', 'sugar'].indexOf(scene.order.topping);
       if (i < 0) guide.tap(shelfX(2, 3, 220), SHELF.y);

@@ -10,7 +10,8 @@ import { createBubble } from '../../ui/bubbleView.js';
 import { makeDraggable } from '../../ui/dragHelper.js';
 import { goalReward } from '../../systems/reward.js';
 import { TutorialGuide } from '../../ui/tutorialGuide.js';
-import { BOARD, SHELF } from './kitchenLayout.js';
+import { BOARD, SHELF, CUSTOMER, BUBBLE, TITLE, HUD_X } from './kitchenLayout.js';
+import { drawKitchenBackground, drawTableShadow, counterMask } from '../../ui/kitchenBackgroundView.js';
 
 const REACTION_MS = 1000;
 const STEP_DELAY_MS = 350; // 한 단계를 마치고 다음 단계로 넘어가기 전 잠깐 보여 주는 시간
@@ -18,9 +19,10 @@ const STEP_DELAY_MS = 350; // 한 단계를 마치고 다음 단계로 넘어가
 // 손님 주문대로 요리를 직접 만들어 파는 미니게임의 공통 장면 (모찌 공장, 김밥 가게).
 // 손님·주문 말풍선, 제한 시간, 판매 수, 단계 진행, 판정, 보상, 중도 포기, 결과 화면 이동을 맡는다.
 // 게임마다 상속해서 아래를 정한다:
-//   constructor: super(장면 이름, { gameId, itemName, process })
+//   constructor: super(장면 이름, { gameId, itemName, process, background })
 //     gameId: CONFIG.minigames의 키이자 결과 화면 id, itemName: 안내 문구에 쓰는 이름('모찌')
 //     process: 단계 목록 [{ label, hint, build(scene) }] — 마지막 단계를 마치면 바로 판정한다
+//     background: 가게 배경 그림 이름(예: 'bg_mochi'). 그림이 없으면 같은 구도를 도형으로 그린다
 //   emptyRecipe(), randomOrder(), isComplete(), matches(): 만드는 중인 요리(this.recipe)와 주문(this.order)
 //   tutorialOrder(): 튜토리얼에서 만들 정해진 주문
 // 튜토리얼({ tutorial: true }): 정해진 주문 1개, 시간 제한 없음, 보상 없음. 단계마다 guide(scene, guide)가 손가락을 보여 준다.
@@ -31,8 +33,9 @@ const STEP_DELAY_MS = 350; // 한 단계를 마치고 다음 단계로 넘어가
 //   한 단계에서 여러 번 하는 행동(스쿱, 재료 등)은 recipe를 바꾸기 직전에 saveUndo()를 부른다.
 //   saveUndo()를 부르지 않은 단계는 마치는 순간 그 단계를 시작할 때의 상태가 기록된다(되돌리면 그 단계를 다시 한다).
 export class CookingOrderScene extends Phaser.Scene {
-  constructor(key, { gameId, itemName, process }) {
+  constructor(key, { gameId, itemName, process, background = null }) {
     super(key);
+    this.background = background;
     this.gameId = gameId;
     this.itemName = itemName;
     this.process = process;
@@ -55,19 +58,25 @@ export class CookingOrderScene extends Phaser.Scene {
     this.stepTimer = null;
     this.history = []; // 되돌리기 기록 [{ stepIndex, recipe }]
 
+    // 화면 배치는 kitchenLayout.js: 창턱 너머 손님과 왼쪽 주문 말풍선, 탁자 위 작업대와 선반, 오른쪽 시간·버튼
+    drawKitchenBackground(this, this.background);
     createTopBar(this, () => this.confirmQuit(), '나가기');
 
-    // 왼쪽: 손님과 주문 말풍선
+    // 위: 창턱 너머에 선 손님(창턱 아래는 가려짐)과 왼쪽 주문 말풍선(꼬리는 손님 쪽)
     this.customerLayer = this.add.container(0, 0);
-    this.bubble = createBubble(this, 210, 255, 360, 220);
+    this.customerLayer.setMask(counterMask(this));
+    this.bubble = createBubble(this, BUBBLE.x, BUBBLE.y, BUBBLE.width, BUBBLE.height,
+      { side: 'right', tailY: BUBBLE.tailY, tailTipX: BUBBLE.tipX - BUBBLE.x });
     this.orderLayer = this.add.container(0, 0);
     this.reactionText = addText(this, 0, 0, '', 'body').setWordWrapWidth(320, true);
     this.bubble.add([this.orderLayer, this.reactionText]);
 
-    // 가운데: 단계 이름과 안내, 작업대 / 아래: 재료 선반
-    this.stepTitle = addText(this, BOARD.x, 140, '', 'body');
-    this.hintText = addText(this, BOARD.x, 174, '', 'small');
+    // 단계 이름과 안내(창 오른쪽) / 탁자 위: 작업대와 재료 선반
+    this.stepTitle = addText(this, TITLE.x, TITLE.y - 17, '', 'body');
+    this.hintText = addText(this, TITLE.x, TITLE.y + 17, '', 'small').setWordWrapWidth(TITLE.width - 30, true);
     const panel = this.add.graphics();
+    drawTableShadow(panel, BOARD.x - BOARD.width / 2, BOARD.y - BOARD.height / 2, BOARD.width, BOARD.height, 20);
+    drawTableShadow(panel, SHELF.x - SHELF.width / 2, SHELF.y - SHELF.height / 2, SHELF.width, SHELF.height, 20);
     panel.fillStyle(COLORS.cream, 1);
     panel.fillRoundedRect(BOARD.x - BOARD.width / 2, BOARD.y - BOARD.height / 2, BOARD.width, BOARD.height, 20);
     panel.lineStyle(3, COLORS.brown, 1);
@@ -77,10 +86,10 @@ export class CookingOrderScene extends Phaser.Scene {
     panel.strokeRoundedRect(SHELF.x - SHELF.width / 2, SHELF.y - SHELF.height / 2, SHELF.width, SHELF.height, 20);
 
     // 오른쪽: 남은 시간, 판매 수, 되돌리기, 처음부터
-    this.timeText = addText(this, 1080, 160, '', 'title');
-    this.soldText = addText(this, 1080, 220, '', 'body');
-    this.undoButton = createButton(this, 1080, 320, '← 되돌리기', () => this.undo(), { width: 240, primary: false });
-    createButton(this, 1080, 430, '처음부터', () => this.pressReset(), { width: 240, primary: false });
+    this.timeText = addText(this, HUD_X, 160, '', 'title');
+    this.soldText = addText(this, HUD_X, 220, '', 'body');
+    this.undoButton = createButton(this, HUD_X, 320, '← 되돌리기', () => this.undo(), { width: 210, primary: false });
+    createButton(this, HUD_X, 430, '처음부터', () => this.pressReset(), { width: 210, primary: false });
 
     this.guide = this.tutorial ? new TutorialGuide(this, this.gameId, { barY: null }) : null;
     this.nextCustomer();
@@ -104,7 +113,7 @@ export class CookingOrderScene extends Phaser.Scene {
     this.order = this.tutorial ? this.tutorialOrder() : this.randomOrder();
     this.customerLayer.removeAll(true);
     const species = Phaser.Utils.Array.GetRandom(ANIMALS).id;
-    this.customer = createAnimal(this, 210, 520, species, { scale: 0.8 });
+    this.customer = createAnimal(this, CUSTOMER.x, CUSTOMER.y, species, { scale: CUSTOMER.scale });
     this.customerLayer.add(this.customer);
     this.showOrder();
     this.resetRecipe();

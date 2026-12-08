@@ -44,6 +44,7 @@ export const ASSETS = [
   ...entries('outfits', itemsOf('outfit').flatMap((item) =>
     (OUTFIT_PARTS[item.id]?.backImage ? [`outfit_${item.id}`, `outfit_${item.id}_back`] : [`outfit_${item.id}`]))),
   ...entries('minigames/mochi', [
+    'bg_mochi', // 가게 배경 (ui/kitchenBackgroundView.js)
     'mochi_plate',
     ...DOUGHS.map((d) => `mochi_dough_${d.id}`),
     ...FRUITS.map((f) => `mochi_fruit_${f.id}`),
@@ -54,13 +55,14 @@ export const ASSETS = [
     ...TOPPINGS.filter((t) => t.id !== 'none').map((t) => `mochi_tool_shaker_${t.id}`),
   ]),
   ...entries('minigames/kimbap', [
+    'bg_kimbap', // 가게 배경 (ui/kitchenBackgroundView.js)
     'kimbap_tool_mat', 'kimbap_tool_bowl', 'kimbap_tool_spatula', 'kimbap_tool_sesame', 'kimbap_nori', 'kimbap_rice', 'kimbap_roll',
     ...FILLINGS.map((f) => `kimbap_filling_${f.id}`),
     ...KIMBAP_MENUS.map((m) => `kimbap_menu_${m.id}`),
   ]),
   ...entries('minigames/farm', ['farm_soil', 'farm_soil_wet', 'farm_seed_bag', 'farm_watering_can', 'farm_basket', 'farm_strawberry',
     ...PLANT_STAGES.map((stage) => `farm_plant_${stage}`)]),
-  ...entries('minigames/icecream', ['icecream_cone', 'icecream_tool_scoop',
+  ...entries('minigames/icecream', ['bg_icecream', 'icecream_cone', 'icecream_tool_scoop',
     ...FLAVORS.flatMap((f) => [`icecream_tub_${f.id}`, `icecream_scoop_${f.id}`]),
     ...ICE_TOPPINGS.filter((t) => t.id !== 'none').flatMap((t) => [`icecream_item_${t.id}`, `icecream_topping_${t.id}`])]),
   ...entries('minigames/fishing', ['fishing_pond', 'fishing_rod', 'fishing_bobber', ...FISHES.map((f) => `fishing_fish_${f.id}`)]),

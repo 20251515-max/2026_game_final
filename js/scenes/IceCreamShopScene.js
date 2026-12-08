@@ -8,7 +8,7 @@ import { ICE_CREAM_PROCESS } from './icecream/iceCreamSteps.js';
 // 주문과 만드는 아이스크림: { scoops: [아래부터 맛 id], topping } — 맛·쌓은 순서·토핑이 모두 같아야 정답
 export class IceCreamShopScene extends CookingOrderScene {
   constructor() {
-    super('IceCreamShopScene', { gameId: 'icecream', itemName: '아이스크림', process: ICE_CREAM_PROCESS });
+    super('IceCreamShopScene', { gameId: 'icecream', itemName: '아이스크림', process: ICE_CREAM_PROCESS, background: 'bg_icecream' });
   }
 
   emptyRecipe() {

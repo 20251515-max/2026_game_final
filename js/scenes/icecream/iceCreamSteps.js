@@ -6,7 +6,7 @@ import { BOARD, SHELF, inside, shelfX, shelfLabel } from '../cooking/kitchenLayo
 // 아이스크림 가게 2단계 (spec.md "아이스크림 가게"). 마지막 단계(토핑)를 마치면 장면이 주문과 비교해 판정한다.
 // scene이 주는 것은 cooking/CookingOrderScene.js 맨 위 설명 참고. recipe: { scoops: [아래부터 맛 id], topping }
 const ICE_SCALE = 0.88;
-const CONE_Y = BOARD.y + 84; // 작업대 위 콘 가운데 (스쿱 3층이 작업대 안에 들어오는 높이)
+const CONE_Y = BOARD.y + 74; // 작업대 위 콘 가운데 (콘 끝이 작업대 아래 테두리 안, 스쿱 3층이 작업대 위로 쌓이는 높이)
 
 // 작업대의 아이스크림 (콘 + 지금까지 쌓은 스쿱과 토핑)
 function addIceCream(scene) {
@@ -65,7 +65,7 @@ export const ICE_CREAM_PROCESS = [
   },
   {
     label: '토핑 올리기',
-    hint: '토핑을 아이스크림 위로 끌어 와요 (토핑 없음은 [토핑 없이])',
+    hint: '토핑을 아이스크림 위로 끌어 와요',
     guide(scene, guide) {
       const toppings = ICE_TOPPINGS.filter((t) => t.id !== 'none');
       const i = toppings.findIndex((t) => t.id === scene.order.topping);

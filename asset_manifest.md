@@ -1,5 +1,7 @@
 # 전체 이미지 제작 목록
 
+> 새 그림체(전달 팩 v2) 기준 제작 목록은 art-plan.md "7. 제작 목록"이다. 이 문서는 이전 기준 목록이며, 다르면 art-plan.md를 따른다.
+
 기존 문서의 파일명을 유지. 신규 파일명은 제안이며 코드 연동 전 확정 필요. 해상도는 제작 목표이고 원본을 확대한다고 세부 묘사가 늘어나지는 않음. 기존 소품은 문서의 비율 및 기준점 우선.
 
 | 경로 | 크기 | 배경 | 내용 | 구분 | 상태 |
@@ -112,7 +114,7 @@
 | assets/images/animals/animal_fox_lv3_hungry.png | 768×768 | 투명 | fox, 성장 3, hungry; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_fox_lv3_dirty.png | 768×768 | 투명 | fox, 성장 3, dirty; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_fox_lv3_bored.png | 768×768 | 투명 | fox, 성장 3, bored; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
-| assets/images/village/bg_title.png | 2560×1440 | 불투명 | 시작 배경 / 마을 배경; 시작은 여섯 동물 놀이 장면, 마을은 건물 자리 확보 | 기존 규격 | 생성 완료 후보 (원본 1672×941); 동물 포함, 기존 별도 동물 렌더링 제거 필요 |
+| assets/images/village/bg_title.png | 2560×1440 | 불투명 | 시작 배경 / 마을 배경; 시작은 여섯 동물 놀이 장면, 마을은 건물 자리 확보 | 기존 규격 | 적용 완료 (전달 팩 v2, 1280×720). 이전 1672×941은 assets-src/backup/ |
 | assets/images/village/bg_village.png | 2560×1440 | 불투명 | 시작 배경 / 마을 배경; 시작은 여섯 동물 놀이 장면, 마을은 건물 자리 확보 | 기존 규격 | 미제작 |
 | assets/images/village/building_adoption.png | 768×768 | 투명 | 입양소 / 집 / 게임센터 / 상점; 간판 글자 없음 | 기존 규격 | 미제작 |
 | assets/images/village/building_home.png | 768×768 | 투명 | 입양소 / 집 / 게임센터 / 상점; 간판 글자 없음 | 기존 규격 | 미제작 |
@@ -326,7 +328,7 @@
 | assets/images/map/location_delivery.png | 512×512 | 투명 | delivery 대표 장소 미니어처, 글자 없음 | 신규 제안 — 코드 연결 필요 | 미제작 |
 | assets/images/map/location_party.png | 512×512 | 투명 | party 대표 장소 미니어처, 글자 없음 | 신규 제안 — 코드 연결 필요 | 미제작 |
 | assets/images/map/location_chocolate.png | 512×512 | 투명 | chocolate 대표 장소 미니어처, 글자 없음 | 신규 제안 — 코드 연결 필요 | 미제작 |
-| assets/images/minigames/mochi/bg_mochi.png | 2560×1440 | 불투명 | mochi 테마 배경, 조작 도구 및 UI 없음 | 신규 제안 — 코드 연결 필요 | 미제작 |
+| assets/images/minigames/mochi/bg_mochi.png | 2560×1440 | 불투명 | mochi 테마 배경, 조작 도구 및 UI 없음 | 신규 — 코드 연결 완료(ui/kitchenBackgroundView.js) | 적용 완료 (전달 팩 v2, 1280×720) |
 | assets/images/minigames/kimbap/bg_kimbap.png | 2560×1440 | 불투명 | kimbap 테마 배경, 조작 도구 및 UI 없음 | 신규 제안 — 코드 연결 필요 | 미제작 |
 | assets/images/minigames/farm/bg_farm.png | 2560×1440 | 불투명 | farm 테마 배경, 조작 도구 및 UI 없음 | 신규 제안 — 코드 연결 필요 | 미제작 |
 | assets/images/minigames/icecream/bg_icecream.png | 2560×1440 | 불투명 | icecream 테마 배경, 조작 도구 및 UI 없음 | 신규 제안 — 코드 연결 필요 | 미제작 |

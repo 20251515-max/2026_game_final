@@ -12,7 +12,7 @@ function optionName(stepKey, id) {
 
 export class MochiFactoryScene extends CookingOrderScene {
   constructor() {
-    super('MochiFactoryScene', { gameId: 'mochi', itemName: '모찌', process: MOCHI_PROCESS });
+    super('MochiFactoryScene', { gameId: 'mochi', itemName: '모찌', process: MOCHI_PROCESS, background: 'bg_mochi' });
   }
 
   emptyRecipe() {

@@ -518,3 +518,13 @@
 - 요청 요약: 튜토리얼을 직접 해 본 피드백 반영 — 주 버튼 오른쪽·보조 버튼 왼쪽 통일, [센터로] → [메뉴로], 딸기 농장 여러 밭 함께 키우기, 틀린 그림 왼쪽 그림 누르기, 짝꿍 카드 다른 카드 먼저, 낚시터 2마리(둘째는 혼자), 구름 바구니 먹구름 큰 안내, 초콜릿 공장 마지막 2개 혼자
 - 수정한 파일: js/ui/popup.js, js/ui/tutorialGuide.js, js/scenes/ResultScene.js, js/scenes/StrawberryFarmScene.js, js/scenes/SpotDifferenceScene.js, js/scenes/MatchingCardScene.js, js/scenes/FishingScene.js, js/scenes/CloudBasketScene.js, js/scenes/ChocolateFactoryScene.js, spec.md, design.md, tasks.md
 - 판단 근거: 버튼 순서는 공통 팝업(showConfirm·showQuitConfirm)과 결과 화면만 바꾸면 모든 화면이 한 규칙을 따르고, "혼자 해 보기"는 손가락만 숨기고 실제 게임과 같은 판정을 쓰면 실제 게임과 바로 이어지기 때문
+
+## 2026-12-08 20:46
+- 요청 요약: 그래픽 전달 팩 v2를 풀어 문서를 읽고, 실제 적용 가능한 이미지(bg_title, bg_mochi)부터 넣은 뒤 나머지 디자인을 기존 기능·조작에 맞게 적용할 계획으로 정리
+- 수정한 파일: assets/images/village/bg_title.png(교체), assets/images/minigames/mochi/bg_mochi.png(새 파일), assets-src/backup/bg_title_designpack_1672x941.png(백업), js/ui/kitchenBackgroundView.js(새 파일), js/scenes/cooking/CookingOrderScene.js, js/scenes/MochiFactoryScene.js, js/data/assetList.js, art-plan.md(새 파일), design.md, asset_manifest.md, tasks.md, art_handoff_v2/(압축 해제)
+- 판단 근거: 배경은 공통 요리 장면의 옵션 하나로 연결하면 좌표·판정을 건드리지 않고 김밥·아이스크림도 그림만 넣으면 되며, 글자 뒤 반투명 판으로 가독성을 지키면서 화면 전체를 한 공간으로 보이게 할 수 있기 때문
+
+## 2026-12-08 21:18
+- 요청 요약: 규칙·조작은 지키되 화면 배치·좌표·크기·UI를 새 디자인에 맞게 재구성(모찌 손님이 탁자 위에 선 것처럼 보이는 문제 포함), art_handoff_v2 배포 제외, art-plan.md 기준 이미지 제작 목록(파일명·크기·투명·요소) 정리
+- 수정한 파일: js/scenes/cooking/kitchenLayout.js, js/scenes/cooking/CookingOrderScene.js, js/ui/kitchenBackgroundView.js, js/ui/bubbleView.js, js/scenes/MochiFactoryScene.js, js/scenes/KimbapShopScene.js, js/scenes/IceCreamShopScene.js, js/scenes/mochi/mochiSteps.js, js/scenes/icecream/iceCreamSteps.js, js/data/assetList.js, .gitignore, art-plan.md, design.md, asset_manifest.md, tasks.md
+- 판단 근거: 요리 3종은 좌표를 kitchenLayout.js 한곳에서 정하므로 구도를 함께 바꾸고, 나머지 화면은 그림이 생길 때 그 그림에 맞춰 재구성하도록 제작 목록에 비울 곳을 적었다
