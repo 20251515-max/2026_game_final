@@ -564,3 +564,7 @@
 - 요청 요약: 최종 디자인 마무리 1차 — 그림 비율·렌더 선명도·도형 조작물의 입체감 점검, 배경음악·효과음 통합 소리 토글로 단순화
 - 수정한 파일: js/main.js, js/systems/sound.js, js/ui/topBar.js, js/ui/button.js, js/ui/popup.js, js/ui/assetImage.js, spec.md, design.md, tasks.md, prompt.txt, work-log.md
 - 판단 근거: 원본의 낮은 해상도 자체는 코드로 복원할 수 없으므로 확대 왜곡을 먼저 없애고 공통 그림자·고해상도 렌더 설정으로 남은 도형과 새 PNG가 같은 깊이감을 갖게 했으며, 소리 상태는 한 값으로 저장해 화면 이동·재실행에도 유지되게 했다.
+## 2026-12-09 00:10
+- 요청 요약: 첨부한 미니게임 오브젝트 스프라이트 시트 10장을 기존 게임의 동일 에셋 키에 연결.
+- 수정한 파일: assets/images/minigames/{mochi,kimbap,icecream,farm,fishing,chocolate,cloud,delivery,party,dodge}/ (PNG 112개), tasks.md, asset_manifest.md, 은예림_prompt.txt, 은예림_work-log.md
+- 판단 근거: 기존 장면은 이미지 파일이 있으면 자동으로 사용하고 없으면 도형으로 대체하도록 되어 있어, 게임 규칙·좌표·보상·저장 데이터를 바꾸지 않고 시각 요소만 교체할 수 있다.

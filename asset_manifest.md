@@ -335,3 +335,4 @@
 | assets/images/minigames/chocolate/bg_chocolate.png | 2560×1440 | 불투명 | chocolate 테마 배경, 조작 도구 및 UI 없음 | 신규 제안 — 코드 연결 필요 | 미제작 |
 | assets/images/minigames/cards/bg_cards.png | 2560×1440 | 불투명 | cards 테마 배경, 조작 도구 및 UI 없음 | 신규 제안 — 코드 연결 필요 | 미제작 |
 | assets/images/minigames/spot/bg_spot.png | 2560×1440 | 불투명 | spot 테마 배경, 조작 도구 및 UI 없음 | 신규 제안 — 코드 연결 필요 | 미제작 |
+| assets/images/minigames/{mochi,kimbap,icecream,farm,fishing,chocolate,cloud,delivery,party,dodge}/ | varied | transparent PNG | 2026-12-09 supplied object sheets, 112 extracted game assets | existing asset keys | applied; source aspect ratio preserved |
