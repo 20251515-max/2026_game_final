@@ -7,11 +7,13 @@ import { showMessage, showConfirm } from '../ui/popup.js';
 import { drawVillageBackground, createBuildingView } from '../ui/villageView.js';
 
 // 마을 건물. 장면이 없는 건물은 "추후 구현 예정" 안내를 띄운다.
+// x, y: 건물 그림 가운데, size: 그림 크기. 마을 배경(bg_village)의 풀밭과 집 자리에 맞춘다
+//   입양소: 왼쪽 풀밭, 우리 집: 위쪽 가운데 집 자리, 상점: 오른쪽 위 풀밭, 미니게임 센터: 오른쪽 아래 풀밭
 const BUILDINGS = [
-  { id: 'adoption', name: '입양소', x: 190, y: 420, scene: 'AdoptionScene', needsAnimal: false },
-  { id: 'home', name: '우리 집', x: 490, y: 500, scene: 'HomeScene', needsAnimal: true },
-  { id: 'center', name: '미니게임 센터', x: 790, y: 420, scene: 'MinigameCenterScene', needsAnimal: true },
-  { id: 'shop', name: '상점', x: 1090, y: 500, scene: 'ShopScene', needsAnimal: true },
+  { id: 'adoption', name: '입양소', x: 170, y: 440, size: 270, scene: 'AdoptionScene', needsAnimal: false },
+  { id: 'home', name: '우리 집', x: 670, y: 205, size: 210, scene: 'HomeScene', needsAnimal: true },
+  { id: 'center', name: '미니게임 센터', x: 1130, y: 525, size: 260, scene: 'MinigameCenterScene', needsAnimal: true },
+  { id: 'shop', name: '상점', x: 1135, y: 270, size: 240, scene: 'ShopScene', needsAnimal: true },
 ];
 
 export class VillageScene extends Phaser.Scene {
@@ -28,8 +30,11 @@ export class VillageScene extends Phaser.Scene {
     BUILDINGS.forEach((b) => this.createBuilding(b));
 
     if (!state.isAdopted) {
-      const arrow = addText(this, 190, 250, '▼ 여기!', 'body').setStroke('#FFFFFF', 6);
-      this.tweens.add({ targets: arrow, y: 265, duration: 500, yoyo: true, repeat: -1 });
+      // 입양소 지붕 위
+      const adoption = BUILDINGS[0];
+      const arrowY = adoption.y - adoption.size * 0.4 - 20;
+      const arrow = addText(this, adoption.x, arrowY, '▼ 여기!', 'body').setStroke('#FFFFFF', 6);
+      this.tweens.add({ targets: arrow, y: arrowY + 15, duration: 500, yoyo: true, repeat: -1 });
     }
 
     if (!state.visitedVillage) {
@@ -53,17 +58,19 @@ export class VillageScene extends Phaser.Scene {
 
   createBuilding(b) {
     const locked = b.needsAnimal && !state.isAdopted;
-    const building = createBuildingView(this, b.x, b.y, b.id, b.name);
+    const building = createBuildingView(this, b.x, b.y, b.id, b.name, b.size);
 
+    // 잠김·안내 글은 이름판 아래 자리가 화면 밖일 수 있어 건물 가운데에 겹쳐 보여 준다
     if (locked) {
-      building.add(drawLock(this, 0, -10));
-      building.add(addText(this, 0, 146, '입양 후 열려요', 'small'));
-      building.setAlpha(0.5);
+      building.list.forEach((part) => part.setAlpha(0.5)); // 잠김 글씨는 흐리지 않는다
+      building.add(drawLock(this, 0, -14));
+      building.add(addText(this, 0, 22, '입양 후 열려요', 'small').setStroke('#FFFFFF', 5));
     } else if (!b.scene) {
-      building.add(addText(this, 0, 146, '추후 구현 예정', 'small'));
+      building.add(addText(this, 0, 22, '추후 구현 예정', 'small').setStroke('#FFFFFF', 5));
     }
 
-    makePressable(building, 260, 290, () => {
+    // 누르는 자리: 건물 그림과 이름판 (가운데 기준 위아래 같은 높이라 이름판 아래 끝까지 닿게)
+    makePressable(building, b.size * 0.8, b.size * 0.9 + 70, () => {
       if (locked) {
         showMessage(this, '먼저 입양소에서 동물 친구를 입양해 주세요!');
       } else if (!b.scene) {

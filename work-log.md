@@ -538,3 +538,24 @@
 - 요청 요약: 밝고 따뜻한 배경음악과 돌봄·구매·성장·레벨 업·버튼·미니게임 12종 효과음 추가, 배경음악·효과음 따로 켜고 끄기와 저장, 화면 전환 시 음악 중복 방지, 저작권 문제 없게 하고 CREDITS.md 정리. 기존 기능·디자인은 그대로
 - 수정한 파일: js/audio/synth.js·sfx.js·music.js(새 파일), js/systems/sound.js(새 파일), js/data/soundData.js(새 파일), js/systems/storage.js(소리 설정 저장), js/main.js(소리 플러그인·초기화), js/ui/topBar.js([소리] 버튼), js/ui/popup.js(소리 설정 창), js/ui/button.js·titleView.js(누르는 소리), 효과음 연결: ShopScene·HomeScene·ResultScene·AdoptionScene·cooking/CookingOrderScene·mochi/mochiSteps·kimbap/kimbapSteps·farm/farmPlot·StrawberryFarmScene·FishingScene·CloudBasketScene·ChocolateFactoryScene·DeliveryScene·SpotDifferenceScene·MatchingCardScene·DodgeScene·BirthdayPartyScene, spec.md(소리), design.md(소리), CREDITS.md(새 파일), tasks.md
 - 판단 근거: 음원 파일 대신 코드 합성을 써서 저작권 문제와 파일 용량을 없애고, Phaser 사운드 관리자 출력에 연결해 원스토어 무음·일시정지 처리를 그대로 따르게 했다
+
+
+## 2026-12-08 22:39
+- 요청 요약: 새 그림 묶음(dream_village_quick_assets.zip) 적용 1단계 - 압축 풀기·기존 그림 백업·새 그림 복사, 잘린 결과 배경 복구, 새 동물 그림(6종×3단계)에 맞춰 의상 자리 다시 맞추기
+- 수정한 파일: assets/images/animals(18장 교체), assets/images/village(배경 4장·건물 4장), assets/images/map(새 폴더, 장소 12장), assets/images/minigames/mochi/bg_mochi.png, assets-src/backup/before_quick_assets(바꾸기 전 23장), js/data/outfitFitData.js
+- 판단 근거: 새 동물 그림은 기존 그림과 발끝 선·여백이 같아 그대로 바꿔 끼우고, 머리·목 비율만 달라져 종·단계별로 목(턱 아래)·머리·몸 자리를 격자로 다시 쟀다. bg_result.png는 아래 270줄이 잘려 있어 남은 풀밭 색으로 이어 칠했다
+
+## 2026-12-08 22:47
+- 요청 요약: 새 그림 적용 2단계 - 새 마을 배경(bg_village)에 맞춰 건물 4채의 자리·크기·이름판·잠김 표시·"▼ 여기!" 다시 배치
+- 수정한 파일: js/ui/villageView.js(건물 기준점을 그림 가운데로, 크기 인자 추가), js/scenes/VillageScene.js(건물 자리·크기, 잠김 안내를 건물 위에 겹쳐 표시, 누르는 자리)
+- 판단 근거: 새 배경에 분수 광장·풀밭 3곳·집 자리가 그려져 있어 입양소는 왼쪽 풀밭, 우리 집은 그려진 집 자리, 상점·센터는 오른쪽 위·아래 풀밭에 올렸고, 아래쪽 건물은 이름판 밑 글이 화면 밖으로 나가 잠김 안내를 건물 가운데로 옮겼다
+
+## 2026-12-08 22:49
+- 요청 요약: 새 그림 적용 3단계 - 입양소·상점·결과 새 배경 위 글씨 가독성 점검, 미니게임 센터 지도에 장소 그림 12장 적용
+- 수정한 파일: js/scenes/AdoptionScene.js(부제목 흰 테두리), js/ui/minigameMapView.js(장소 그림을 정사각형 150으로 키우고 이름판에 걸치게, 잠김 안내를 그림 가운데로, 그림 없는 지도 배경의 길 테두리·연못 돌 테두리·나무 모양을 마을 그림 느낌으로)
+- 판단 근거: 장소 그림이 정사각형인데 130×110으로 눌려 보여 비율을 지키고, 키운 만큼 아래 줄과 겹치는 해금 안내는 마을 건물과 같은 방식(그림 위 겹침)으로 통일했다. 지도 배경 그림은 묶음에 없어 기존 도형을 다듬는 데 그쳤다
+
+## 2026-12-08 23:02
+- 요청 요약: 새 그림 적용 마무리 - 전체 회귀 테스트(미니게임 12종 실제 모드, 튜토리얼 12개, 소리)와 문서 정리
+- 수정한 파일: design.md(마을 건물 자리·잠김 표시, 지도 장소 그림 크기, 그림 규격표), asset_manifest.md·art-plan.md(적용 상태), tasks.md(7-D9), .gitignore(quick_assets_src/, dream_village_quick_assets.zip)
+- 판단 근거: 그림 교체가 장면 시작·튜토리얼·소리 흐름에 영향이 없는지 지난 작업과 같은 테스트로 다시 확인했고, 압축 원본은 배포에서 빼고 적용본만 assets/images에 둔다

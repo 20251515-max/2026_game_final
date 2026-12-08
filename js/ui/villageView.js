@@ -84,22 +84,32 @@ export function drawVillageBackground(scene) {
   return g;
 }
 
-// 건물(지붕, 벽, 문)과 이름표. 기준점(0, 0)은 건물 벽 위쪽 가운데 근처이다.
-export function createBuildingView(scene, x, y, id, name) {
+// 건물(지붕, 벽, 문)과 이름표. 기준점(0, 0)은 건물 그림의 가운데, size는 그림 한 변의 크기이다.
+// 그림(정사각형, 아래 5% 여백)의 바닥 선(0.45 × size)에 나무 이름판을 걸친다.
+const SIGN_HEIGHT = 44;
+export function createBuildingView(scene, x, y, id, name, size = 300) {
   const building = scene.add.container(x, y);
+  const foot = size * 0.45;
 
-  // 건물 그림(300×300)이 있으면 바닥 가운데를 도형 건물의 바닥(y = 70)에 맞춰 놓는다
-  const image = addImage(scene, `building_${id}`, 0, 76, 300, 300, 0.5, 1);
-  building.add(image ?? drawBuildingShape(scene, id));
+  const image = addImage(scene, `building_${id}`, 0, 0, size, size);
+  if (image) {
+    building.add(image);
+  } else {
+    // 도형 건물(바닥 y = 70)을 그림 크기에 맞춰 줄이고 바닥 선에 맞춘다
+    const shape = drawBuildingShape(scene, id);
+    const s = size / 300;
+    building.add(shape.setScale(s).setPosition(0, foot - 70 * s));
+  }
 
   // 나무 이름판 (그림자, 밝은 나무색, 윗면 빛, 갈색 테두리)
+  const top = foot - 10;
   const sign = scene.add.graphics();
-  sign.fillStyle(0x000000, 0.15).fillRoundedRect(-93, 88, 190, 44, 22);
-  sign.fillStyle(0xf0c48a, 1).fillRoundedRect(-95, 84, 190, 44, 22);
-  sign.fillStyle(0xffffff, 0.35).fillRoundedRect(-85, 88, 170, 12, 6);
-  sign.lineStyle(3, COLORS.brown, 1).strokeRoundedRect(-95, 84, 190, 44, 22);
+  sign.fillStyle(0x000000, 0.15).fillRoundedRect(-93, top + 4, 190, SIGN_HEIGHT, 22);
+  sign.fillStyle(0xf0c48a, 1).fillRoundedRect(-95, top, 190, SIGN_HEIGHT, 22);
+  sign.fillStyle(0xffffff, 0.35).fillRoundedRect(-85, top + 4, 170, 12, 6);
+  sign.lineStyle(3, COLORS.brown, 1).strokeRoundedRect(-95, top, 190, SIGN_HEIGHT, 22);
   building.add(sign);
-  building.add(addText(scene, 0, 106, name, 'body'));
+  building.add(addText(scene, 0, top + SIGN_HEIGHT / 2, name, 'body'));
 
   return building;
 }

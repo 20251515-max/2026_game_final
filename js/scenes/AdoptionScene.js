@@ -45,7 +45,7 @@ export class AdoptionScene extends Phaser.Scene {
     this.layer.add(createBanner(this, width / 2, 158, '입양소'));
     let subtitle = '마을의 다른 동물 친구들을 구경해 보세요';
     if (picking) subtitle = isFirst ? '함께 지낼 동물 친구를 골라 주세요' : '새로 함께 지낼 친구를 골라 주세요';
-    this.layer.add(addText(this, width / 2, 215, subtitle, 'body'));
+    this.layer.add(addText(this, width / 2, 215, subtitle, 'body').setStroke('#FFFFFF', 6)); // 입양소 배경 그림 위에서도 읽히게
 
     // 동물 수에 맞춰 카드를 한 줄로 가운데 정렬한다 (6종까지 한 화면에 들어간다)
     const cards = ANIMALS.map((animal, i) => {

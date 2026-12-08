@@ -6,120 +6,120 @@
 
 | 경로 | 크기 | 배경 | 내용 | 구분 | 상태 |
 |---|---|---|---|---|---|
-| assets/images/animals/animal_rabbit_lv1_normal.png | 768×768 | 투명 | rabbit, 성장 1, normal; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
+| assets/images/animals/animal_rabbit_lv1_normal.png | 768×768 | 투명 | rabbit, 성장 1, normal; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 적용 완료 (빠른 그림 묶음) |
 | assets/images/animals/animal_rabbit_lv1_happy.png | 768×768 | 투명 | rabbit, 성장 1, happy; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_rabbit_lv1_sad.png | 768×768 | 투명 | rabbit, 성장 1, sad; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_rabbit_lv1_hungry.png | 768×768 | 투명 | rabbit, 성장 1, hungry; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_rabbit_lv1_dirty.png | 768×768 | 투명 | rabbit, 성장 1, dirty; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_rabbit_lv1_bored.png | 768×768 | 투명 | rabbit, 성장 1, bored; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
-| assets/images/animals/animal_rabbit_lv2_normal.png | 768×768 | 투명 | rabbit, 성장 2, normal; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
+| assets/images/animals/animal_rabbit_lv2_normal.png | 768×768 | 투명 | rabbit, 성장 2, normal; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 적용 완료 (빠른 그림 묶음) |
 | assets/images/animals/animal_rabbit_lv2_happy.png | 768×768 | 투명 | rabbit, 성장 2, happy; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_rabbit_lv2_sad.png | 768×768 | 투명 | rabbit, 성장 2, sad; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_rabbit_lv2_hungry.png | 768×768 | 투명 | rabbit, 성장 2, hungry; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_rabbit_lv2_dirty.png | 768×768 | 투명 | rabbit, 성장 2, dirty; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_rabbit_lv2_bored.png | 768×768 | 투명 | rabbit, 성장 2, bored; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
-| assets/images/animals/animal_rabbit_lv3_normal.png | 768×768 | 투명 | rabbit, 성장 3, normal; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
+| assets/images/animals/animal_rabbit_lv3_normal.png | 768×768 | 투명 | rabbit, 성장 3, normal; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 적용 완료 (빠른 그림 묶음) |
 | assets/images/animals/animal_rabbit_lv3_happy.png | 768×768 | 투명 | rabbit, 성장 3, happy; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_rabbit_lv3_sad.png | 768×768 | 투명 | rabbit, 성장 3, sad; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_rabbit_lv3_hungry.png | 768×768 | 투명 | rabbit, 성장 3, hungry; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_rabbit_lv3_dirty.png | 768×768 | 투명 | rabbit, 성장 3, dirty; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_rabbit_lv3_bored.png | 768×768 | 투명 | rabbit, 성장 3, bored; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
-| assets/images/animals/animal_dog_lv1_normal.png | 768×768 | 투명 | dog, 성장 1, normal; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
+| assets/images/animals/animal_dog_lv1_normal.png | 768×768 | 투명 | dog, 성장 1, normal; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 적용 완료 (빠른 그림 묶음) |
 | assets/images/animals/animal_dog_lv1_happy.png | 768×768 | 투명 | dog, 성장 1, happy; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_dog_lv1_sad.png | 768×768 | 투명 | dog, 성장 1, sad; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_dog_lv1_hungry.png | 768×768 | 투명 | dog, 성장 1, hungry; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_dog_lv1_dirty.png | 768×768 | 투명 | dog, 성장 1, dirty; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_dog_lv1_bored.png | 768×768 | 투명 | dog, 성장 1, bored; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
-| assets/images/animals/animal_dog_lv2_normal.png | 768×768 | 투명 | dog, 성장 2, normal; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
+| assets/images/animals/animal_dog_lv2_normal.png | 768×768 | 투명 | dog, 성장 2, normal; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 적용 완료 (빠른 그림 묶음) |
 | assets/images/animals/animal_dog_lv2_happy.png | 768×768 | 투명 | dog, 성장 2, happy; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_dog_lv2_sad.png | 768×768 | 투명 | dog, 성장 2, sad; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_dog_lv2_hungry.png | 768×768 | 투명 | dog, 성장 2, hungry; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_dog_lv2_dirty.png | 768×768 | 투명 | dog, 성장 2, dirty; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_dog_lv2_bored.png | 768×768 | 투명 | dog, 성장 2, bored; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
-| assets/images/animals/animal_dog_lv3_normal.png | 768×768 | 투명 | dog, 성장 3, normal; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
+| assets/images/animals/animal_dog_lv3_normal.png | 768×768 | 투명 | dog, 성장 3, normal; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 적용 완료 (빠른 그림 묶음) |
 | assets/images/animals/animal_dog_lv3_happy.png | 768×768 | 투명 | dog, 성장 3, happy; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_dog_lv3_sad.png | 768×768 | 투명 | dog, 성장 3, sad; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_dog_lv3_hungry.png | 768×768 | 투명 | dog, 성장 3, hungry; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_dog_lv3_dirty.png | 768×768 | 투명 | dog, 성장 3, dirty; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_dog_lv3_bored.png | 768×768 | 투명 | dog, 성장 3, bored; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
-| assets/images/animals/animal_penguin_lv1_normal.png | 768×768 | 투명 | penguin, 성장 1, normal; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
+| assets/images/animals/animal_penguin_lv1_normal.png | 768×768 | 투명 | penguin, 성장 1, normal; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 적용 완료 (빠른 그림 묶음) |
 | assets/images/animals/animal_penguin_lv1_happy.png | 768×768 | 투명 | penguin, 성장 1, happy; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_penguin_lv1_sad.png | 768×768 | 투명 | penguin, 성장 1, sad; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_penguin_lv1_hungry.png | 768×768 | 투명 | penguin, 성장 1, hungry; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_penguin_lv1_dirty.png | 768×768 | 투명 | penguin, 성장 1, dirty; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_penguin_lv1_bored.png | 768×768 | 투명 | penguin, 성장 1, bored; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
-| assets/images/animals/animal_penguin_lv2_normal.png | 768×768 | 투명 | penguin, 성장 2, normal; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
+| assets/images/animals/animal_penguin_lv2_normal.png | 768×768 | 투명 | penguin, 성장 2, normal; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 적용 완료 (빠른 그림 묶음) |
 | assets/images/animals/animal_penguin_lv2_happy.png | 768×768 | 투명 | penguin, 성장 2, happy; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_penguin_lv2_sad.png | 768×768 | 투명 | penguin, 성장 2, sad; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_penguin_lv2_hungry.png | 768×768 | 투명 | penguin, 성장 2, hungry; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_penguin_lv2_dirty.png | 768×768 | 투명 | penguin, 성장 2, dirty; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_penguin_lv2_bored.png | 768×768 | 투명 | penguin, 성장 2, bored; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
-| assets/images/animals/animal_penguin_lv3_normal.png | 768×768 | 투명 | penguin, 성장 3, normal; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
+| assets/images/animals/animal_penguin_lv3_normal.png | 768×768 | 투명 | penguin, 성장 3, normal; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 적용 완료 (빠른 그림 묶음) |
 | assets/images/animals/animal_penguin_lv3_happy.png | 768×768 | 투명 | penguin, 성장 3, happy; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_penguin_lv3_sad.png | 768×768 | 투명 | penguin, 성장 3, sad; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_penguin_lv3_hungry.png | 768×768 | 투명 | penguin, 성장 3, hungry; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_penguin_lv3_dirty.png | 768×768 | 투명 | penguin, 성장 3, dirty; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_penguin_lv3_bored.png | 768×768 | 투명 | penguin, 성장 3, bored; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
-| assets/images/animals/animal_cat_lv1_normal.png | 768×768 | 투명 | cat, 성장 1, normal; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
+| assets/images/animals/animal_cat_lv1_normal.png | 768×768 | 투명 | cat, 성장 1, normal; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 적용 완료 (빠른 그림 묶음) |
 | assets/images/animals/animal_cat_lv1_happy.png | 768×768 | 투명 | cat, 성장 1, happy; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_cat_lv1_sad.png | 768×768 | 투명 | cat, 성장 1, sad; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_cat_lv1_hungry.png | 768×768 | 투명 | cat, 성장 1, hungry; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_cat_lv1_dirty.png | 768×768 | 투명 | cat, 성장 1, dirty; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_cat_lv1_bored.png | 768×768 | 투명 | cat, 성장 1, bored; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
-| assets/images/animals/animal_cat_lv2_normal.png | 768×768 | 투명 | cat, 성장 2, normal; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
+| assets/images/animals/animal_cat_lv2_normal.png | 768×768 | 투명 | cat, 성장 2, normal; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 적용 완료 (빠른 그림 묶음) |
 | assets/images/animals/animal_cat_lv2_happy.png | 768×768 | 투명 | cat, 성장 2, happy; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_cat_lv2_sad.png | 768×768 | 투명 | cat, 성장 2, sad; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_cat_lv2_hungry.png | 768×768 | 투명 | cat, 성장 2, hungry; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_cat_lv2_dirty.png | 768×768 | 투명 | cat, 성장 2, dirty; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_cat_lv2_bored.png | 768×768 | 투명 | cat, 성장 2, bored; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
-| assets/images/animals/animal_cat_lv3_normal.png | 768×768 | 투명 | cat, 성장 3, normal; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
+| assets/images/animals/animal_cat_lv3_normal.png | 768×768 | 투명 | cat, 성장 3, normal; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 적용 완료 (빠른 그림 묶음) |
 | assets/images/animals/animal_cat_lv3_happy.png | 768×768 | 투명 | cat, 성장 3, happy; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_cat_lv3_sad.png | 768×768 | 투명 | cat, 성장 3, sad; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_cat_lv3_hungry.png | 768×768 | 투명 | cat, 성장 3, hungry; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_cat_lv3_dirty.png | 768×768 | 투명 | cat, 성장 3, dirty; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_cat_lv3_bored.png | 768×768 | 투명 | cat, 성장 3, bored; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
-| assets/images/animals/animal_bear_lv1_normal.png | 768×768 | 투명 | bear, 성장 1, normal; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
+| assets/images/animals/animal_bear_lv1_normal.png | 768×768 | 투명 | bear, 성장 1, normal; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 적용 완료 (빠른 그림 묶음) |
 | assets/images/animals/animal_bear_lv1_happy.png | 768×768 | 투명 | bear, 성장 1, happy; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_bear_lv1_sad.png | 768×768 | 투명 | bear, 성장 1, sad; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_bear_lv1_hungry.png | 768×768 | 투명 | bear, 성장 1, hungry; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_bear_lv1_dirty.png | 768×768 | 투명 | bear, 성장 1, dirty; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_bear_lv1_bored.png | 768×768 | 투명 | bear, 성장 1, bored; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
-| assets/images/animals/animal_bear_lv2_normal.png | 768×768 | 투명 | bear, 성장 2, normal; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
+| assets/images/animals/animal_bear_lv2_normal.png | 768×768 | 투명 | bear, 성장 2, normal; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 적용 완료 (빠른 그림 묶음) |
 | assets/images/animals/animal_bear_lv2_happy.png | 768×768 | 투명 | bear, 성장 2, happy; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_bear_lv2_sad.png | 768×768 | 투명 | bear, 성장 2, sad; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_bear_lv2_hungry.png | 768×768 | 투명 | bear, 성장 2, hungry; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_bear_lv2_dirty.png | 768×768 | 투명 | bear, 성장 2, dirty; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_bear_lv2_bored.png | 768×768 | 투명 | bear, 성장 2, bored; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
-| assets/images/animals/animal_bear_lv3_normal.png | 768×768 | 투명 | bear, 성장 3, normal; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
+| assets/images/animals/animal_bear_lv3_normal.png | 768×768 | 투명 | bear, 성장 3, normal; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 적용 완료 (빠른 그림 묶음) |
 | assets/images/animals/animal_bear_lv3_happy.png | 768×768 | 투명 | bear, 성장 3, happy; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_bear_lv3_sad.png | 768×768 | 투명 | bear, 성장 3, sad; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_bear_lv3_hungry.png | 768×768 | 투명 | bear, 성장 3, hungry; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_bear_lv3_dirty.png | 768×768 | 투명 | bear, 성장 3, dirty; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_bear_lv3_bored.png | 768×768 | 투명 | bear, 성장 3, bored; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
-| assets/images/animals/animal_fox_lv1_normal.png | 768×768 | 투명 | fox, 성장 1, normal; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
+| assets/images/animals/animal_fox_lv1_normal.png | 768×768 | 투명 | fox, 성장 1, normal; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 적용 완료 (빠른 그림 묶음) |
 | assets/images/animals/animal_fox_lv1_happy.png | 768×768 | 투명 | fox, 성장 1, happy; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_fox_lv1_sad.png | 768×768 | 투명 | fox, 성장 1, sad; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_fox_lv1_hungry.png | 768×768 | 투명 | fox, 성장 1, hungry; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_fox_lv1_dirty.png | 768×768 | 투명 | fox, 성장 1, dirty; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_fox_lv1_bored.png | 768×768 | 투명 | fox, 성장 1, bored; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
-| assets/images/animals/animal_fox_lv2_normal.png | 768×768 | 투명 | fox, 성장 2, normal; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
+| assets/images/animals/animal_fox_lv2_normal.png | 768×768 | 투명 | fox, 성장 2, normal; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 적용 완료 (빠른 그림 묶음) |
 | assets/images/animals/animal_fox_lv2_happy.png | 768×768 | 투명 | fox, 성장 2, happy; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_fox_lv2_sad.png | 768×768 | 투명 | fox, 성장 2, sad; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_fox_lv2_hungry.png | 768×768 | 투명 | fox, 성장 2, hungry; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_fox_lv2_dirty.png | 768×768 | 투명 | fox, 성장 2, dirty; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_fox_lv2_bored.png | 768×768 | 투명 | fox, 성장 2, bored; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
-| assets/images/animals/animal_fox_lv3_normal.png | 768×768 | 투명 | fox, 성장 3, normal; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
+| assets/images/animals/animal_fox_lv3_normal.png | 768×768 | 투명 | fox, 성장 3, normal; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 적용 완료 (빠른 그림 묶음) |
 | assets/images/animals/animal_fox_lv3_happy.png | 768×768 | 투명 | fox, 성장 3, happy; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_fox_lv3_sad.png | 768×768 | 투명 | fox, 성장 3, sad; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_fox_lv3_hungry.png | 768×768 | 투명 | fox, 성장 3, hungry; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_fox_lv3_dirty.png | 768×768 | 투명 | fox, 성장 3, dirty; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/animals/animal_fox_lv3_bored.png | 768×768 | 투명 | fox, 성장 3, bored; 발끝 아래 5%, 동일 기준점 | 기존 규격 | 미제작 |
 | assets/images/village/bg_title.png | 2560×1440 | 불투명 | 시작 배경 / 마을 배경; 시작은 여섯 동물 놀이 장면, 마을은 건물 자리 확보 | 기존 규격 | 적용 완료 (전달 팩 v2, 1280×720). 이전 1672×941은 assets-src/backup/ |
-| assets/images/village/bg_village.png | 2560×1440 | 불투명 | 시작 배경 / 마을 배경; 시작은 여섯 동물 놀이 장면, 마을은 건물 자리 확보 | 기존 규격 | 미제작 |
-| assets/images/village/building_adoption.png | 768×768 | 투명 | 입양소 / 집 / 게임센터 / 상점; 간판 글자 없음 | 기존 규격 | 미제작 |
-| assets/images/village/building_home.png | 768×768 | 투명 | 입양소 / 집 / 게임센터 / 상점; 간판 글자 없음 | 기존 규격 | 미제작 |
-| assets/images/village/building_center.png | 768×768 | 투명 | 입양소 / 집 / 게임센터 / 상점; 간판 글자 없음 | 기존 규격 | 미제작 |
-| assets/images/village/building_shop.png | 768×768 | 투명 | 입양소 / 집 / 게임센터 / 상점; 간판 글자 없음 | 기존 규격 | 미제작 |
+| assets/images/village/bg_village.png | 2560×1440 | 불투명 | 시작 배경 / 마을 배경; 시작은 여섯 동물 놀이 장면, 마을은 건물 자리 확보 | 기존 규격 | 적용 완료 (빠른 그림 묶음) |
+| assets/images/village/building_adoption.png | 768×768 | 투명 | 입양소 / 집 / 게임센터 / 상점; 간판 글자 없음 | 기존 규격 | 적용 완료 (빠른 그림 묶음) |
+| assets/images/village/building_home.png | 768×768 | 투명 | 입양소 / 집 / 게임센터 / 상점; 간판 글자 없음 | 기존 규격 | 적용 완료 (빠른 그림 묶음) |
+| assets/images/village/building_center.png | 768×768 | 투명 | 입양소 / 집 / 게임센터 / 상점; 간판 글자 없음 | 기존 규격 | 적용 완료 (빠른 그림 묶음) |
+| assets/images/village/building_shop.png | 768×768 | 투명 | 입양소 / 집 / 게임센터 / 상점; 간판 글자 없음 | 기존 규격 | 적용 완료 (빠른 그림 묶음) |
 | assets/images/room/wall_basic.png | 2560×512 | 불투명 | 반복 벽지 무늬, 가구 없이 | 기존 규격 | 미제작 |
 | assets/images/room/wall_stripe.png | 2560×512 | 불투명 | 반복 벽지 무늬, 가구 없이 | 기존 규격 | 미제작 |
 | assets/images/room/wall_dot.png | 2560×512 | 불투명 | 반복 벽지 무늬, 가구 없이 | 기존 규격 | 미제작 |
@@ -311,23 +311,23 @@
 | assets/images/minigames/spot/spot_playground_changed.png | 1080×810 | 불투명 | playground; changed는 original의 정확히 5곳만 편집, 좌표 검증 | 문제 ID 제안 — 코드 확인 필요 | 미제작 |
 | assets/images/village/logo_title.png | 1536×768 | 투명 | 나무 간판형 제목 로고, 투명 | 신규 제안 — 코드 연결 필요 | 미제작 |
 | assets/images/village/bg_profiles.png | 2560×1440 | 불투명 | 프로필 수첩 배경 | 신규 제안 — 코드 연결 필요 | 미제작 |
-| assets/images/village/bg_adoption.png | 2560×1440 | 불투명 | 입양소 실내, 동물 자리 비움 | 신규 제안 — 코드 연결 필요 | 미제작 |
+| assets/images/village/bg_adoption.png | 2560×1440 | 불투명 | 입양소 실내, 동물 자리 비움 | 신규 제안 — 코드 연결 필요 | 적용 완료 (빠른 그림 묶음) |
 | assets/images/village/bg_naming.png | 2560×1440 | 불투명 | 입양 증명서 화면 배경 | 신규 제안 — 코드 연결 필요 | 미제작 |
-| assets/images/village/bg_shop.png | 2560×1440 | 불투명 | 빈 진열대 배경 | 신규 제안 — 코드 연결 필요 | 미제작 |
+| assets/images/village/bg_shop.png | 2560×1440 | 불투명 | 빈 진열대 배경 | 신규 제안 — 코드 연결 필요 | 적용 완료 (빠른 그림 묶음) |
 | assets/images/village/bg_minigame_map.png | 2560×1440 | 불투명 | 12개 장소 연결 지도, 장소 자리 비움 | 신규 제안 — 코드 연결 필요 | 미제작 |
-| assets/images/village/bg_result.png | 2560×1440 | 불투명 | 결과 배경, 글자 없음 | 신규 제안 — 코드 연결 필요 | 미제작 |
-| assets/images/map/location_mochi.png | 512×512 | 투명 | mochi 대표 장소 미니어처, 글자 없음 | 신규 제안 — 코드 연결 필요 | 미제작 |
-| assets/images/map/location_spot.png | 512×512 | 투명 | spot 대표 장소 미니어처, 글자 없음 | 신규 제안 — 코드 연결 필요 | 미제작 |
-| assets/images/map/location_farm.png | 512×512 | 투명 | farm 대표 장소 미니어처, 글자 없음 | 신규 제안 — 코드 연결 필요 | 미제작 |
-| assets/images/map/location_icecream.png | 512×512 | 투명 | icecream 대표 장소 미니어처, 글자 없음 | 신규 제안 — 코드 연결 필요 | 미제작 |
-| assets/images/map/location_cards.png | 512×512 | 투명 | cards 대표 장소 미니어처, 글자 없음 | 신규 제안 — 코드 연결 필요 | 미제작 |
-| assets/images/map/location_fishing.png | 512×512 | 투명 | fishing 대표 장소 미니어처, 글자 없음 | 신규 제안 — 코드 연결 필요 | 미제작 |
-| assets/images/map/location_kimbap.png | 512×512 | 투명 | kimbap 대표 장소 미니어처, 글자 없음 | 신규 제안 — 코드 연결 필요 | 미제작 |
-| assets/images/map/location_cloud.png | 512×512 | 투명 | cloud 대표 장소 미니어처, 글자 없음 | 신규 제안 — 코드 연결 필요 | 미제작 |
-| assets/images/map/location_dodge.png | 512×512 | 투명 | dodge 대표 장소 미니어처, 글자 없음 | 신규 제안 — 코드 연결 필요 | 미제작 |
-| assets/images/map/location_delivery.png | 512×512 | 투명 | delivery 대표 장소 미니어처, 글자 없음 | 신규 제안 — 코드 연결 필요 | 미제작 |
-| assets/images/map/location_party.png | 512×512 | 투명 | party 대표 장소 미니어처, 글자 없음 | 신규 제안 — 코드 연결 필요 | 미제작 |
-| assets/images/map/location_chocolate.png | 512×512 | 투명 | chocolate 대표 장소 미니어처, 글자 없음 | 신규 제안 — 코드 연결 필요 | 미제작 |
+| assets/images/village/bg_result.png | 2560×1440 | 불투명 | 결과 배경, 글자 없음 | 신규 — 코드 연결 완료(ResultScene) | 적용 완료 (빠른 그림 묶음, 잘린 아래쪽을 풀밭으로 복구 — 다시 받기 필요) |
+| assets/images/map/location_mochi.png | 512×512 | 투명 | mochi 대표 장소 미니어처, 글자 없음 | 신규 — 코드 연결 완료(ui/minigameMapView.js) | 적용 완료 (빠른 그림 묶음) |
+| assets/images/map/location_spot.png | 512×512 | 투명 | spot 대표 장소 미니어처, 글자 없음 | 신규 — 코드 연결 완료(ui/minigameMapView.js) | 적용 완료 (빠른 그림 묶음) |
+| assets/images/map/location_farm.png | 512×512 | 투명 | farm 대표 장소 미니어처, 글자 없음 | 신규 — 코드 연결 완료(ui/minigameMapView.js) | 적용 완료 (빠른 그림 묶음) |
+| assets/images/map/location_icecream.png | 512×512 | 투명 | icecream 대표 장소 미니어처, 글자 없음 | 신규 — 코드 연결 완료(ui/minigameMapView.js) | 적용 완료 (빠른 그림 묶음) |
+| assets/images/map/location_cards.png | 512×512 | 투명 | cards 대표 장소 미니어처, 글자 없음 | 신규 — 코드 연결 완료(ui/minigameMapView.js) | 적용 완료 (빠른 그림 묶음) |
+| assets/images/map/location_fishing.png | 512×512 | 투명 | fishing 대표 장소 미니어처, 글자 없음 | 신규 — 코드 연결 완료(ui/minigameMapView.js) | 적용 완료 (빠른 그림 묶음) |
+| assets/images/map/location_kimbap.png | 512×512 | 투명 | kimbap 대표 장소 미니어처, 글자 없음 | 신규 — 코드 연결 완료(ui/minigameMapView.js) | 적용 완료 (빠른 그림 묶음) |
+| assets/images/map/location_cloud.png | 512×512 | 투명 | cloud 대표 장소 미니어처, 글자 없음 | 신규 — 코드 연결 완료(ui/minigameMapView.js) | 적용 완료 (빠른 그림 묶음) |
+| assets/images/map/location_dodge.png | 512×512 | 투명 | dodge 대표 장소 미니어처, 글자 없음 | 신규 — 코드 연결 완료(ui/minigameMapView.js) | 적용 완료 (빠른 그림 묶음) |
+| assets/images/map/location_delivery.png | 512×512 | 투명 | delivery 대표 장소 미니어처, 글자 없음 | 신규 — 코드 연결 완료(ui/minigameMapView.js) | 적용 완료 (빠른 그림 묶음) |
+| assets/images/map/location_party.png | 512×512 | 투명 | party 대표 장소 미니어처, 글자 없음 | 신규 — 코드 연결 완료(ui/minigameMapView.js) | 적용 완료 (빠른 그림 묶음) |
+| assets/images/map/location_chocolate.png | 512×512 | 투명 | chocolate 대표 장소 미니어처, 글자 없음 | 신규 — 코드 연결 완료(ui/minigameMapView.js) | 적용 완료 (빠른 그림 묶음) |
 | assets/images/minigames/mochi/bg_mochi.png | 2560×1440 | 불투명 | mochi 테마 배경, 조작 도구 및 UI 없음 | 신규 — 코드 연결 완료(ui/kitchenBackgroundView.js) | 적용 완료 (전달 팩 v2, 1280×720) |
 | assets/images/minigames/kimbap/bg_kimbap.png | 2560×1440 | 불투명 | kimbap 테마 배경, 조작 도구 및 UI 없음 | 신규 제안 — 코드 연결 필요 | 미제작 |
 | assets/images/minigames/farm/bg_farm.png | 2560×1440 | 불투명 | farm 테마 배경, 조작 도구 및 UI 없음 | 신규 제안 — 코드 연결 필요 | 미제작 |
