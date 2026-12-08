@@ -15,6 +15,11 @@ export class IceCreamShopScene extends CookingOrderScene {
     return { scoops: [], topping: null };
   }
 
+  // 튜토리얼 주문: 스쿱 2개(바닐라 → 딸기)와 첫 번째 토핑
+  tutorialOrder() {
+    return { scoops: [FLAVORS[0].id, FLAVORS[1].id], topping: ICE_TOPPINGS[0].id };
+  }
+
   randomOrder() {
     const count = Phaser.Math.Between(SCOOPS.min, SCOOPS.max);
     const scoops = Array.from({ length: count }, () => Phaser.Utils.Array.GetRandom(FLAVORS).id);

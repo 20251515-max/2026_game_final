@@ -1,5 +1,5 @@
 import { CONFIG } from '../config/gameConfig.js';
-import { DODGE_STAGES } from '../data/dodgeStageData.js';
+import { DODGE_STAGES, DODGE_TUTORIAL_STAGE } from '../data/dodgeStageData.js';
 import { clearReward } from '../systems/reward.js';
 import { state } from '../systems/state.js';
 import { CSS_COLORS, addText } from '../ui/theme.js';
@@ -8,6 +8,7 @@ import { showQuitConfirm } from '../ui/popup.js';
 import { createAnimal } from '../ui/animalView.js';
 import { GROUND_Y, drawSky, drawGround, createObstacle, createItem, createGoalFlag, createLivesView } from '../ui/dodgeView.js';
 import { createTouchControls } from '../ui/touchControls.js';
+import { TutorialGuide } from '../ui/tutorialGuide.js';
 
 const RULES = CONFIG.minigames.dodge;
 const PLAYER_SCALE = 0.5; // 동물 그림 크기 (몸 반지름 80 × 0.5 = 40)
@@ -18,14 +19,20 @@ const ITEM_HIT = 40; // 아이템을 줍는 범위 (가로·세로)
 const GOAL_REACH = 30; // 깃대에서 이 거리 안에 들어오면 목적지에 닿은 것으로 본다
 const MAX_DELTA = 0.05; // 프레임이 끊겨도 한 번에 너무 많이 움직이지 않게 (초)
 const FINISH_DELAY = 800; // 마지막 장면을 잠깐 보여 준 뒤 결과로 간다(ms)
+const BUTTON_Y = CONFIG.height - 100; // touchControls.js 버튼(가운데 height - 70)의 윗부분: 손가락 위치
+const RIGHT_X = 220;
+const JUMP_X = CONFIG.width - 100;
 
 export class DodgeScene extends Phaser.Scene {
   constructor() {
     super('DodgeScene');
   }
 
-  create() {
-    this.stage = DODGE_STAGES[0]; // MVP는 1스테이지
+  // data.tutorial: 튜토리얼(연습 모드) — 짧은 연습 맵, 시간 제한·생명력 감소·보상 없음
+  create(data) {
+    this.tutorial = Boolean(data?.tutorial);
+    this.stage = this.tutorial ? DODGE_TUTORIAL_STAGE : DODGE_STAGES[0]; // MVP는 1스테이지
+    this.goal = this.tutorial ? this.stage.goal : RULES.goal;
     this.lives = RULES.lives;
     this.remaining = RULES.timeLimit;
     this.collected = 0;
@@ -64,7 +71,23 @@ export class DodgeScene extends Phaser.Scene {
 
     this.updateHud();
     this.placePlayer();
-    this.timer = this.time.addEvent({ delay: 1000, loop: true, callback: () => this.tick() });
+    this.guide = this.tutorial ? new TutorialGuide(this, 'dodge') : null;
+    this.guideStep = null;
+    if (!this.tutorial) this.timer = this.time.addEvent({ delay: 1000, loop: true, callback: () => this.tick() });
+  }
+
+  // 튜토리얼: 동물 위치에 따라 지금 해 볼 조작을 알려 준다 (이동 → 점프 → 아이템 → 깃발)
+  updateGuide() {
+    const rock = this.stage.obstacles[0];
+    let step = 'move';
+    if (this.collected >= this.goal) step = 'flag';
+    else if (this.player.x > rock.x + 60) step = 'item';
+    else if (this.player.x > rock.x - 260) step = 'jump';
+    if (step === this.guideStep) return;
+    this.guideStep = step;
+    const say = { move: '▶ 버튼을 눌러 앞으로 가요', jump: '[점프]로 돌을 뛰어넘어요', item: '아이템을 주워요', flag: '깃발까지 가요' }[step];
+    this.guide.say(say);
+    this.guide.tap(step === 'jump' ? JUMP_X : RIGHT_X, BUTTON_Y);
   }
 
   // 움직이는 장애물은 정해진 거리를 오간다
@@ -99,6 +122,7 @@ export class DodgeScene extends Phaser.Scene {
     this.checkHit();
     if (this.invincibleLeft > 0) this.invincibleLeft = Math.max(0, this.invincibleLeft - dt);
     this.placePlayer();
+    if (this.tutorial) this.updateGuide();
     this.checkGoal();
   }
 
@@ -144,7 +168,7 @@ export class DodgeScene extends Phaser.Scene {
     if (this.invincibleLeft > 0) return;
     const hit = this.obstacles.some((o) => this.overlaps(o.x, o.y, o.width * HIT_MARGIN, o.height * HIT_MARGIN));
     if (!hit) return;
-    this.lives -= 1;
+    if (!this.tutorial) this.lives -= 1; // 튜토리얼은 부딪혀도 생명력이 줄지 않는다
     this.invincibleLeft = RULES.invincibleTime;
     this.playerView.setMood('sad');
     this.time.delayedCall(RULES.invincibleTime * 1000, () => this.playerView.setMood('happy'));
@@ -156,11 +180,16 @@ export class DodgeScene extends Phaser.Scene {
   checkGoal() {
     const reached = Math.abs(this.player.x - this.stage.goalX) <= GOAL_REACH;
     if (reached && !this.atGoal) {
-      if (this.collected >= RULES.goal) {
+      if (this.collected >= this.goal) {
+        if (this.tutorial) {
+          this.finished = true;
+          this.guide.complete();
+          return;
+        }
         this.finish(true);
         return;
       }
-      this.showNotice(`아이템을 ${RULES.goal - this.collected}개 더 모아야 해요!`);
+      this.showNotice(`아이템을 ${this.goal - this.collected}개 더 모아야 해요!`);
     }
     this.atGoal = reached;
   }
@@ -180,8 +209,8 @@ export class DodgeScene extends Phaser.Scene {
 
   updateHud() {
     this.livesView.setLives(this.lives);
-    this.timeText.setText(`남은 시간 ${this.remaining}초`);
-    this.itemText.setText(`아이템 ${this.collected} / ${RULES.goal}`);
+    this.timeText.setText(this.tutorial ? '' : `남은 시간 ${this.remaining}초`); // 튜토리얼은 그 자리에 안내 줄
+    this.itemText.setText(`아이템 ${this.collected} / ${this.goal}`);
   }
 
   // 시작 지점부터 목적지까지 중 가장 멀리 간 비율 (0~1)
@@ -193,6 +222,11 @@ export class DodgeScene extends Phaser.Scene {
   // 중도 포기 확인. 팝업이 열린 동안 시간과 진행을 멈춘다.
   confirmQuit() {
     if (this.finished) return;
+    if (this.tutorial) { // 튜토리얼은 잃을 것이 없어 바로 나간다
+      this.finished = true;
+      this.scene.start('MinigameCenterScene');
+      return;
+    }
     this.paused = true;
     this.time.paused = true;
     this.tweens.pauseAll();

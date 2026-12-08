@@ -5,13 +5,14 @@ import {
 } from '../data/deliveryData.js';
 import { recordReward, bestRecordText } from '../systems/reward.js';
 import { state } from '../systems/state.js';
-import { addText } from '../ui/theme.js';
+import { COLORS, addText } from '../ui/theme.js';
 import { createTopBar } from '../ui/topBar.js';
 import { showQuitConfirm } from '../ui/popup.js';
 import { createDPad } from '../ui/dpadView.js';
 import {
   createGround, createHouse, createPostOffice, createObstacle, createParcel, createAnimalBadge,
 } from '../ui/deliveryView.js';
+import { TutorialGuide } from '../ui/tutorialGuide.js';
 
 // 택배 배달 (spec.md "택배 배달"). 방향키나 방향 버튼으로 마을을 돌아다니며, 우체국 문 앞에서 택배 3개를 받고
 // 택배에 그려진 동물이 사는 집 문 앞으로 가면 배달된다. 다른 집이면 안내만 나오고 택배는 그대로 들고 있다.
@@ -20,13 +21,18 @@ const RULES = CONFIG.minigames.delivery;
 const PLAYER_SIZE = 40; // 부딪힘 판정 크기 (정사각형)
 const SIDE_X = 1135;
 const SLOT_GAP = 72;
+const PAD_Y = 570;
+const PAD_GAP = 74; // dpadView.js와 같은 간격 (손가락 위치)
 
 export class DeliveryScene extends Phaser.Scene {
   constructor() {
     super('DeliveryScene');
   }
 
-  create() {
+  // data.tutorial: 튜토리얼(연습 모드) — 택배 1개만 배달, 시간 제한·보상·기록 없음
+  create(data) {
+    this.tutorial = Boolean(data?.tutorial);
+    this.perTrip = this.tutorial ? 1 : RULES.parcelsPerTrip;
     this.remaining = RULES.timeLimit;
     this.delivered = 0;
     this.finished = false;
@@ -64,16 +70,31 @@ export class DeliveryScene extends Phaser.Scene {
     // 오른쪽: 남은 시간, 배달 수, 들고 있는 택배, 안내, 방향 버튼
     this.timeText = addText(this, SIDE_X, 140, '', 'title');
     this.countText = addText(this, SIDE_X, 195, '', 'body');
-    addText(this, SIDE_X, 222, bestRecordText('delivery'), 'small');
+    if (!this.tutorial) addText(this, SIDE_X, 222, bestRecordText('delivery'), 'small');
     addText(this, SIDE_X, 245, '들고 있는 택배', 'small');
     this.slotLayer = this.add.container(0, 0);
     this.message = addText(this, SIDE_X, 375, '', 'small').setWordWrapWidth(260, true);
     this.cursors = this.input.keyboard.createCursorKeys();
-    this.pad = createDPad(this, SIDE_X, 570);
+    this.pad = createDPad(this, SIDE_X, PAD_Y);
 
     this.say('우체국 문 앞에 가서\n택배를 받아요!');
     this.updateHud();
+    this.guide = null;
+    if (this.tutorial) {
+      // 튜토리얼: 가야 할 문 앞을 분홍 테두리로 깜빡인다
+      this.guide = new TutorialGuide(this, 'delivery', { barY: null }); // 안내는 오른쪽 안내 칸에
+      this.doorMark = this.add.graphics().setDepth(50);
+      this.tweens.add({ targets: this.doorMark, alpha: { from: 1, to: 0.25 }, duration: 500, yoyo: true, loop: -1 });
+      this.say('방향 버튼으로 움직여\n우체국 문 앞에 가요');
+      this.guide.tap(SIDE_X, PAD_Y - PAD_GAP);
+      this.markDoor(this.doors.find((d) => d.postOffice));
+      return;
+    }
     this.timer = this.time.addEvent({ delay: 1000, loop: true, callback: () => this.tick() });
+  }
+
+  markDoor(door) {
+    this.doorMark.clear().lineStyle(6, COLORS.pink, 1).strokeRoundedRect(door.left - 6, door.top - 6, DOOR.width + 12, DOOR.height + 12, 14);
   }
 
   update(time, delta) {
@@ -112,9 +133,15 @@ export class DeliveryScene extends Phaser.Scene {
       this.say('아직 배달할 택배가 남았어요!');
       return;
     }
-    this.carried = makeParcels(RULES.parcelsPerTrip);
+    this.carried = makeParcels(this.perTrip);
     this.updateHud();
     this.say(`택배 ${this.carried.length}개를 받았어요.\n상자에 그려진 동물의 집으로!`);
+    if (this.tutorial) {
+      const target = this.doors.find((d) => d.house?.species === this.carried[0]);
+      this.say(`택배를 받았어요!\n상자에 그려진 ${getAnimal(this.carried[0]).name}네\n집 문 앞으로 가요`);
+      this.guide.hideHand();
+      this.markDoor(target);
+    }
   }
 
   visitHouse(house) {
@@ -132,6 +159,13 @@ export class DeliveryScene extends Phaser.Scene {
     this.delivered += 1;
     this.updateHud();
     this.tweens.add({ targets: house.view.face, y: house.view.face.y - 14, duration: 150, yoyo: true, repeat: 1 });
+    if (this.tutorial) {
+      this.say(`${name}에게 배달했어요! 고마워~`);
+      this.finished = true;
+      this.doorMark.setVisible(false);
+      this.guide.complete();
+      return;
+    }
     this.say(`${name}에게 배달했어요! 고마워~${this.carried.length === 0 ? '\n우체국에서 택배를 더 받아요.' : ''}`);
   }
 
@@ -146,11 +180,11 @@ export class DeliveryScene extends Phaser.Scene {
   }
 
   updateHud() {
-    this.timeText.setText(`${this.remaining}초`);
+    this.timeText.setText(this.tutorial ? '연습' : `${this.remaining}초`);
     this.countText.setText(`배달 ${this.delivered}개`);
     this.slotLayer.removeAll(true);
     this.carried.forEach((species, i) => {
-      const x = SIDE_X + (i - (RULES.parcelsPerTrip - 1) / 2) * SLOT_GAP;
+      const x = SIDE_X + (i - (this.perTrip - 1) / 2) * SLOT_GAP;
       this.slotLayer.add(createParcel(this, x, 300, species, 62));
     });
   }
@@ -162,6 +196,11 @@ export class DeliveryScene extends Phaser.Scene {
   // 중도 포기 확인. 팝업이 열린 동안 시간과 이동을 멈춘다.
   confirmQuit() {
     if (this.finished) return;
+    if (this.tutorial) { // 튜토리얼은 잃을 것이 없어 바로 나간다
+      this.finished = true;
+      this.scene.start('MinigameCenterScene');
+      return;
+    }
     this.time.paused = true;
     this.tweens.pauseAll();
     showQuitConfirm(this, {

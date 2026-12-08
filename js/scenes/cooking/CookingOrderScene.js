@@ -9,6 +9,7 @@ import { createAnimal } from '../../ui/animalView.js';
 import { createBubble } from '../../ui/bubbleView.js';
 import { makeDraggable } from '../../ui/dragHelper.js';
 import { goalReward } from '../../systems/reward.js';
+import { TutorialGuide } from '../../ui/tutorialGuide.js';
 import { BOARD, SHELF } from './kitchenLayout.js';
 
 const REACTION_MS = 1000;
@@ -21,6 +22,8 @@ const STEP_DELAY_MS = 350; // 한 단계를 마치고 다음 단계로 넘어가
 //     gameId: CONFIG.minigames의 키이자 결과 화면 id, itemName: 안내 문구에 쓰는 이름('모찌')
 //     process: 단계 목록 [{ label, hint, build(scene) }] — 마지막 단계를 마치면 바로 판정한다
 //   emptyRecipe(), randomOrder(), isComplete(), matches(): 만드는 중인 요리(this.recipe)와 주문(this.order)
+//   tutorialOrder(): 튜토리얼에서 만들 정해진 주문
+// 튜토리얼({ tutorial: true }): 정해진 주문 1개, 시간 제한 없음, 보상 없음. 단계마다 guide(scene, guide)가 손가락을 보여 준다.
 //   drawOrder(layer): 주문 말풍선 안 내용
 // 단계 build(scene)에 주는 것: recipe, track(obj), listen(event, fn), draggable(obj, options),
 //   worldPoint(pointer), setHint(text), completeStep(), canAct(), stepDone, saveUndo()
@@ -36,7 +39,9 @@ export class CookingOrderScene extends Phaser.Scene {
     this.rules = CONFIG.minigames[gameId];
   }
 
-  create() {
+  create(data) {
+    this.tutorial = Boolean(data?.tutorial);
+    this.goal = this.tutorial ? 1 : this.rules.goal;
     this.remaining = this.rules.timeLimit;
     this.sold = 0;
     this.finished = false;
@@ -77,10 +82,11 @@ export class CookingOrderScene extends Phaser.Scene {
     this.undoButton = createButton(this, 1080, 320, '← 되돌리기', () => this.undo(), { width: 240, primary: false });
     createButton(this, 1080, 430, '처음부터', () => this.pressReset(), { width: 240, primary: false });
 
+    this.guide = this.tutorial ? new TutorialGuide(this, this.gameId, { barY: null }) : null;
     this.nextCustomer();
     this.updateHud();
 
-    this.timer = this.time.addEvent({ delay: 1000, loop: true, callback: () => this.tick() });
+    if (!this.tutorial) this.timer = this.time.addEvent({ delay: 1000, loop: true, callback: () => this.tick() });
   }
 
   tick() {
@@ -90,12 +96,12 @@ export class CookingOrderScene extends Phaser.Scene {
   }
 
   updateHud() {
-    this.timeText.setText(`${this.remaining}초`);
-    this.soldText.setText(`판매 ${this.sold} / ${this.rules.goal}`);
+    this.timeText.setText(this.tutorial ? '연습' : `${this.remaining}초`);
+    this.soldText.setText(this.tutorial ? '' : `판매 ${this.sold} / ${this.goal}`);
   }
 
   nextCustomer() {
-    this.order = this.randomOrder();
+    this.order = this.tutorial ? this.tutorialOrder() : this.randomOrder();
     this.customerLayer.removeAll(true);
     const species = Phaser.Utils.Array.GetRandom(ANIMALS).id;
     this.customer = createAnimal(this, 210, 520, species, { scale: 0.8 });
@@ -164,6 +170,7 @@ export class CookingOrderScene extends Phaser.Scene {
     this.stepIndex = index;
     this.stepDone = false;
     this.stepSaved = false; // 이 단계에서 saveUndo()를 불렀는지
+    this.stepPhase = 0; // 한 단계 안의 차례 (튜토리얼 손가락용. 예: 김밥 밥 펴기 0 밥공기 → 1 주걱)
     this.stepStart = structuredClone(this.recipe); // 이 단계를 시작할 때의 상태
     this.updateUndoButton();
     const step = this.process[index];
@@ -197,8 +204,10 @@ export class CookingOrderScene extends Phaser.Scene {
     return !this.busy && !this.finished && !this.time.paused;
   }
 
+  // 단계 안내. 튜토리얼이면 손가락도 지금 할 조작으로 바꾼다
   setHint(text) {
     this.hintText.setText(text);
+    if (this.guide) this.process[this.stepIndex].guide?.(this, this.guide);
   }
 
   track(obj) {
@@ -237,7 +246,12 @@ export class CookingOrderScene extends Phaser.Scene {
       this.sold += 1;
       this.updateHud();
       this.showReaction('♥ 고마워요!\n정말 맛있겠다!', 'happy');
-      if (this.sold >= this.rules.goal) {
+      if (this.tutorial) {
+        this.guide.hideHand();
+        this.time.delayedCall(REACTION_MS, () => this.guide.complete());
+        return;
+      }
+      if (this.sold >= this.goal) {
         this.timer.remove();
         this.time.delayedCall(REACTION_MS, () => this.finish(true));
         return;
@@ -263,7 +277,11 @@ export class CookingOrderScene extends Phaser.Scene {
 
   // 중도 포기 확인. 팝업이 열린 동안 시간과 진행을 멈춘다.
   confirmQuit() {
-    if (this.finished || this.sold >= this.rules.goal) return;
+    if (this.tutorial) { // 튜토리얼은 잃을 것이 없어 바로 나간다
+      this.scene.start('MinigameCenterScene');
+      return;
+    }
+    if (this.finished || this.sold >= this.goal) return;
     this.time.paused = true;
     this.tweens.pauseAll();
     showQuitConfirm(this, {

@@ -1,5 +1,5 @@
 import { CONFIG } from '../../config/gameConfig.js';
-import { FILLINGS, FILLINGS_PER_KIMBAP } from '../../data/kimbapData.js';
+import { FILLINGS, FILLINGS_PER_KIMBAP, getMenu } from '../../data/kimbapData.js';
 import { COLORS } from '../../ui/theme.js';
 import { createGauge } from '../../ui/gaugeView.js';
 import {
@@ -34,10 +34,16 @@ function addSheet(scene, { rice = true, fillings = [] } = {}) {
   fillings.forEach((id, i) => scene.track(createFilling(scene, BOARD.x, SHEET_Y + ROWS[i], id)));
 }
 
+// guide(scene, guide): 튜토리얼에서 지금 할 조작을 손가락으로 보여 준다 (ui/tutorialGuide.js)
+const ON_SHEET = { x: BOARD.x, y: SHEET_Y };
 export const KIMBAP_PROCESS = [
   {
     label: '밥 펴기',
-    hint: '밥공기를 김 위로 끌어다 놓아요',
+    hint: '밥공기를 김 위로 끌어 와요',
+    guide(scene, guide) {
+      if (scene.stepPhase === 0) guide.drag({ x: shelfX(0, 2, 260), y: SHELF.y - 12 }, ON_SHEET);
+      else guide.dragRub({ x: shelfX(1, 2, 260), y: SHELF.y - 12 }, ON_SHEET, 200);
+    },
     build(scene) {
       addSheet(scene, { rice: false });
       const gauge = scene.track(createGauge(scene, BOARD.x, GAUGE_Y)).setVisible(false);
@@ -55,7 +61,8 @@ export const KIMBAP_PROCESS = [
           const rice = scene.track(createRice(scene, BOARD.x, SHEET_Y).setScale(0.3));
           spatula.setAlpha(1);
           gauge.setVisible(true);
-          scene.setHint('주걱으로 밥을 문질러 김 위에 고르게 펴요');
+          scene.stepPhase = 1;
+          scene.setHint('주걱으로 밥을 문질러 펴요');
           scene.draggable(spatula, {
             onDrag: (sx, sy, dx, dy) => {
               if (!inside(sx, sy, SHEET_AREA)) return; // 김 위에서만
@@ -74,9 +81,15 @@ export const KIMBAP_PROCESS = [
   {
     label: '재료 올리기',
     hint: '',
+    guide(scene, guide) {
+      const next = getMenu(scene.order.menu).fillings.find((id) => !scene.recipe.fillings.includes(id));
+      if (!next) return;
+      const i = FILLINGS.findIndex((f) => f.id === next);
+      guide.drag({ x: shelfX(i, FILLINGS.length, 112), y: SHELF.y - 12 }, ON_SHEET);
+    },
     build(scene) {
       const placed = scene.recipe.fillings;
-      const updateHint = () => scene.setHint(`주문한 재료 ${FILLINGS_PER_KIMBAP}가지를 밥 위로 끌어다 올려요 (${placed.length}/${FILLINGS_PER_KIMBAP})`);
+      const updateHint = () => scene.setHint(`주문한 재료를 밥 위에 올려요 (${placed.length}/${FILLINGS_PER_KIMBAP})`);
       updateHint();
       addSheet(scene, { fillings: placed });
       FILLINGS.forEach((filling, i) => {
@@ -101,7 +114,10 @@ export const KIMBAP_PROCESS = [
   },
   {
     label: '김밥 말기',
-    hint: '김발을 아래에서 위로 쓸어 올려 김밥을 말아요',
+    hint: '아래에서 위로 쓸어 올려 김밥을 말아요',
+    guide(scene, guide) {
+      guide.drag({ x: BOARD.x, y: BOARD.y + 100 }, { x: BOARD.x, y: BOARD.y - 110 });
+    },
     build(scene) {
       scene.track(createMat(scene, BOARD.x, SHEET_Y));
       // 김·밥·재료를 한 묶음으로: 말수록 아래쪽부터 줄어들고 아래 끝에 김밥이 굵어진다
@@ -143,7 +159,10 @@ export const KIMBAP_PROCESS = [
   },
   {
     label: '김밥 자르기',
-    hint: `김밥 위를 위에서 아래로 그어 ${RULES.cuts}번 잘라요 (같은 크기 ${RULES.cuts + 1}조각)`,
+    hint: `김밥 위를 위에서 아래로 그어 ${RULES.cuts}번 잘라요`,
+    guide(scene, guide) {
+      guide.drag({ x: BOARD.x, y: SHEET_Y - 90 }, { x: BOARD.x, y: SHEET_Y + 90 });
+    },
     build(scene) {
       const roll = scene.track(createRoll(scene, BOARD.x, SHEET_Y));
       const marks = scene.track(scene.add.graphics().setDepth(5)); // 자른 틈
@@ -174,7 +193,10 @@ export const KIMBAP_PROCESS = [
   },
   {
     label: '깨 뿌리기',
-    hint: '깨 통을 김밥 위에서 흔들어 뿌려요',
+    hint: '깨 통을 김밥 위에서 흔들어요',
+    guide(scene, guide) {
+      guide.dragRub({ x: SHELF.x, y: SHELF.y - 14 }, { x: BOARD.x, y: SHEET_Y - 60 }, 200);
+    },
     build(scene) {
       const roll = scene.track(createRoll(scene, BOARD.x, SHEET_Y));
       drawCuts(scene.track(scene.add.graphics().setDepth(1)), roll, RULES.cuts);

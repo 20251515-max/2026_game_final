@@ -15,14 +15,22 @@ function addIceCream(scene) {
   return ice;
 }
 
+// guide(scene, guide): 튜토리얼에서 지금 할 조작을 손가락으로 보여 준다 (ui/tutorialGuide.js)
 export const ICE_CREAM_PROCESS = [
   {
     label: '스쿱 쌓기',
     hint: '',
+    guide(scene, guide) {
+      const next = scene.order.scoops[scene.recipe.scoops.length];
+      if (!next) return;
+      const tubX = shelfX(FLAVORS.findIndex((f) => f.id === next), FLAVORS.length + 1, 150);
+      const toolX = shelfX(FLAVORS.length, FLAVORS.length + 1, 150);
+      guide.path([{ x: toolX, y: SHELF.y - 14 }, { x: tubX, y: SHELF.y - 12 }, { x: BOARD.x, y: BOARD.y }]);
+    },
     build(scene) {
       const ice = addIceCream(scene);
       const need = scene.order.scoops.length;
-      const updateHint = () => scene.setHint(`스쿱으로 통의 아이스크림을 떠서 콘 위에 주문 순서대로 쌓아요 (${scene.recipe.scoops.length}/${need})`);
+      const updateHint = () => scene.setHint(`스쿱으로 맛을 떠서 콘에 순서대로 쌓아요 (${scene.recipe.scoops.length}/${need})`);
       updateHint();
 
       const tubs = FLAVORS.map((flavor, i) => {
@@ -57,7 +65,13 @@ export const ICE_CREAM_PROCESS = [
   },
   {
     label: '토핑 올리기',
-    hint: '토핑을 아이스크림 위로 끌어다 올려요 (토핑 없는 주문은 [토핑 없이])',
+    hint: '토핑을 아이스크림 위로 끌어 와요 (토핑 없음은 [토핑 없이])',
+    guide(scene, guide) {
+      const toppings = ICE_TOPPINGS.filter((t) => t.id !== 'none');
+      const i = toppings.findIndex((t) => t.id === scene.order.topping);
+      if (i < 0) guide.tap(shelfX(toppings.length, toppings.length + 1, 220), SHELF.y);
+      else guide.drag({ x: shelfX(i, toppings.length + 1, 220), y: SHELF.y - 12 }, { x: BOARD.x, y: BOARD.y });
+    },
     build(scene) {
       const ice = addIceCream(scene);
       const done = (toppingId) => {

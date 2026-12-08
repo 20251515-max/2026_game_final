@@ -15,6 +15,11 @@ export class KimbapShopScene extends CookingOrderScene {
     return { fillings: [] };
   }
 
+  // 튜토리얼 주문: 야채김밥
+  tutorialOrder() {
+    return { menu: KIMBAP_MENUS[0].id };
+  }
+
   randomOrder() {
     return { menu: Phaser.Utils.Array.GetRandom(KIMBAP_MENUS).id };
   }

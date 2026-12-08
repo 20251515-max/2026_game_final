@@ -19,6 +19,11 @@ export class MochiFactoryScene extends CookingOrderScene {
     return { dough: null, fruit: null, topping: null };
   }
 
+  // 튜토리얼 주문: 첫 번째 반죽·과일과 초콜릿 토핑 (토핑 통 흔들기까지 해 본다)
+  tutorialOrder() {
+    return { dough: MOCHI_STEPS[0].options[0].id, fruit: MOCHI_STEPS[1].options[0].id, topping: 'chocolate' };
+  }
+
   randomOrder() {
     const recipe = {};
     MOCHI_STEPS.forEach((step) => {

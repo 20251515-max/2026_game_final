@@ -1,5 +1,5 @@
 import { CONFIG } from '../config/gameConfig.js';
-import { SPOT_PICTURE } from '../data/spotData.js';
+import { SPOT_PICTURE, SPOT_PUZZLES } from '../data/spotData.js';
 import { imagePath } from '../data/assetList.js';
 import { clearReward } from '../systems/reward.js';
 import { state } from '../systems/state.js';
@@ -8,11 +8,13 @@ import { CSS_COLORS, addText } from '../ui/theme.js';
 import { createTopBar } from '../ui/topBar.js';
 import { showQuitConfirm } from '../ui/popup.js';
 import { createSpotPicture, drawFoundMark, showWrongMark } from '../ui/spotView.js';
+import { TutorialGuide } from '../ui/tutorialGuide.js';
 
 const RULES = CONFIG.minigames.spot;
 const PICTURE_TOP = 205;
 const PICTURE_LEFT = [80, 660]; // 왼쪽: 원래 그림, 오른쪽: 바뀐 그림
 const FINISH_DELAY = 800; // 마지막 차이점 표시를 잠깐 보여 준 뒤 결과로 간다(ms)
+const TUTORIAL_GOAL = 2; // 튜토리얼: 2곳만 찾는다 (첫 곳은 손가락이 알려 준다)
 
 export class SpotDifferenceScene extends Phaser.Scene {
   constructor() {
@@ -20,14 +22,20 @@ export class SpotDifferenceScene extends Phaser.Scene {
   }
 
   // 이번 판 문제를 정하고, 그 문제의 그림만 불러온다 (없으면 도형으로 그린다)
+  // 튜토리얼(data.tutorial)은 첫 번째 문제로 하고 출제 순서(spotDeck)를 건드리지 않는다
+  init(data) {
+    this.tutorial = Boolean(data?.tutorial);
+  }
+
   preload() {
-    this.puzzle = drawNextPuzzle();
+    this.puzzle = this.tutorial ? SPOT_PUZZLES[0] : drawNextPuzzle();
     Object.values(this.puzzle.images).forEach((key) => {
       if (!this.textures.exists(key)) this.load.image(key, imagePath('minigames/spot', key));
     });
   }
 
   create() {
+    this.goal = this.tutorial ? TUTORIAL_GOAL : RULES.goal;
     this.remaining = RULES.timeLimit;
     this.found = new Set(); // 찾은 차이점 번호
     this.wrongs = 0; // 오답 수 (0이면 완벽 클리어)
@@ -36,7 +44,7 @@ export class SpotDifferenceScene extends Phaser.Scene {
     createTopBar(this, () => this.confirmQuit(), '나가기');
 
     this.timeText = addText(this, 200, 155, '', 'body');
-    addText(this, 640, 155, `두 그림에서 다른 곳 ${RULES.goal}개를 찾아 보세요`, 'body');
+    if (!this.tutorial) addText(this, 640, 155, `다른 곳 ${RULES.goal}개를 찾아요`, 'body');
     this.foundText = addText(this, 1080, 155, '', 'body');
 
     // 어느 쪽 그림을 눌러도 된다. 누른 자리는 그림 안 좌표로 받는다.
@@ -48,7 +56,15 @@ export class SpotDifferenceScene extends Phaser.Scene {
     });
 
     this.updateHud();
-    this.timer = this.time.addEvent({ delay: 1000, loop: true, callback: () => this.tick() });
+    this.guide = null;
+    if (this.tutorial) {
+      this.guide = new TutorialGuide(this, 'spot');
+      this.guide.say('왼쪽 그림에서 다른 곳을 눌러요');
+      const first = this.puzzle.differences[0];
+      this.guide.tap(PICTURE_LEFT[0] + first.x, PICTURE_TOP + first.y); // 왼쪽 그림에서 누르기
+    } else {
+      this.timer = this.time.addEvent({ delay: 1000, loop: true, callback: () => this.tick() });
+    }
   }
 
   tick() {
@@ -58,8 +74,8 @@ export class SpotDifferenceScene extends Phaser.Scene {
   }
 
   updateHud() {
-    this.timeText.setText(`남은 시간 ${this.remaining}초`);
-    this.foundText.setText(`찾은 개수 ${this.found.size} / ${RULES.goal}`);
+    this.timeText.setText(this.tutorial ? '연습' : `남은 시간 ${this.remaining}초`);
+    this.foundText.setText(`찾은 개수 ${this.found.size} / ${this.goal}`);
   }
 
   // 아직 찾지 않은 차이점 안을 누르면 찾은 것으로 하고 양쪽 그림에 표시한다.
@@ -76,6 +92,16 @@ export class SpotDifferenceScene extends Phaser.Scene {
     this.found.add(index);
     this.pictures.forEach((picture) => drawFoundMark(this, picture, this.puzzle.differences[index]));
     this.updateHud();
+    if (this.tutorial) {
+      if (this.found.size >= this.goal) {
+        this.finished = true;
+        this.time.delayedCall(FINISH_DELAY, () => this.guide.complete());
+      } else {
+        this.guide.say('잘했어요! 다른 곳을 하나 더 찾아봐요');
+        this.guide.hideHand();
+      }
+      return;
+    }
     if (this.found.size >= RULES.goal) {
       this.finished = true;
       this.timer.remove();
@@ -86,6 +112,7 @@ export class SpotDifferenceScene extends Phaser.Scene {
   // 오답: 누른 자리에 ✕를 띄우고 시간을 줄인다
   onWrong(picture, x, y) {
     showWrongMark(this, picture, x, y);
+    if (this.tutorial) return; // 튜토리얼은 시간이 줄지 않는다
     this.wrongs += 1;
     this.remaining = Math.max(0, this.remaining - RULES.wrongPenalty);
     this.updateHud();
@@ -97,6 +124,10 @@ export class SpotDifferenceScene extends Phaser.Scene {
 
   // 중도 포기 확인. 팝업이 열린 동안 시간과 진행을 멈춘다.
   confirmQuit() {
+    if (this.tutorial) { // 튜토리얼은 잃을 것이 없어 바로 나간다
+      this.scene.start('MinigameCenterScene');
+      return;
+    }
     if (this.finished) return;
     this.time.paused = true;
     this.tweens.pauseAll();

@@ -11,6 +11,7 @@ import { createBubble } from '../ui/bubbleView.js';
 import { showDialogue } from '../ui/dialogueView.js';
 import { makeDraggable } from '../ui/dragHelper.js';
 import { createSky, createBasket, createCloud } from '../ui/cloudView.js';
+import { TutorialGuide } from '../ui/tutorialGuide.js';
 
 // 구름 바구니 (spec.md "구름 바구니"). 동물 친구의 인사와 설명(대화) → 하늘을 떠다니는 모양 구름을 끌어다 바구니에 담는다.
 // 구름마다 방향·속도가 다르고 화면 밖으로 나가면 사라진다. 먹구름을 담으면 감점.
@@ -22,13 +23,22 @@ const CLOUD = { width: 140, height: 120 };
 const BASKET = { x: 560, y: 645, width: 240, height: 120 };
 const SIDE_X = 1150;
 const CELEBRATE_MS = 3200;
+// 튜토리얼: 모양 구름 2개를 담고, 먹구름 1개는 지나가게 둔다. 구름은 하나씩 천천히 왼쪽에서 들어온다
+const TUTORIAL_CLOUDS = ['heart', 'star', 'dark'];
+const TUTORIAL_SPEED = 45;
+const TUTORIAL_DARK_SPEED = 140; // 먹구름은 금방 지나가게
+const TUTORIAL_Y = 300;
+const NOTICE_Y = 440; // 큰 안내: 구름 줄과 바구니 사이
 
 export class CloudBasketScene extends Phaser.Scene {
   constructor() {
     super('CloudBasketScene');
   }
 
-  create() {
+  // data.tutorial: 튜토리얼(연습 모드) — 대화 없이 바로, 시간 제한·보상·기록 없음
+  create(data) {
+    this.tutorial = Boolean(data?.tutorial);
+    this.tutorialQueue = [...TUTORIAL_CLOUDS];
     this.remaining = RULES.timeLimit;
     this.score = 0;
     this.finished = false;
@@ -45,7 +55,7 @@ export class CloudBasketScene extends Phaser.Scene {
     // 오른쪽: 남은 시간, 점수, 동물 친구와 말풍선 (구름보다 위에 보인다)
     this.timeText = addText(this, SIDE_X, 135, '', 'title').setDepth(200);
     this.scoreText = addText(this, SIDE_X, 185, '', 'body').setDepth(200);
-    addText(this, SIDE_X, 220, bestRecordText('cloud'), 'small').setDepth(200);
+    if (!this.tutorial) addText(this, SIDE_X, 220, bestRecordText('cloud'), 'small').setDepth(200);
     const bubble = createBubble(this, SIDE_X - 10, 440, 240, 110).setDepth(200);
     this.message = addText(this, 0, 0, '', 'small').setWordWrapWidth(210, true);
     bubble.add(this.message);
@@ -53,13 +63,52 @@ export class CloudBasketScene extends Phaser.Scene {
     this.friend = createAnimal(this, SIDE_X, 690, this.species, { scale: 0.45 }).setDepth(200);
     this.updateHud();
 
+    this.guide = null;
+    if (this.tutorial) {
+      this.guide = new TutorialGuide(this, 'cloud');
+      this.startGame();
+      return;
+    }
     showDialogue(this, { species: this.species, lines: INTRO_LINES, onDone: () => this.startGame() });
   }
 
   startGame() {
     this.playing = true;
     this.say('예쁜 구름을\n바구니에 담아 줘!');
-    this.timer = this.time.addEvent({ delay: 1000, loop: true, callback: () => this.tick() });
+    if (!this.tutorial) this.timer = this.time.addEvent({ delay: 1000, loop: true, callback: () => this.tick() });
+  }
+
+  // 튜토리얼: 하늘이 비면 다음 구름을 하나 보낸다. 모양 구름을 놓치면 같은 구름이 다시 온다.
+  // 먹구름이 지나가면(또는 담으면) 끝난다
+  updateTutorial() {
+    const cloud = this.clouds[0];
+    if (!cloud) {
+      if (this.tutorialQueue.length === 0) {
+        this.finished = true;
+        this.guide.complete();
+        return;
+      }
+      const type = this.tutorialQueue[0];
+      this.spawnCloud({ type, speed: type === 'dark' ? TUTORIAL_DARK_SPEED : TUTORIAL_SPEED, dir: 1, vy: 0 }, TUTORIAL_Y);
+      this.guideAt = null;
+      return;
+    }
+    if (cloud.type === 'dark') {
+      if (this.guideAt !== 'dark') {
+        this.guideAt = 'dark';
+        this.guide.say('먹구름은 담지 말고 그냥 둬요');
+        this.guide.hideHand();
+        this.guide.notice('먹구름은 담지 마세요!', CONFIG.width / 2, NOTICE_Y); // 나타나는 순간 크게
+      }
+      return;
+    }
+    // 움직이는 구름을 따라 손가락 시작점을 옮긴다
+    if (cloud.dragging) return;
+    if (this.guideAt === null || Math.abs(cloud.view.x - this.guideAt) > 60) {
+      this.guideAt = cloud.view.x;
+      this.guide.say('구름을 끌어 바구니에 담아요');
+      this.guide.drag({ x: Math.max(cloud.view.x, 80), y: cloud.view.y }, { x: BASKET.x, y: BASKET.y - 20 });
+    }
   }
 
   canAct() {
@@ -81,9 +130,14 @@ export class CloudBasketScene extends Phaser.Scene {
     this.clouds = this.clouds.filter((c) => {
       const out = !c.dragging && (c.view.x < SKY.left - CLOUD.width || c.view.x > SKY.right + CLOUD.width);
       if (out) c.view.destroy();
+      if (out && this.tutorial && c.type === 'dark') this.tutorialQueue.shift(); // 먹구름은 지나가면 끝
       return !out;
     });
 
+    if (this.tutorial) {
+      this.updateTutorial();
+      return;
+    }
     // 새 구름: 간격마다, 하늘에 너무 많지 않으면 왼쪽이나 오른쪽 끝에서 들어온다
     this.spawnWait -= dt;
     if (this.spawnWait <= 0 && this.clouds.length < RULES.maxClouds) {
@@ -92,10 +146,9 @@ export class CloudBasketScene extends Phaser.Scene {
     }
   }
 
-  spawnCloud() {
-    const cloud = pickCloud(this.clouds.filter((c) => c.type === 'dark').length);
+  // cloud·y: 튜토리얼에서 정한 구름과 높이 (없으면 무작위)
+  spawnCloud(cloud = pickCloud(this.clouds.filter((c) => c.type === 'dark').length), y = Phaser.Math.Between(FLY.top, FLY.bottom)) {
     const x = cloud.dir > 0 ? SKY.left - CLOUD.width / 2 : SKY.right + CLOUD.width / 2;
-    const y = Phaser.Math.Between(FLY.top, FLY.bottom);
     cloud.view = createCloud(this, x, y, cloud.type, CLOUD.width, CLOUD.height).setDepth(10);
     makeDraggable(cloud.view, {
       canDrag: () => this.canAct(),
@@ -115,6 +168,7 @@ export class CloudBasketScene extends Phaser.Scene {
 
   collect(cloud) {
     if (!this.canAct()) return;
+    if (this.tutorial) this.tutorialQueue.shift(); // 담은 구름은 다음 차례로
     this.clouds = this.clouds.filter((c) => c !== cloud);
     cloud.view.disableInteractive();
     if (cloud.type === 'dark') {
@@ -154,7 +208,7 @@ export class CloudBasketScene extends Phaser.Scene {
   }
 
   updateHud() {
-    this.timeText.setText(`${this.remaining}초`);
+    this.timeText.setText(this.tutorial ? '연습' : `${this.remaining}초`);
     this.scoreText.setText(`점수 ${this.score}`);
   }
 
@@ -193,6 +247,10 @@ export class CloudBasketScene extends Phaser.Scene {
 
   // 중도 포기 확인. 팝업이 열린 동안 시간과 구름을 멈춘다.
   confirmQuit() {
+    if (this.tutorial) { // 튜토리얼은 잃을 것이 없어 바로 나간다
+      this.scene.start('MinigameCenterScene');
+      return;
+    }
     if (this.finished) return;
     this.time.paused = true;
     this.tweens.pauseAll();

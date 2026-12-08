@@ -1,4 +1,5 @@
 import { CONFIG, getMinigameXp } from '../config/gameConfig.js';
+import { getMinigame } from '../data/minigameData.js';
 import { state } from './state.js';
 
 // 미니게임 유형별 보상 계산 (spec.md "미니게임 유형과 보상"). 포인트 지급과 화면 이동은 각 장면이 한다.
@@ -12,6 +13,14 @@ let currentRun = null; // { gameId, startedAt }
 
 export function beginMinigame(gameId) {
   currentRun = { gameId, startedAt: Date.now() };
+}
+
+// 미니게임 장면을 연다 (센터의 [게임 시작]·[튜토리얼], 결과 화면 [다시 하기], 튜토리얼을 마친 뒤 [게임 시작]).
+// 튜토리얼(연습 모드)은 이번 판을 열지 않아 경험치가 없다. 장면에는 늘 { tutorial }을 넘긴다:
+// Phaser는 데이터 없이 장면을 시작하면 지난번 데이터를 그대로 쓰므로, 연습 모드가 실제 게임에 남지 않게 한다.
+export function startMinigame(scene, gameId, { tutorial = false } = {}) {
+  if (!tutorial) beginMinigame(gameId);
+  scene.scene.start(getMinigame(gameId).scene, { tutorial });
 }
 
 // 이번 판의 경험치를 주고 { xp, levelUp }를 돌려준다. 이미 받았거나 시작하지 않은 판이면 { xp: 0, levelUp: null }

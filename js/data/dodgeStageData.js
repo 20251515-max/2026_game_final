@@ -33,3 +33,19 @@ export const DODGE_STAGES = [
     ],
   },
 ];
+
+// 튜토리얼(연습) 맵: 짧은 길에 돌 하나, 아이템 하나, 깃발. 아이템 1개를 모아 깃발에 닿으면 끝.
+export const DODGE_TUTORIAL_STAGE = {
+  id: 'practice',
+  name: '연습 길',
+  length: 1920,
+  startX: 140,
+  goalX: 1760,
+  obstacles: [
+    { type: 'rock', x: 640, y: 0 },
+  ],
+  items: [
+    { x: 1080, y: 30 },
+  ],
+  goal: 1,
+};

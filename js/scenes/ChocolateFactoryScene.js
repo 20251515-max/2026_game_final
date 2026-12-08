@@ -7,6 +7,7 @@ import { createTopBar } from '../ui/topBar.js';
 import { showQuitConfirm } from '../ui/popup.js';
 import { createDPad } from '../ui/dpadView.js';
 import { createBelt, createChocolate, createBin, createPressButton } from '../ui/chocolateView.js';
+import { TutorialGuide } from '../ui/tutorialGuide.js';
 
 // 초콜릿 공장 (spec.md "초콜릿 공장"). 벨트 위 맨 앞 초콜릿을 종류에 맞는 키로 분류한다.
 // ← 딸기(하트), ↑ 밀크(네모), → 화이트(동그라미), ↓ 말차(별), SPACE 부서진 초콜릿 버리기.
@@ -21,13 +22,27 @@ const BIN_Y = 520;
 const BIN_GAP = 175;
 const SIDE_X = 1110;
 const KEY_CODES = { LEFT: 'left', UP: 'up', RIGHT: 'right', DOWN: 'down', SPACE: 'space' };
+const DPAD_Y = 410;
+const DPAD_GAP = 74; // dpadView.js와 같은 간격 (손가락 위치)
+const DISCARD_Y = 620;
+// 튜토리얼: 안내를 따라 4종을 하나씩 + 부서진 초콜릿 하나, 그다음 안내 없이 혼자 2개(무작위), 느린 벨트
+const TUTORIAL_CHOCOLATES = [...CHOCOLATES.map((c) => ({ id: c.id, broken: false })), { id: CHOCOLATES[0].id, broken: true }];
+const TUTORIAL_SOLO = 2;
+function tutorialQueue() {
+  const solo = Array.from({ length: TUTORIAL_SOLO }, () => ({ ...pickChocolate(0.5), solo: true }));
+  return [...TUTORIAL_CHOCOLATES.map((c) => ({ ...c })), ...solo];
+}
+const TUTORIAL_SPEED = 70;
 
 export class ChocolateFactoryScene extends Phaser.Scene {
   constructor() {
     super('ChocolateFactoryScene');
   }
 
-  create() {
+  // data.tutorial: 튜토리얼(연습 모드) — 시간 제한·보상·기록 없음
+  create(data) {
+    this.tutorial = Boolean(data?.tutorial);
+    this.tutorialQueue = tutorialQueue();
     this.remaining = RULES.timeLimit;
     this.elapsed = 0; // 지난 시간(초): 속도가 빨라지는 기준
     this.score = 0;
@@ -55,9 +70,9 @@ export class ChocolateFactoryScene extends Phaser.Scene {
     this.timeText = addText(this, SIDE_X, 135, '', 'title');
     this.scoreText = addText(this, SIDE_X, 190, '', 'body');
     this.comboText = addText(this, SIDE_X, 235, '', 'body');
-    addText(this, SIDE_X, 268, bestRecordText('chocolate'), 'small');
-    createDPad(this, SIDE_X, 410, { onPress: (key) => this.press(key) });
-    createPressButton(this, SIDE_X, 620, '버리기', () => this.press('space'));
+    if (!this.tutorial) addText(this, SIDE_X, 268, bestRecordText('chocolate'), 'small');
+    createDPad(this, SIDE_X, DPAD_Y, { onPress: (key) => this.press(key) });
+    createPressButton(this, SIDE_X, DISCARD_Y, '버리기', () => this.press('space'));
 
     this.input.keyboard.addCapture('LEFT,UP,RIGHT,DOWN,SPACE');
     Object.entries(KEY_CODES).forEach(([code, key]) => {
@@ -67,7 +82,9 @@ export class ChocolateFactoryScene extends Phaser.Scene {
     });
 
     this.updateHud();
-    this.timer = this.time.addEvent({ delay: 1000, loop: true, callback: () => this.tick() });
+    this.guide = this.tutorial ? new TutorialGuide(this, 'chocolate') : null;
+    this.guideFor = null;
+    if (!this.tutorial) this.timer = this.time.addEvent({ delay: 1000, loop: true, callback: () => this.tick() });
   }
 
   // 지난 시간에 따라 시작 값에서 끝 값으로 점점 바뀐다 (벨트 속도, 나오는 간격)
@@ -80,7 +97,7 @@ export class ChocolateFactoryScene extends Phaser.Scene {
     const dt = delta / 1000;
     this.elapsed += dt;
 
-    const speed = this.progress(RULES.speedStart, RULES.speedEnd);
+    const speed = this.tutorial ? TUTORIAL_SPEED : this.progress(RULES.speedStart, RULES.speedEnd);
     this.chocolates.forEach((c) => { c.view.x += speed * dt; });
 
     // 벨트 끝을 지나면 놓침
@@ -88,6 +105,12 @@ export class ChocolateFactoryScene extends Phaser.Scene {
       const missed = this.chocolates.shift();
       this.tweens.add({ targets: missed.view, y: missed.view.y + 80, alpha: 0, duration: 300, onComplete: () => missed.view.destroy() });
       this.breakCombo('놓쳤어요!');
+      if (this.tutorial) this.tutorialQueue.unshift({ id: missed.id, broken: missed.broken, solo: missed.solo }); // 놓치면 같은 초콜릿이 다시 온다
+    }
+
+    if (this.tutorial) {
+      this.updateTutorial();
+      return;
     }
 
     // 새 초콜릿: 간격이 되었고 벨트 시작 쪽이 비어 있으면
@@ -103,6 +126,41 @@ export class ChocolateFactoryScene extends Phaser.Scene {
     const front = this.chocolates[0];
     this.marker.setVisible(!!front);
     if (front) this.marker.x = front.view.x;
+  }
+
+  // 튜토리얼: 벨트가 비면 다음 초콜릿을 하나 올리고, 눌러야 할 버튼을 손가락으로 가리킨다. 다 분류하면 끝
+  updateTutorial() {
+    if (!this.chocolates.length) {
+      if (!this.tutorialQueue.length) {
+        this.finished = true;
+        this.marker.setVisible(false);
+        this.guide.complete();
+        return;
+      }
+      const choc = this.tutorialQueue.shift();
+      choc.view = createChocolate(this, BELT.left + CHOC_SIZE / 2, BELT_Y, choc.id, choc.broken, CHOC_SIZE);
+      this.chocolates.push(choc);
+    }
+    const front = this.chocolates[0];
+    this.marker.setVisible(true);
+    this.marker.x = front.view.x;
+    if (this.guideFor === front) return;
+    this.guideFor = front;
+    if (front.solo) { // 마지막 몇 개는 손가락 없이 혼자
+      const left = this.tutorialQueue.filter((c) => c.solo).length + 1;
+      this.guide.say(`이번엔 혼자 분류해 봐요! (남은 ${left}개)`);
+      this.guide.hideHand();
+      return;
+    }
+    if (front.broken) {
+      this.guide.say('부서진 초콜릿은 [버리기] (SPACE 키)');
+      this.guide.tap(SIDE_X, DISCARD_Y);
+      return;
+    }
+    const choc = getChocolate(front.id);
+    const [dx, dy, arrow] = { left: [-DPAD_GAP, 0, '◀'], up: [0, -DPAD_GAP, '▲'], right: [DPAD_GAP, 0, '▶'], down: [0, DPAD_GAP, '▼'] }[choc.key];
+    this.guide.say(`${choc.name} 초콜릿은 ${arrow} 버튼 (${choc.label} 키)`);
+    this.guide.tap(SIDE_X + dx, DPAD_Y + dy);
   }
 
   // 키(또는 화면 버튼)를 누른 순간: 맨 앞 초콜릿을 분류한다
@@ -144,7 +202,7 @@ export class ChocolateFactoryScene extends Phaser.Scene {
   }
 
   updateHud() {
-    this.timeText.setText(`${this.remaining}초`);
+    this.timeText.setText(this.tutorial ? '연습' : `${this.remaining}초`);
     this.scoreText.setText(`점수 ${this.score}`);
     this.comboText.setText(`콤보 ${this.combo}`);
   }
@@ -156,6 +214,11 @@ export class ChocolateFactoryScene extends Phaser.Scene {
   // 중도 포기 확인. 팝업이 열린 동안 시간과 벨트를 멈춘다.
   confirmQuit() {
     if (this.finished) return;
+    if (this.tutorial) { // 튜토리얼은 잃을 것이 없어 바로 나간다
+      this.finished = true;
+      this.scene.start('MinigameCenterScene');
+      return;
+    }
     this.time.paused = true;
     this.tweens.pauseAll();
     showQuitConfirm(this, {

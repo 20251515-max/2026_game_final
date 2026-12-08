@@ -1,10 +1,11 @@
-import { CARD_ROUNDS, makeDeck } from '../data/cardData.js';
+import { CARD_PICTURES, CARD_ROUNDS, makeDeck } from '../data/cardData.js';
 import { roundReward } from '../systems/reward.js';
 import { state } from '../systems/state.js';
 import { addText } from '../ui/theme.js';
 import { createTopBar } from '../ui/topBar.js';
 import { showQuitConfirm } from '../ui/popup.js';
 import { CARD, createCard } from '../ui/cardView.js';
+import { TutorialGuide } from '../ui/tutorialGuide.js';
 
 // 짝꿍 카드 (spec.md "짝꿍 카드"). 뒤집힌 카드 두 장을 골라 같은 그림을 찾는다.
 // 같으면 열린 채로 두고, 다르면 잠깐 보여 준 뒤 다시 뒤집는다(틀림 1번). 3라운드(8 → 12 → 16장)를 모두 찾으면 성공,
@@ -16,13 +17,19 @@ const END_MS = 1000; // 마지막 결과를 보여 주고 결과 화면으로 �
 const BOARD = { x: 470, y: 405 }; // 카드 판 가운데
 const GAP = 14;
 const SIDE_X = 1085;
+// 튜토리얼: 카드 4장(2쌍) 한 라운드, 틀려도 기회가 줄지 않는다
+const TUTORIAL_ROUNDS = [{ cards: 4, columns: 4, mistakes: Infinity }];
 
 export class MatchingCardScene extends Phaser.Scene {
   constructor() {
     super('MatchingCardScene');
   }
 
-  create() {
+  create(data) {
+    this.tutorial = Boolean(data?.tutorial);
+    this.rounds = this.tutorial ? TUTORIAL_ROUNDS : CARD_ROUNDS;
+    this.sawMismatch = false; // 튜토리얼: 서로 다른 두 장을 열어 봤는지
+    this.guide = this.tutorial ? new TutorialGuide(this, 'cards') : null;
     this.round = 0;
     this.perfect = true; // 모든 라운드에서 틀린 횟수가 틀릴 수 있는 횟수의 절반 이하이면 완벽
     this.cleared = 0; // 마친 라운드 수
@@ -42,14 +49,18 @@ export class MatchingCardScene extends Phaser.Scene {
 
   startRound(round) {
     this.round = round;
-    const { cards, columns, mistakes } = CARD_ROUNDS[round];
+    const { cards, columns, mistakes } = this.rounds[round];
     this.mistakesLeft = mistakes;
     this.found = 0;
     this.opened = [];
     this.busy = false;
     this.cards.forEach((card) => card.destroy());
     const rows = cards / columns;
-    this.cards = makeDeck(round).map((picture, i) => {
+    // 튜토리얼: 그림 2가지를 A B A B로 놓아, 먼저 서로 다른 두 장을 열어 보고 그다음 짝을 맞춘다
+    const deck = this.tutorial
+      ? [...CARD_PICTURES.slice(0, 2), ...CARD_PICTURES.slice(0, 2)]
+      : makeDeck(round);
+    this.cards = deck.map((picture, i) => {
       const col = i % columns;
       const row = Math.floor(i / columns);
       const x = BOARD.x + (col - (columns - 1) / 2) * (CARD.width + GAP);
@@ -58,15 +69,37 @@ export class MatchingCardScene extends Phaser.Scene {
       card.on('pointerdown', () => this.pick(card));
       return card;
     });
-    this.message.setText('카드를 눌러 뒤집어\n같은 그림 두 장을 찾아요!');
+    this.message.setText(this.tutorial ? '' : '같은 그림 두 장을 찾아요!');
     this.updateHud();
+    this.updateGuide();
   }
 
   updateHud() {
-    const { cards } = CARD_ROUNDS[this.round];
-    this.roundText.setText(`라운드 ${this.round + 1} / ${CARD_ROUNDS.length}`);
+    const { cards } = this.rounds[this.round];
+    this.roundText.setText(this.tutorial ? '연습' : `라운드 ${this.round + 1} / ${CARD_ROUNDS.length}`);
     this.pairText.setText(`찾은 짝 ${this.found} / ${cards / 2}`);
-    this.chanceText.setText(`남은 기회 ${this.mistakesLeft}번`);
+    this.chanceText.setText(this.tutorial ? '' : `남은 기회 ${this.mistakesLeft}번`);
+  }
+
+  // 튜토리얼: 첫 짝은 손가락이 한 장씩 알려 주고, 남은 짝은 혼자 찾는다
+  // 튜토리얼: ① 서로 다른 두 장을 열어 다시 뒤집히는 것을 보고 ② 같은 그림 한 쌍을 맞히고 ③ 남은 짝은 스스로
+  updateGuide() {
+    if (!this.guide || this.guide.done) return;
+    if (this.found > 0) {
+      this.guide.say('남은 짝은 혼자 찾아봐요');
+      this.guide.hideHand();
+      return;
+    }
+    const first = this.opened[0] ?? this.cards[0];
+    const same = (c) => c.picture.id === first.picture.id && c.picture.type === first.picture.type;
+    if (!this.opened.length) {
+      this.guide.say(this.sawMismatch ? '다른 그림은 다시 뒤집혀요. 이번엔 짝을 찾아요' : '카드를 눌러 뒤집어요');
+      this.guide.tap(first.x, first.y);
+      return;
+    }
+    const target = this.cards.find((c) => c !== first && (this.sawMismatch ? same(c) : !same(c)));
+    this.guide.say(this.sawMismatch ? '같은 그림 카드를 찾아 눌러요' : '다른 카드도 뒤집어 봐요');
+    this.guide.tap(target.x, target.y);
   }
 
   pick(card) {
@@ -76,6 +109,7 @@ export class MatchingCardScene extends Phaser.Scene {
       this.opened.push(card);
       if (this.opened.length < 2) {
         this.busy = false;
+        this.updateGuide();
         return;
       }
       this.compare();
@@ -91,7 +125,8 @@ export class MatchingCardScene extends Phaser.Scene {
       this.found += 1;
       this.updateHud();
       this.busy = false;
-      if (this.found >= CARD_ROUNDS[this.round].cards / 2) this.clearRound();
+      if (this.found >= this.rounds[this.round].cards / 2) this.clearRound();
+      else this.updateGuide();
       return;
     }
     // 다르면 잠깐 보여 주고 다시 뒤집는다
@@ -104,15 +139,25 @@ export class MatchingCardScene extends Phaser.Scene {
       return;
     }
     this.message.setText('앗, 다른 그림이에요!');
+    if (this.guide) {
+      this.sawMismatch = true;
+      this.guide.hideHand();
+    }
     this.time.delayedCall(MISMATCH_MS, () => {
       a.flip(false);
       b.flip(false, () => {
         this.busy = false;
+        this.updateGuide();
       });
     });
   }
 
   clearRound() {
+    if (this.tutorial) {
+      this.finished = true;
+      this.time.delayedCall(END_MS, () => this.guide.complete());
+      return;
+    }
     this.cleared += 1;
     const { mistakes } = CARD_ROUNDS[this.round];
     if (mistakes - this.mistakesLeft > mistakes / 2) this.perfect = false;
@@ -129,6 +174,10 @@ export class MatchingCardScene extends Phaser.Scene {
 
   // 중도 포기 확인. 팝업이 열린 동안 진행을 멈춘다.
   confirmQuit() {
+    if (this.tutorial) { // 튜토리얼은 잃을 것이 없어 바로 나간다
+      this.scene.start('MinigameCenterScene');
+      return;
+    }
     if (this.finished) return;
     this.time.paused = true;
     this.tweens.pauseAll();

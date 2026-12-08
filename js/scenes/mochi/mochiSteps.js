@@ -15,12 +15,18 @@ import { BOARD, SHELF, GAUGE_Y, inside, shelfX, shelfLabel } from '../cooking/ki
 //   track(obj): 단계가 바뀌면 지울 물체로 등록, listen(event, fn): 단계가 바뀌면 끌 입력 등록
 //   draggable(obj, options): 끌어서 놓기 (ui/dragHelper.js), worldPoint(pointer): 화면 좌표
 //   setHint(text), completeStep(), canAct(), stepDone
+// guide(scene, guide): 튜토리얼에서 지금 할 조작을 손가락으로 보여 준다 (ui/tutorialGuide.js)
 const RULES = CONFIG.minigames.mochi;
+const ON_BOARD = { x: BOARD.x, y: BOARD.y - 10 };
 
 export const MOCHI_PROCESS = [
   {
     label: '반죽 고르기',
-    hint: '주문한 색의 반죽 그릇을 작업대로 끌어다 놓아요',
+    hint: '주문한 반죽을 작업대로 끌어 와요',
+    guide(scene, guide) {
+      const i = DOUGHS.findIndex((d) => d.id === scene.order.dough);
+      guide.drag({ x: shelfX(i, DOUGHS.length, 170), y: SHELF.y - 20 }, ON_BOARD);
+    },
     build(scene) {
       DOUGHS.forEach((dough, i) => {
         const x = shelfX(i, DOUGHS.length, 170);
@@ -40,7 +46,10 @@ export const MOCHI_PROCESS = [
   },
   {
     label: '반죽 밀기',
-    hint: '밀대를 반죽 위에 올리고 좌우로 문질러 납작하게 밀어요',
+    hint: '밀대로 반죽을 좌우로 밀어요',
+    guide(scene, guide) {
+      guide.dragRub({ x: SHELF.x, y: SHELF.y }, ON_BOARD, 200);
+    },
     build(scene) {
       const dough = scene.track(createDoughBall(scene, BOARD.x, BOARD.y - 10, scene.recipe.dough));
       const gauge = scene.track(createGauge(scene, BOARD.x, GAUGE_Y));
@@ -62,6 +71,14 @@ export const MOCHI_PROCESS = [
   {
     label: '과일 손질하기',
     hint: '주문한 과일을 도마에 올려요',
+    guide(scene, guide) {
+      if (!scene.recipe.fruit) {
+        const i = FRUITS.findIndex((f) => f.id === scene.order.fruit);
+        guide.drag({ x: shelfX(i, FRUITS.length, 150), y: SHELF.y - 10 }, ON_BOARD);
+      } else {
+        guide.drag({ x: BOARD.x, y: BOARD.y - 90 }, { x: BOARD.x, y: BOARD.y + 60 });
+      }
+    },
     build(scene) {
       scene.track(createCuttingBoard(scene, BOARD.x, BOARD.y - 10));
       const gauge = scene.track(createGauge(scene, BOARD.x, GAUGE_Y)).setVisible(false);
@@ -82,7 +99,7 @@ export const MOCHI_PROCESS = [
             scene.recipe.fruit = f.id;
             item.setPosition(BOARD.x, BOARD.y - 10).setScale(1.2).disableInteractive();
             gauge.setVisible(true);
-            scene.setHint(`과일 위를 위에서 아래로 쓱 그어 ${RULES.cuts}번 잘라요`);
+            scene.setHint(`과일 위를 위에서 아래로 그어 ${RULES.cuts}번 잘라요`);
             return true;
           },
         });
@@ -115,7 +132,10 @@ export const MOCHI_PROCESS = [
   },
   {
     label: '감싸기',
-    hint: '반죽을 빠르게 두 번 눌러 과일을 감싸요',
+    hint: '반죽을 빠르게 두 번 눌러 감싸요',
+    guide(scene, guide) {
+      guide.tap(ON_BOARD.x, ON_BOARD.y, { double: true });
+    },
     build(scene) {
       // 납작한 반죽(두 자락을 붙여 한 장) 위에 손질한 과일
       const parts = [-1, 1].map((side) =>
@@ -140,7 +160,12 @@ export const MOCHI_PROCESS = [
   },
   {
     label: '토핑 뿌리기',
-    hint: '토핑 통을 모찌 위에서 흔들어 뿌려요 (토핑 없는 주문은 [토핑 없이])',
+    hint: '토핑 통을 모찌 위에서 흔들어요 (토핑 없음은 [토핑 없이])',
+    guide(scene, guide) {
+      const i = ['chocolate', 'sugar'].indexOf(scene.order.topping);
+      if (i < 0) guide.tap(shelfX(2, 3, 220), SHELF.y);
+      else guide.dragRub({ x: shelfX(i, 3, 220), y: SHELF.y - 12 }, { x: BOARD.x, y: BOARD.y - 70 }, 160);
+    },
     build(scene) {
       const mochi = scene.track(createMochiView(scene, BOARD.x, BOARD.y - 10));
       mochi.setRecipe({ ...scene.recipe, topping: null });

@@ -2,7 +2,7 @@ import { CONFIG, getUserLevel } from '../config/gameConfig.js';
 import { getMinigame } from '../data/minigameData.js';
 import { ITEMS } from '../data/itemData.js';
 import { state } from '../systems/state.js';
-import { beginMinigame, claimMinigameXp } from '../systems/reward.js';
+import { claimMinigameXp, startMinigame } from '../systems/reward.js';
 import { CSS_COLORS, addText, drawPanel } from '../ui/theme.js';
 import { createButton } from '../ui/button.js';
 import { createTopBar } from '../ui/topBar.js';
@@ -52,14 +52,12 @@ export class ResultScene extends Phaser.Scene {
     });
 
     // 보상은 이미 지급했으므로 버튼은 화면 이동만 한다 (다시 하기는 새 판으로 시작)
-    createButton(this, width / 2 - 300, 630, '다시 하기', () => {
-      beginMinigame(game.id);
-      this.scene.start(game.scene);
-    }, { width: 270 });
+    // 주 버튼은 오른쪽: [마을로 돌아가기] [다른 게임 하기] [다시 하기]
+    createButton(this, width / 2 - 300, 630, '마을로 돌아가기', () => this.scene.start('VillageScene'),
+      { width: 270, primary: false });
     createButton(this, width / 2, 630, '다른 게임 하기', () => this.scene.start('MinigameCenterScene'),
       { width: 270, primary: false });
-    createButton(this, width / 2 + 300, 630, '마을로 돌아가기', () => this.scene.start('VillageScene'),
-      { width: 270, primary: false });
+    createButton(this, width / 2 + 300, 630, '다시 하기', () => startMinigame(this, game.id), { width: 270 });
 
     if (levelUp) showLevelUp(this, levelUp);
   }

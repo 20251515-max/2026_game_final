@@ -503,3 +503,18 @@
 - 요청 요약: 돌봄(먹이·씻기·놀이)이 고른 동물에게만 적용되는지 확인, 새 기능·규칙 추가 중단, 기존 기능 점검 후 디자인 작업으로 넘어가기
 - 수정한 파일: 없음 (확인과 점검만)
 - 판단 근거: 실제 우리 집 버튼과 같은 함수로 3마리 중 고른 친구만 수치·성장 경험치가 바뀌는 것을 확인했고, "모두에게 적용되는 느낌"은 변화량 글자가 고른 친구 위가 아니라 고정된 자리에 뜨는 표시 문제로 보여 기능 변경 없이 디자인 작업 때 다룰 후보로만 남겼다.
+
+## 2026-12-08 19:38
+- 요청 요약: 미니게임 12종 튜토리얼(안내 창 [게임 시작]·[튜토리얼], 선택형, 직접 따라 하기, 시간·실패·보상 없음)과 실제 게임 화면의 긴 안내 문장 정리 — 구성 제안 (코드 수정 없음)
+- 수정한 파일: 없음 (제안만)
+- 판단 근거: 게임마다 새 장면을 만들지 않고 기존 장면에 연습 모드 하나(시간 멈춤, 목표 1번, 보상·결과 화면 없음)와 공통 한 줄 안내·손가락 표시만 더해, 실제 조작 그대로 익히면서 구현은 단순하게 하도록 제안했다.
+
+## 2026-12-08 20:06
+- 요청 요약: 미니게임 12종에 튜토리얼(핵심 조작을 손가락 표시로 한 번씩 직접, 시간 제한·실패·보상 없음, 끝나면 [게임 시작]으로 실제 게임 처음부터)을 넣고, 구름 바구니·생일파티 시작 대화는 한마디로, 나머지 긴 안내 문구는 정리
+- 수정한 파일: js/ui/tutorialGuide.js(새 파일), js/ui/popup.js, js/systems/reward.js, js/scenes/MinigameCenterScene.js, js/scenes/ResultScene.js, js/scenes/cooking/CookingOrderScene.js, js/scenes/mochi/mochiSteps.js, js/scenes/kimbap/kimbapSteps.js, js/scenes/icecream/iceCreamSteps.js, js/scenes/MochiFactoryScene.js, js/scenes/KimbapShopScene.js, js/scenes/IceCreamShopScene.js, js/scenes/StrawberryFarmScene.js, js/scenes/SpotDifferenceScene.js, js/scenes/MatchingCardScene.js, js/scenes/FishingScene.js, js/scenes/CloudBasketScene.js, js/scenes/ChocolateFactoryScene.js, js/scenes/DeliveryScene.js, js/scenes/DodgeScene.js, js/scenes/BirthdayPartyScene.js, js/data/cloudData.js, js/data/partyData.js, js/data/dodgeStageData.js, spec.md, design.md, tasks.md
+- 판단 근거: 새 장면을 만들지 않고 기존 게임 장면을 { tutorial: true }로 열어 연습용 값만 바꾸면 실제 규칙과 어긋나지 않고 보상 코드(결과 화면·기록)를 건너뛰기만 하면 되기 때문
+
+## 2026-12-08 20:17
+- 요청 요약: 튜토리얼을 직접 해 본 피드백 반영 — 주 버튼 오른쪽·보조 버튼 왼쪽 통일, [센터로] → [메뉴로], 딸기 농장 여러 밭 함께 키우기, 틀린 그림 왼쪽 그림 누르기, 짝꿍 카드 다른 카드 먼저, 낚시터 2마리(둘째는 혼자), 구름 바구니 먹구름 큰 안내, 초콜릿 공장 마지막 2개 혼자
+- 수정한 파일: js/ui/popup.js, js/ui/tutorialGuide.js, js/scenes/ResultScene.js, js/scenes/StrawberryFarmScene.js, js/scenes/SpotDifferenceScene.js, js/scenes/MatchingCardScene.js, js/scenes/FishingScene.js, js/scenes/CloudBasketScene.js, js/scenes/ChocolateFactoryScene.js, spec.md, design.md, tasks.md
+- 판단 근거: 버튼 순서는 공통 팝업(showConfirm·showQuitConfirm)과 결과 화면만 바꾸면 모든 화면이 한 규칙을 따르고, "혼자 해 보기"는 손가락만 숨기고 실제 게임과 같은 판정을 쓰면 실제 게임과 바로 이어지기 때문
