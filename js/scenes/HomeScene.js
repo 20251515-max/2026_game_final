@@ -1,22 +1,19 @@
 import { CONFIG, getStage } from '../config/gameConfig.js';
-import { MINIGAMES } from '../data/minigameData.js';
 import { ITEMS } from '../data/itemData.js';
 import { state } from '../systems/state.js';
-import { getOwnedItems, isCareFull, useConsumable, getPlayBlock, playWith, getStatusMood } from '../systems/care.js';
-import { COLORS, CSS_COLORS, addText } from '../ui/theme.js';
+import { getOwnedItems, isCareFull, useConsumable, getPlayBlock, playWith } from '../systems/care.js';
+import { CSS_COLORS, addText } from '../ui/theme.js';
 import { createButton } from '../ui/button.js';
 import { createTopBar } from '../ui/topBar.js';
 import { showMessage, showConfirm, showMenu } from '../ui/popup.js';
-import { createAnimal, STAGE_SCALE } from '../ui/animalView.js';
 import { drawRoom } from '../ui/roomView.js';
 import { createFurniture, clampFurniture, FURNITURE_START } from '../ui/furnitureView.js';
 import { createStatusPanel } from '../ui/statusView.js';
-import { createBubble } from '../ui/bubbleView.js';
+import { RoomFriends } from '../ui/roomFriends.js';
 import { playConfetti, playSparkles } from '../ui/effectsView.js';
 import { showItemPicker } from '../ui/itemPicker.js';
 import { josa } from '../utils/korean.js';
 
-const REACTION_TIME = 2000; // 표정과 말풍선이 보이는 시간(ms)
 const TAP_DISTANCE = 10; // 가구를 이만큼도 끌지 않고 떼면 누른 것으로 본다(px)
 
 // 쓰면 줄어드는 아이템으로 하는 돌봄 (spec.md "돌봄과 상태"). 수치는 itemData.js의 분류 효과를 따른다.
@@ -63,7 +60,6 @@ export class HomeScene extends Phaser.Scene {
 
   create() {
     const { width } = CONFIG;
-    const animal = state.animal;
 
     this.roomView = drawRoom(this, state.room);
     state.room.furniture.forEach((placed) => {
@@ -73,27 +69,15 @@ export class HomeScene extends Phaser.Scene {
       this.addFurniturePiece(placed);
     });
 
-    createTopBar(this, () => this.scene.start('VillageScene'));
-    this.statusPanel = createStatusPanel(this, 30, 122, animal);
+    this.topBar = createTopBar(this, () => this.scene.start('VillageScene'));
+    this.statusPanel = createStatusPanel(this, 30, 122, state.animal).setDepth(2);
 
-    this.animalView = createAnimal(this, width / 2, 400, animal.species,
-      { scale: STAGE_SCALE[animal.stage], mood: getStatusMood(), outfit: animal.outfit, stage: animal.stage });
-    // 이름표: 흰 둥근 판 + 분홍 테두리
-    const nameText = addText(this, width / 2, 520, `${animal.name} · ${getStage(animal.stage).label}`, 'body');
-    const plateW = nameText.width + 60;
-    this.add.graphics()
-      .fillStyle(0xffffff, 0.9).fillRoundedRect(width / 2 - plateW / 2, 496, plateW, 48, 24)
-      .lineStyle(3, COLORS.pink, 1).strokeRoundedRect(width / 2 - plateW / 2, 496, plateW, 48, 24);
-    this.children.bringToTop(nameText);
-    // 친구가 2마리 이상이면 이름표 양옆의 [◀] [▶]로 함께 지내는 친구를 바꾼다
-    if (state.animals.length > 1) {
-      [-1, 1].forEach((step) => {
-        createButton(this, width / 2 + step * (plateW / 2 + 44), 520, step < 0 ? '◀' : '▶', () => {
-          state.switchAnimal(step);
-          this.scene.restart();
-        }, { width: 64, height: 52, primary: false });
-      });
-    }
+    // 입양한 친구들이 함께 지낸다. 누르면 그 친구를 돌본다 (위쪽 바와 상태 판이 그 친구로 바뀐다)
+    this.friends = new RoomFriends(this, state.activeAnimalIndex, (index) => {
+      state.selectAnimal(index);
+      this.refreshStatus();
+      this.refreshTopBar();
+    });
 
     const buttonX = (i) => width / 2 + (i - 1.5) * 250;
     CONSUMABLE_CARE.forEach((care, i) => {
@@ -101,6 +85,10 @@ export class HomeScene extends Phaser.Scene {
     });
     createButton(this, buttonX(CONSUMABLE_CARE.length), 630, '놀아 주기', () => this.onPlayPressed(), { width: 230 });
     createButton(this, buttonX(CONSUMABLE_CARE.length + 1), 630, '꾸미기', () => this.onDecoratePressed(), { width: 230 });
+  }
+
+  update(time, delta) {
+    this.friends.update(time, delta);
   }
 
   // 필요한 아이템이 없을 때: 안내와 함께 상점의 그 분류 탭으로 바로 갈 수 있게 한다
@@ -255,62 +243,50 @@ export class HomeScene extends Phaser.Scene {
 
   dress(item) {
     state.setOutfit(item ? item.id : null);
-    this.animalView.setOutfit(state.animal.outfit);
+    this.friends.setOutfit(state.animal.outfit);
     this.react('happy', item ? `${item.name}${josa(item.name, '이', '가')} 마음에 들어요!` : '홀가분해요!');
   }
 
-  // 성장 축하: 반짝이와 색종이 속에서 동물이 통통 튀며 커지고, 축하 창에서 새로 열린 것을 알려 준다. 확인을 누르면 화면을 새 단계로 다시 그린다.
-  celebrate({ from, to, games, newTop }) {
+  // 성장 축하: 반짝이와 색종이 속에서 고른 친구 머리 위의 별이 하나 채워지고 새 모습으로 바뀐다.
+  // 동물 성장은 해금하지 않으므로 축하 창은 별과 도감만 알려 준다. 확인을 누르면 화면을 새 단계로 다시 그린다.
+  celebrate({ from, to }) {
     const { name } = state.animal;
     const lines = [
       `축하해요! ${name}${josa(name, '이', '가')} 쑥쑥 자랐어요!`,
       `${getStage(from).label} → ${getStage(to).label}`,
+      '동물 도감에 새 모습이 생겼어요!',
     ];
-    games.forEach((id) => lines.push(`새 미니게임: ${MINIGAMES.find((g) => g.id === id).name}`));
-    // 상점 아이템은 가장 높은 단계가 처음 오를 때만 새로 열린다 (여러 마리)
-    if (newTop && ITEMS.some((item) => item.unlockStage > from && item.unlockStage <= to)) lines.push('상점에 새 아이템이 들어왔어요!');
-    lines.push('동물 도감에 새 모습이 생겼어요!');
 
     this.time.delayedCall(800, () => {
       // 반짝이와 색종이 (design.md "우리 집")
-      playSparkles(this, this.animalView.x, this.animalView.y - 60);
+      const { root } = this.friends.selectedFriend;
+      playSparkles(this, root.x, root.y - 60, 100);
       playConfetti(this, { x: CONFIG.width / 2, y: CONFIG.height / 2, width: CONFIG.width, height: CONFIG.height });
-      this.tweens.add({
-        targets: this.animalView,
-        scale: STAGE_SCALE[to],
-        duration: 600,
-        ease: 'Back.easeOut',
-        onComplete: () => showMessage(this, lines.join('\n'), () => this.scene.restart()),
+      this.friends.grow(from, to, () => {
+        this.refreshTopBar(); // 위쪽 바의 별도 새 단계로
+        showMessage(this, lines.join('\n'), () => this.scene.restart());
       });
     });
   }
 
-  refreshStatus() {
-    this.statusPanel.destroy();
-    this.statusPanel = createStatusPanel(this, 30, 122, state.animal);
+  refreshTopBar() {
+    this.topBar.destroy();
+    this.topBar = createTopBar(this, () => this.scene.start('VillageScene'));
   }
 
-  // 표정을 바꾸고 말풍선을 띄운 뒤, 잠시 후 상태 표정(getStatusMood)으로 돌아간다
+  refreshStatus() {
+    this.statusPanel.destroy();
+    this.statusPanel = createStatusPanel(this, 30, 122, state.animal).setDepth(2);
+  }
+
+  // 고른 친구가 멈춰서 표정과 말풍선으로 답한 뒤, 잠시 후 상태 표정으로 돌아간다
   react(mood, message) {
-    if (this.reaction) {
-      this.reaction.timer.remove();
-      this.reaction.bubble.destroy();
-    }
-    this.animalView.setMood(mood);
-    // 꼬리는 왼쪽 아래의 동물 쪽을 가리킨다
-    const bubble = createBubble(this, 900, 290, 380, 110, { tailX: -140, tailTipX: -180 });
-    bubble.add(addText(this, 0, 0, message, 'body').setLineSpacing(6));
-    const timer = this.time.delayedCall(REACTION_TIME, () => {
-      bubble.destroy();
-      this.animalView.setMood(getStatusMood());
-      this.reaction = null;
-    });
-    this.reaction = { bubble, timer };
+    this.friends.react(mood, message);
   }
 
   // 수치 변화량이 동물 위로 떠올랐다가 사라진다
   showGain(text) {
-    const gain = addText(this, 860, 190, text, 'body').setStroke(CSS_COLORS.cream, 6);
+    const gain = addText(this, 860, 190, text, 'body').setStroke(CSS_COLORS.cream, 6).setDepth(3);
     this.tweens.add({ targets: gain, y: 150, alpha: 0, delay: 1000, duration: 800, onComplete: () => gain.destroy() });
   }
 }

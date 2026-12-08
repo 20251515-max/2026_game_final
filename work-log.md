@@ -483,3 +483,23 @@
 - 요청 요약: 여러 마리 키우기를 "한 집에서 함께 생활(돌아다니기·쉬기·놀기, 눌러서 고르기, 친구별 말풍선, 간단한 상호작용)"으로, 도감을 6종 × 3단계 18칸으로, 최대 6마리·같은 종 중복 불가로 바꾸는 규칙 제안 (코드 수정 전 허락 요청)
 - 수정한 파일: 없음 (제안만)
 - 판단 근거: 우리 집 장면을 크게 다시 만들어야 하는 큰 수정이고 돌아다니기·상호작용의 세부 규칙이 정해지지 않아, CLAUDE.md에 따라 규칙과 범위를 먼저 확인받기로 했다.
+
+## 2026-12-08 06:08
+- 요청 요약: 여러 마리 키우기를 한 집에서 함께 생활하는 방식(돌아다니기·쉬기·놀기, 눌러서 고르기, 친구별 말풍선, 두 친구 만나 함께 놀기)으로, 동물 도감을 6종 × 3단계 18칸으로, 최대 6마리·같은 종 한 마리로 바꾸고 예전 저장 데이터 유지
+- 수정한 파일: js/ui/roomFriends.js(새 파일), js/scenes/HomeScene.js, js/systems/state.js, js/systems/care.js, js/config/gameConfig.js, js/scenes/AdoptionScene.js, js/scenes/DexScene.js, js/ui/dexView.js, spec.md, design.md, tasks.md
+- 판단 근거: 같은 요청을 다시 보낸 것을 앞서 제안한 규칙(추가 입양 조건 유지, 입양 안 한 종의 Lv.1 흐리게)에 대한 진행 허락으로 보고, 친구들의 움직임은 우리 집 장면과 분리한 roomFriends.js에 모았으며, 저장 구조는 바꾸지 않고 "함께 지내는 친구 번호"를 "고른 친구 번호"로 그대로 써서 예전 데이터가 열리게 했다.
+
+## 2026-12-08 06:15
+- 요청 요약: 사용자 레벨(미니게임 경험치, 미니게임·상점·최대 입양 수 해금)과 동물 성장 단계(별 ★☆☆~★★★, 돌봄 경험치) 분리 — 경험치 획득 방식, 레벨별 필요 경험치, 성장 밸런스, 예전 저장 데이터 호환 제안 (코드 수정 없음)
+- 수정한 파일: 없음 (제안만)
+- 판단 근거: 미니게임 경험치는 이미 있는 보상 포인트에 비례하게 해서 반복 실패가 유리하지 않은 기존 보상 규칙을 그대로 따르게 했고, 예전 데이터는 가장 높이 키운 동물 단계로 시작 레벨을 정해 이미 열린 것이 잠기지 않도록 제안했다.
+
+## 2026-12-08 19:22
+- 요청 요약: 사용자 레벨(미니게임 경험치, Lv.2 150XP·Lv.3 400XP, 미니게임·상점 아이템·입양 한도 1/3/6마리 해금)과 동물 성장(돌봄 경험치, 별 ★☆☆~★★★) 분리 구현, 경험치 중복·빠른 실패 반복 방지, 예전 저장 데이터 변환, 문서 반영과 테스트
+- 수정한 파일: js/config/gameConfig.js, js/systems/state.js, js/systems/reward.js, js/systems/care.js, js/systems/shop.js, js/scenes/ResultScene.js, js/scenes/MinigameCenterScene.js, js/scenes/HomeScene.js, js/scenes/AdoptionScene.js, js/scenes/DexScene.js, js/scenes/ShopScene.js, js/scenes/UserSelectScene.js, js/ui/topBar.js, js/ui/statusView.js, js/ui/roomFriends.js, js/ui/dexView.js, js/ui/minigameMapView.js, js/data/minigameData.js, js/data/itemData.js, spec.md, design.md, tasks.md
+- 판단 근거: 경험치는 12개 게임을 고치지 않고 결과 화면 한곳에서 "시작할 때 연 판"을 한 번만 닫으며 주게 해 다시 열기·중도 포기 중복을 구조적으로 막았고, 빠른 실패는 30초 미만이면 기본 5XP만 빼서 포인트 비례 규칙(실패 < 성공의 절반)을 그대로 따르게 했다.
+
+## 2026-12-08 19:33
+- 요청 요약: 돌봄(먹이·씻기·놀이)이 고른 동물에게만 적용되는지 확인, 새 기능·규칙 추가 중단, 기존 기능 점검 후 디자인 작업으로 넘어가기
+- 수정한 파일: 없음 (확인과 점검만)
+- 판단 근거: 실제 우리 집 버튼과 같은 함수로 3마리 중 고른 친구만 수치·성장 경험치가 바뀌는 것을 확인했고, "모두에게 적용되는 느낌"은 변화량 글자가 고른 친구 위가 아니라 고정된 자리에 뜨는 표시 문제로 보여 기능 변경 없이 디자인 작업 때 다룰 후보로만 남겼다.

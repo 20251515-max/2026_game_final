@@ -34,8 +34,9 @@ const STATUS_MOODS = [
   { stat: 'happiness', mood: 'bored' },
 ];
 
-export function getStatusMood() {
-  const stats = state.animal.stats;
+// animal: 표정을 정할 친구 (기본은 고른 친구)
+export function getStatusMood(animal = state.animal) {
+  const stats = animal.stats;
   const min = CONFIG.care.moodMinStats;
   const low = STATUS_MOODS.find(({ stat }) => stats[stat] < min[stat]);
   return low ? low.mood : 'happy';
@@ -64,15 +65,14 @@ function getStageForXp(xp) {
   return CONFIG.stages.filter((s) => xp >= s.requiredXp).reduce((top, s) => Math.max(top, s.level), 1);
 }
 
-// 돌봄 뒤 경험치가 다음 단계 기준에 닿았으면 성장시킨다.
-// 성장하면 { from, to, games: 새로 열린 미니게임 id, newTop: 가장 높은 단계가 새로 올랐는지 }, 아니면 null.
+// 돌봄 뒤 고른 친구의 경험치가 다음 단계(별) 기준에 닿았으면 성장시킨다. 성장하면 { from, to }, 아니면 null.
+// 동물 성장은 외형과 도감만 바꾸고 해금하지 않는다 (해금은 사용자 레벨).
 // 마지막 단계에서는 경험치만 쌓이고 돌봄은 계속할 수 있다.
 function checkGrowth() {
   const animal = state.animal;
   const to = getStageForXp(animal.xp);
   if (to <= animal.stage) return null;
   const from = animal.stage;
-  const newTop = to > state.highestStage;
-  const games = state.growTo(to);
-  return { from, to, games, newTop };
+  state.growTo(to);
+  return { from, to };
 }

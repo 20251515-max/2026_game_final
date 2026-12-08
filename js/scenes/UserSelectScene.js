@@ -1,4 +1,4 @@
-import { CONFIG, getStage } from '../config/gameConfig.js';
+import { CONFIG, getUserLevel } from '../config/gameConfig.js';
 import { accounts } from '../systems/accounts.js';
 import { addCenteredDom } from '../systems/renderScale.js';
 import { CSS_COLORS, FONT, FONT_SIZE, addText, drawPanel } from '../ui/theme.js';
@@ -184,8 +184,12 @@ export class UserSelectScene extends Phaser.Scene {
       return;
     }
     this.clearLayer(); // 입력 칸(DOM)은 팝업을 가리므로 먼저 없앤다. 입력한 값은 이미 받아 두었다.
-    const animal = Array.isArray(legacy.animals) ? legacy.animals[0] : null;
-    const summary = animal ? `${animal.name} · ${getStage(animal.stage)?.label ?? ''}` : '입양 전';
+    // 예전 게임 요약: 첫 친구 이름과 친구 수, 사용자 레벨 (예전 데이터는 가장 높이 키운 단계가 레벨이 된다, state.load)
+    const animals = Array.isArray(legacy.animals) ? legacy.animals : [];
+    const top = animals.reduce((max, a) => Math.max(max, a.stage ?? 1), 1);
+    const summary = animals.length
+      ? `${animals[0].name}${animals.length > 1 ? ` 외 ${animals.length - 1}마리` : ''} · ${getUserLevel(top)?.label ?? ''}`
+      : '입양 전';
     const create = (withLegacy) => {
       if (!this.enter(() => accounts.create(newId, pin, hint, withLegacy))) this.showList();
     };

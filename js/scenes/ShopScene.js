@@ -49,7 +49,7 @@ export class ShopScene extends Phaser.Scene {
     });
   }
 
-  // 분류의 모든 아이템 카드. 아직 성장 단계가 모자란 아이템은 잠김으로 보여 준다.
+  // 분류의 모든 아이템 카드. 아직 사용자 레벨이 모자란 아이템은 잠김으로 보여 준다.
   renderItems(categoryId) {
     this.listLayer.removeAll(true);
     const items = getCategoryItems(categoryId);
@@ -82,7 +82,7 @@ export class ShopScene extends Phaser.Scene {
 
     let status = '';
     if (block === 'locked') {
-      status = getUnlockText(item.unlockStage);
+      status = getUnlockText(item.unlockLevel);
       card.add(drawLock(this, -100, -78));
     } else if (block === 'owned') {
       status = '✓ 보유 중';
@@ -102,7 +102,7 @@ export class ShopScene extends Phaser.Scene {
   onItemPressed(item, block, price) {
     const name = item.name;
     if (block === 'locked') {
-      const condition = getUnlockText(item.unlockStage);
+      const condition = getUnlockText(item.unlockLevel);
       showMessage(this, `${name}${josa(name, '은', '는')} ${condition}.`);
     } else if (block === 'owned') {
       showMessage(this, `${name}${josa(name, '은', '는')} 이미 갖고 있어요.`);

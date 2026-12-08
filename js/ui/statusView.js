@@ -25,11 +25,11 @@ export function createStatusPanel(scene, x, y, animal) {
   });
 
   const xp = getXpProgress(animal);
-  addRow(scene, panel, 36 + STAT_ROWS.length * ROW_GAP, 'xp', '경험치', xp.ratio, COLORS.sky, xp.text);
+  addRow(scene, panel, 36 + STAT_ROWS.length * ROW_GAP, 'xp', '성장', xp.ratio, COLORS.sky, xp.text);
   return panel;
 }
 
-// 지금 레벨에서 다음 레벨까지 얼마나 모았는지. 마지막 레벨이면 가득 찬 게이지와 MAX
+// 이 친구가 지금 별(단계)에서 다음 별까지 돌봄 경험치를 얼마나 모았는지. 마지막 단계면 가득 찬 게이지와 MAX
 function getXpProgress(animal) {
   const stages = CONFIG.stages;
   const next = stages.find((s) => s.level === animal.stage + 1);

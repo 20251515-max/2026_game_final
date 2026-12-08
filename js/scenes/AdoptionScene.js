@@ -1,4 +1,4 @@
-import { CONFIG } from '../config/gameConfig.js';
+import { CONFIG, getStage, getUserLevel } from '../config/gameConfig.js';
 import { ANIMALS, getAnimal } from '../data/animalData.js';
 import { state } from '../systems/state.js';
 import { addCenteredDom } from '../systems/renderScale.js';
@@ -51,14 +51,16 @@ export class AdoptionScene extends Phaser.Scene {
       const card = this.add.container(width / 2 + (i - (ANIMALS.length - 1) / 2) * (CARD.width + CARD.gap), 390);
       const frame = this.add.graphics();
       card.add(frame);
-      // 구경할 때 그 종의 우리 친구 카드는 가장 많이 자란 친구의 단계와 의상으로 보여 준다
-      const friends = picking ? [] : state.animals.filter((a) => a.species === animal.id);
+      // 그 종의 우리 친구 카드는 가장 많이 자란 친구의 단계와 의상으로 보여 준다.
+      // 같은 종은 한 마리만 입양하므로 새 친구를 고를 때 우리 친구 카드는 흐리게 두고 고를 수 없다.
+      // (3마리 규칙 때 같은 종을 둘 입양한 예전 저장 데이터는 "외 1"로 보인다)
+      const friends = state.animals.filter((a) => a.species === animal.id);
       const shown = friends.reduce((top, a) => (!top || a.stage > top.stage ? a : top), null);
       card.add(createAnimal(this, 0, 0, animal.id, shown
         ? { scale: CARD.animalScale, stage: shown.stage, outfit: shown.outfit }
         : { scale: CARD.animalScale }));
       card.add(shown
-        ? addText(this, 0, 110, `우리 친구\n${shown.name}${friends.length > 1 ? ` 외 ${friends.length - 1}` : ''}`, 'small')
+        ? addText(this, 0, 110, `우리 친구 ${getStage(shown.stage).label}\n${shown.name}${friends.length > 1 ? ` 외 ${friends.length - 1}` : ''}`, 'small')
         : addText(this, 0, 110, animal.name, 'body'));
       const check = addText(this, 0, -140, '✓ 선택', 'small').setVisible(false);
       card.add(check);
@@ -69,7 +71,8 @@ export class AdoptionScene extends Phaser.Scene {
       };
       card.drawFrame(false);
 
-      if (picking) {
+      if (picking && shown) card.setAlpha(0.5);
+      if (picking && !shown) {
         makePressable(card, CARD.width, 300, () => {
           selectedId = animal.id;
           cards.forEach((c, j) => c.drawFrame(ANIMALS[j].id === selectedId));
@@ -82,11 +85,13 @@ export class AdoptionScene extends Phaser.Scene {
 
     if (!picking) {
       this.layer.add(createButton(this, width / 2 - 170, 630, '동물 도감', () => this.scene.start('DexScene'), { width: 300, primary: false }));
+      // 입양 한도는 사용자 레벨이 정한다 (gameConfig.js userLevels)
       const block = state.getAdoptBlock();
-      const lockText = { full: `친구는 ${CONFIG.maxAnimals}마리까지`, growing: '모든 친구가 Lv.3이 되면' }[block] ?? null;
+      const next = getUserLevel(state.userLevel + 1);
+      const lockText = { full: `친구는 ${state.maxAnimals}마리까지`, level: `${next?.label}부터 더 만나요` }[block] ?? null;
       this.layer.add(createButton(this, width / 2 + 170, 630, '새 친구 입양', () => {
-        if (block === 'full') showMessage(this, `친구는 ${CONFIG.maxAnimals}마리까지 함께 지낼 수 있어요.`);
-        else if (block === 'growing') showMessage(this, '모든 친구가 Lv.3이 되면\n새 친구를 입양할 수 있어요.');
+        if (block === 'full') showMessage(this, `친구는 ${state.maxAnimals}마리까지 함께 지낼 수 있어요.`);
+        else if (block === 'level') showMessage(this, `${next.label}부터 친구를 ${next.maxAnimals}마리까지 만날 수 있어요.\n미니게임을 하면 레벨이 올라요.`);
         else this.showSelect(true);
       }, { width: 300, lockText }));
       return;

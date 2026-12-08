@@ -14,45 +14,45 @@ export const ITEM_CATEGORIES = [
   { id: 'outfit', label: '의상', price: 150, consumable: false, once: true, effect: null },
 ];
 
-// unlockStage: 상점에 나오는 성장 단계 / price: 분류 가격과 다를 때만 적는다
+// unlockLevel: 상점에 나오는 사용자 레벨 / price: 분류 가격과 다를 때만 적는다
 // isDefault: 처음부터 무료로 갖고 있는 아이템
 export const ITEMS = [
-  { id: 'carrot_cookie', category: 'food', name: '당근 쿠키', unlockStage: 1 },
-  { id: 'apple', category: 'food', name: '사과', unlockStage: 1 },
-  { id: 'milk', category: 'food', name: '우유', unlockStage: 1 },
-  { id: 'strawberry', category: 'food', name: '딸기', unlockStage: 2 },
-  { id: 'mochi', category: 'food', name: '모찌', unlockStage: 2 },
-  { id: 'cake', category: 'food', name: '케이크', unlockStage: 3 },
-  { id: 'sandwich', category: 'food', name: '샌드위치', unlockStage: 3 },
+  { id: 'carrot_cookie', category: 'food', name: '당근 쿠키', unlockLevel: 1 },
+  { id: 'apple', category: 'food', name: '사과', unlockLevel: 1 },
+  { id: 'milk', category: 'food', name: '우유', unlockLevel: 1 },
+  { id: 'strawberry', category: 'food', name: '딸기', unlockLevel: 2 },
+  { id: 'mochi', category: 'food', name: '모찌', unlockLevel: 2 },
+  { id: 'cake', category: 'food', name: '케이크', unlockLevel: 3 },
+  { id: 'sandwich', category: 'food', name: '샌드위치', unlockLevel: 3 },
 
-  { id: 'bubble_soap', category: 'soap', name: '거품 비누', unlockStage: 1 },
-  { id: 'strawberry_soap', category: 'soap', name: '딸기 비누', unlockStage: 2 },
-  { id: 'rainbow_soap', category: 'soap', name: '무지개 비누', unlockStage: 3 },
+  { id: 'bubble_soap', category: 'soap', name: '거품 비누', unlockLevel: 1 },
+  { id: 'strawberry_soap', category: 'soap', name: '딸기 비누', unlockLevel: 2 },
+  { id: 'rainbow_soap', category: 'soap', name: '무지개 비누', unlockLevel: 3 },
 
-  { id: 'ball', category: 'toy', name: '공', unlockStage: 1 },
-  { id: 'doll', category: 'toy', name: '인형', unlockStage: 2 },
-  { id: 'frisbee', category: 'toy', name: '원반', unlockStage: 3 },
+  { id: 'ball', category: 'toy', name: '공', unlockLevel: 1 },
+  { id: 'doll', category: 'toy', name: '인형', unlockLevel: 2 },
+  { id: 'frisbee', category: 'toy', name: '원반', unlockLevel: 3 },
 
-  { id: 'cushion', category: 'furniture', name: '방석', unlockStage: 1, price: 100 },
-  { id: 'small_table', category: 'furniture', name: '작은 탁자', unlockStage: 1, price: 150 },
-  { id: 'plant', category: 'furniture', name: '화분', unlockStage: 2, price: 100 },
-  { id: 'bookshelf', category: 'furniture', name: '책장', unlockStage: 2, price: 200 },
-  { id: 'sofa', category: 'furniture', name: '소파', unlockStage: 3, price: 250 },
-  { id: 'bed', category: 'furniture', name: '침대', unlockStage: 3, price: 300 },
+  { id: 'cushion', category: 'furniture', name: '방석', unlockLevel: 1, price: 100 },
+  { id: 'small_table', category: 'furniture', name: '작은 탁자', unlockLevel: 1, price: 150 },
+  { id: 'plant', category: 'furniture', name: '화분', unlockLevel: 2, price: 100 },
+  { id: 'bookshelf', category: 'furniture', name: '책장', unlockLevel: 2, price: 200 },
+  { id: 'sofa', category: 'furniture', name: '소파', unlockLevel: 3, price: 250 },
+  { id: 'bed', category: 'furniture', name: '침대', unlockLevel: 3, price: 300 },
 
-  { id: 'wall_basic', category: 'wallpaper', name: '기본 벽지', unlockStage: 1, price: 0, isDefault: true },
-  { id: 'wall_stripe', category: 'wallpaper', name: '줄무늬', unlockStage: 1 },
-  { id: 'wall_dot', category: 'wallpaper', name: '물방울', unlockStage: 2 },
-  { id: 'wall_star', category: 'wallpaper', name: '별무늬', unlockStage: 3 },
+  { id: 'wall_basic', category: 'wallpaper', name: '기본 벽지', unlockLevel: 1, price: 0, isDefault: true },
+  { id: 'wall_stripe', category: 'wallpaper', name: '줄무늬', unlockLevel: 1 },
+  { id: 'wall_dot', category: 'wallpaper', name: '물방울', unlockLevel: 2 },
+  { id: 'wall_star', category: 'wallpaper', name: '별무늬', unlockLevel: 3 },
 
-  { id: 'floor_basic', category: 'floor', name: '기본 바닥', unlockStage: 1, price: 0, isDefault: true },
-  { id: 'floor_wood', category: 'floor', name: '나무', unlockStage: 1 },
-  { id: 'floor_check', category: 'floor', name: '체크', unlockStage: 2 },
-  { id: 'floor_carpet', category: 'floor', name: '카펫', unlockStage: 3 },
+  { id: 'floor_basic', category: 'floor', name: '기본 바닥', unlockLevel: 1, price: 0, isDefault: true },
+  { id: 'floor_wood', category: 'floor', name: '나무', unlockLevel: 1 },
+  { id: 'floor_check', category: 'floor', name: '체크', unlockLevel: 2 },
+  { id: 'floor_carpet', category: 'floor', name: '카펫', unlockLevel: 3 },
 
-  { id: 'ribbon', category: 'outfit', name: '리본', unlockStage: 1 },
-  { id: 'hat', category: 'outfit', name: '모자', unlockStage: 2 },
-  { id: 'cape', category: 'outfit', name: '망토', unlockStage: 3 },
+  { id: 'ribbon', category: 'outfit', name: '리본', unlockLevel: 1 },
+  { id: 'hat', category: 'outfit', name: '모자', unlockLevel: 2 },
+  { id: 'cape', category: 'outfit', name: '망토', unlockLevel: 3 },
 ];
 
 export function getCategory(id) {

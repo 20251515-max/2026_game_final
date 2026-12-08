@@ -1,4 +1,4 @@
-import { CONFIG } from '../config/gameConfig.js';
+import { CONFIG, getUserLevel, getUserLevelForXp } from '../config/gameConfig.js';
 import { MINIGAMES } from '../data/minigameData.js';
 import { ITEMS } from '../data/itemData.js';
 import { storage } from './storage.js';
@@ -9,8 +9,11 @@ function createDefault() {
     points: CONFIG.startPoints,
     visitedVillage: false,
     animals: [], // 입양한 순서대로 { species, name, stage, xp, stats, outfit }
-    activeAnimal: 0, // 함께 지내는 친구 번호 (animals의 순서). 예전 저장 데이터는 첫 번째 친구
-    unlockedGames: MINIGAMES.filter((g) => g.unlockStage <= 1).map((g) => g.id),
+    activeAnimal: 0, // 우리 집에서 고른(돌보는) 친구 번호 (animals의 순서). 예전 저장 데이터는 첫 번째 친구
+    // 사용자 누적 경험치 (미니게임으로만 오른다). 레벨은 저장하지 않고 이 값으로 계산한다.
+    // 예전 저장 데이터에는 없어서 load()에서 가장 높이 키운 동물 단계로 채운다
+    userXp: 0,
+    unlockedGames: MINIGAMES.filter((g) => g.unlockLevel <= 1).map((g) => g.id),
     // 보유 아이템 { 아이템 id: 개수 }. 기본 벽지·바닥은 처음부터 1개씩 갖고 있다.
     inventory: Object.fromEntries(ITEMS.filter((item) => item.isDefault).map((item) => [item.id, 1])),
     // 우리 집에 적용한 벽지·바닥(처음에는 기본)과 놓은 가구 [{ id: 가구 아이템 id, x, y }]
@@ -25,9 +28,9 @@ function createDefault() {
 let data = createDefault();
 let userKey = null; // 지금 플레이 중인 아이디의 내부 번호 (systems/accounts.js에서 정한다)
 
-// 성장 단계까지의 미니게임을 열린 목록에 넣는다. 새로 열린 id를 돌려준다.
-function unlockGamesUpTo(stage) {
-  const opened = MINIGAMES.filter((g) => g.unlockStage <= stage && !data.unlockedGames.includes(g.id)).map((g) => g.id);
+// 사용자 레벨까지의 미니게임을 열린 목록에 넣는다 (열린 게임은 잠그지 않는다). 새로 열린 id를 돌려준다.
+function unlockGamesUpTo(level) {
+  const opened = MINIGAMES.filter((g) => g.unlockLevel <= level && !data.unlockedGames.includes(g.id)).map((g) => g.id);
   data.unlockedGames.push(...opened);
   return opened;
 }
@@ -50,13 +53,19 @@ export const state = {
     userKey = key;
     const saved = storage.loadUserData(key);
     data = saved ? { ...createDefault(), ...saved } : createDefault();
+    // 사용자 레벨이 생기기 전의 저장 데이터: 가장 높이 키운 동물 단계를 사용자 레벨로 보고 그 레벨의 경험치로 시작한다.
+    // 그때 열려 있던 미니게임·상점 아이템·입양이 잠기지 않는다 (예: ★★☆ 친구가 있으면 Lv.2 = 150XP)
+    if (saved && saved.userXp === undefined) {
+      const top = (saved.animals ?? []).reduce((max, a) => Math.max(max, a.stage ?? 1), 1);
+      data.userXp = getUserLevel(top).requiredXp;
+    }
     // 가구 배치가 생기기 전의 저장 데이터에는 빈 배치를 채운다
     data.room = { ...createDefault().room, ...data.room };
     // 상태 수치가 생기기 전에 입양한 동물에게 기본값을 채운다
     data.animals = data.animals.map((a) => ({ xp: 0, stats: { ...CONFIG.care.initialStats }, outfit: null, ...a }));
     if (!data.animals[data.activeAnimal]) data.activeAnimal = 0;
-    // 성장 단계와 열린 미니게임이 어긋난 저장 데이터를 맞춘다 (메모리에서만, 다음 저장 때 반영)
-    if (data.animals.length) unlockGamesUpTo(this.highestStage);
+    // 사용자 레벨과 열린 미니게임이 어긋난 저장 데이터를 맞춘다 (메모리에서만, 다음 저장 때 반영)
+    unlockGamesUpTo(this.userLevel);
   },
 
   // 게임 종료 때 accounts.js가 부른다. 마지막으로 저장한 뒤 메모리를 비워
@@ -75,7 +84,7 @@ export const state = {
     return data.visitedVillage;
   },
 
-  // 함께 지내는 친구 (입양 전이면 null)
+  // 고른 친구: 돌봄·의상·위쪽 바·미니게임에 쓰인다 (입양 전이면 null)
   get animal() {
     return data.animals[data.activeAnimal] ?? null;
   },
@@ -89,23 +98,47 @@ export const state = {
     return data.activeAnimal;
   },
 
-  // 지금까지 키운 가장 높은 단계. 미니게임·상점 아이템 해금의 기준 (입양 전이면 1)
-  get highestStage() {
-    return data.animals.reduce((top, a) => Math.max(top, a.stage), 1);
+  get userXp() {
+    return data.userXp;
   },
 
-  // 친구가 3마리 미만이고 모두 Lv.3이면 한 마리 더 입양할 수 있다. 막혀 있으면 이유: 'full' | 'growing'
+  // 사용자 레벨: 미니게임·상점 아이템 해금과 입양 한도의 기준
+  get userLevel() {
+    return getUserLevelForXp(data.userXp);
+  },
+
+  // 지금 레벨에서 함께 지낼 수 있는 친구 수
+  get maxAnimals() {
+    return getUserLevel(this.userLevel).maxAnimals;
+  },
+
+  // 사용자 경험치를 더한다. 레벨이 오르면 그 레벨까지의 미니게임을 열고 { from, to, games: 새로 열린 미니게임 id }, 아니면 null.
+  // 한 판에 한 번만 부르는 것은 systems/reward.js(claimMinigameXp)가 지킨다.
+  addUserXp(xp) {
+    const from = this.userLevel;
+    data.userXp += xp;
+    const to = this.userLevel;
+    const games = to > from ? unlockGamesUpTo(to) : [];
+    save();
+    return to > from ? { from, to, games } : null;
+  },
+
+  // 새 친구를 입양할 수 없는 이유: 'level'(레벨이 오르면 더 입양할 수 있음) | 'full'(마지막 레벨의 최대 수) | null.
+  // 예전 저장 데이터에 한도보다 많은 친구가 있어도 그대로 함께 지내고, 새 입양만 막는다.
   getAdoptBlock() {
-    if (data.animals.length >= CONFIG.maxAnimals) return 'full';
-    const top = CONFIG.stages[CONFIG.stages.length - 1].level;
-    if (data.animals.some((a) => a.stage < top)) return 'growing';
-    return null;
+    if (data.animals.length < this.maxAnimals) return null;
+    const last = CONFIG.userLevels[CONFIG.userLevels.length - 1].level;
+    return this.userLevel < last ? 'level' : 'full';
   },
 
-  // 함께 지내는 친구를 앞(-1)·뒤(+1)로 바꾼다 (끝에서는 처음으로 돌아간다)
-  switchAnimal(step) {
-    const count = data.animals.length;
-    data.activeAnimal = (data.activeAnimal + step + count) % count;
+  // 같은 종은 한 마리만 입양한다 (3마리 규칙 때 같은 종을 둘 입양한 예전 저장 데이터는 그대로 둔다)
+  hasSpecies(species) {
+    return data.animals.some((a) => a.species === species);
+  },
+
+  // 우리 집에서 돌볼 친구를 고른다
+  selectAnimal(index) {
+    data.activeAnimal = index;
     save();
   },
 
@@ -117,13 +150,10 @@ export const state = {
     return data.unlockedGames.includes(id);
   },
 
-  // 성장: 단계를 올리고 그 단계까지의 미니게임을 연다. 새로 열린 미니게임 id를 돌려준다.
-  // 언제 성장할지는 systems/care.js에서 정한다.
+  // 고른 친구의 성장: 별(단계)만 오른다. 해금은 사용자 레벨이 정한다. 언제 성장할지는 systems/care.js에서 정한다.
   growTo(stage) {
     this.animal.stage = stage;
-    const opened = unlockGamesUpTo(stage);
     save();
-    return opened;
   },
 
   get room() {
@@ -182,7 +212,7 @@ export const state = {
     save();
   },
 
-  // 새 친구는 함께 지내는 친구가 된다. 입양할 수 있는지는 장면에서 getAdoptBlock으로 먼저 확인한다.
+  // 새 친구가 고른 친구가 된다. 입양할 수 있는지는 장면에서 getAdoptBlock·hasSpecies로 먼저 확인한다.
   adopt(species, name) {
     data.animals.push({ species, name, stage: 1, xp: 0, stats: { ...CONFIG.care.initialStats }, outfit: null });
     data.activeAnimal = data.animals.length - 1;

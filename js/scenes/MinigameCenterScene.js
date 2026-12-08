@@ -3,7 +3,7 @@ import { MINIGAMES, getMinigame } from '../data/minigameData.js';
 import { MAP_PLACES } from '../data/minigameMapData.js';
 import { imagePath } from '../data/assetList.js';
 import { state } from '../systems/state.js';
-import { bestRecordText } from '../systems/reward.js';
+import { beginMinigame, bestRecordText } from '../systems/reward.js';
 import { makePressable } from '../ui/button.js';
 import { createTopBar } from '../ui/topBar.js';
 import { showMessage, showConfirm } from '../ui/popup.js';
@@ -43,7 +43,7 @@ export class MinigameCenterScene extends Phaser.Scene {
 
   createPlace(game, x, y) {
     const unlocked = state.isGameUnlocked(game.id);
-    const lockText = unlocked ? (game.scene ? null : '추후 구현 예정') : getUnlockText(game.unlockStage);
+    const lockText = unlocked ? (game.scene ? null : '추후 구현 예정') : getUnlockText(game.unlockLevel);
     const place = createMapPlace(this, x, y, game, lockText);
     makePressable(place, PLACE_SIZE.width, PLACE_SIZE.height, () => {
       if (lockText) {
@@ -54,7 +54,10 @@ export class MinigameCenterScene extends Phaser.Scene {
       showConfirm(this, `${game.name}\n${game.description}${best}`, {
         primaryLabel: '플레이',
         secondaryLabel: '닫기',
-        onPrimary: () => this.scene.start(game.scene),
+        onPrimary: () => {
+          beginMinigame(game.id);
+          this.scene.start(game.scene);
+        },
         onSecondary: () => {},
       });
     });

@@ -12,7 +12,7 @@ const PATH_DROP = 20; // 길은 장소 가운데보다 조금 아래로 지나�
 const LEFT_TURN = 70;
 const RIGHT_TURN = 1210;
 const ICON = { width: 130, height: 110, y: -12 };
-const ROOF_COLORS = { 1: 0xf283a9, 2: 0x7fb8e0, 3: 0xf6b53d }; // 해금 단계별 지붕 색 (도형일 때)
+const ROOF_COLORS = { 1: 0xf283a9, 2: 0x7fb8e0, 3: 0xf6b53d }; // 해금 레벨별 지붕 색 (도형일 때)
 
 export function drawMapBackground(scene) {
   const { width, height } = CONFIG;
@@ -63,7 +63,7 @@ export function drawMapBackground(scene) {
 export function createMapPlace(scene, x, y, game, lockText = null) {
   const place = scene.add.container(x, y);
   const image = addImage(scene, `location_${game.id}`, 0, ICON.y, ICON.width, ICON.height);
-  place.add(image ?? drawPlaceShape(scene, ROOF_COLORS[game.unlockStage] ?? COLORS.pink));
+  place.add(image ?? drawPlaceShape(scene, ROOF_COLORS[game.unlockLevel] ?? COLORS.pink));
 
   const sign = scene.add.graphics();
   sign.fillStyle(0x000000, 0.15).fillRoundedRect(-88, 52, 180, 38, 19);

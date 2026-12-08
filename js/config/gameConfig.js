@@ -30,7 +30,21 @@ export const CONFIG = {
   },
 
   nameMaxLength: 8,
-  maxAnimals: 3, // 함께 지낼 수 있는 친구 수 (같은 종 가능, 모든 친구가 Lv.3이면 한 마리 더 입양)
+
+  // 사용자 레벨 (spec.md "사용자 레벨"). 아이디마다 하나이고 미니게임으로만 오른다. 성장 속도는 여기서만 고친다.
+  // requiredXp: 누적 경험치 기준, maxAnimals: 함께 지낼 수 있는 친구 수 (같은 종은 한 마리씩).
+  // 미니게임(minigameData.js)과 상점 아이템(itemData.js)의 unlockLevel이 이 레벨을 뜻한다.
+  userLevels: [
+    { level: 1, label: 'Lv.1', requiredXp: 0, maxAnimals: 1 },
+    { level: 2, label: 'Lv.2', requiredXp: 150, maxAnimals: 3 },
+    { level: 3, label: 'Lv.3', requiredXp: 400, maxAnimals: 6 },
+  ],
+  // 미니게임 한 판의 사용자 경험치 (계산은 아래 getMinigameXp)
+  minigameXp: {
+    base: 5, // 끝까지 한 판의 기본 경험치
+    pointsPerXp: 4, // 이번 판에 얻은 포인트 4P마다 1XP (올림)
+    minPlaySeconds: 30, // 이보다 빨리 끝난 판은 기본 경험치 없이 포인트 몫만 준다 (빠른 실패 반복 방지)
+  },
 
   // 아이디(사용자별 저장)
   user: {
@@ -40,11 +54,12 @@ export const CONFIG = {
     hintMaxLength: 20, // 비밀번호 힌트 글자 수
   },
 
-  // label: 화면에 보이는 이름 (Lv.1 아기 / Lv.2 어린 / Lv.3 어른 동물)
+  // 동물 성장 단계. 동물마다 돌봄 경험치로 따로 자란다. label: 화면에 보이는 별 (희귀도가 아니라 성장 단계: 아기 / 어린 / 어른 동물)
+  // 그림 파일 이름의 lv1~lv3은 이 level이다 (design.md)
   stages: [
-    { level: 1, label: 'Lv.1', requiredXp: 0 },
-    { level: 2, label: 'Lv.2', requiredXp: 100 },
-    { level: 3, label: 'Lv.3', requiredXp: 300 },
+    { level: 1, label: '★☆☆', requiredXp: 0 },
+    { level: 2, label: '★★☆', requiredXp: 100 },
+    { level: 3, label: '★★★', requiredXp: 300 },
   ],
 
   // 상태 수치 (내부 이름: satiety 포만감, cleanliness 청결도, happiness 행복도)
@@ -160,7 +175,23 @@ export function getStage(level) {
   return CONFIG.stages.find((s) => s.level === level);
 }
 
-// 잠긴 콘텐츠의 해금 조건 문구. 예: "Lv.2부터 열려요"
+export function getUserLevel(level) {
+  return CONFIG.userLevels.find((l) => l.level === level);
+}
+
+// 누적 경험치로 닿은 사용자 레벨
+export function getUserLevelForXp(xp) {
+  return CONFIG.userLevels.filter((l) => xp >= l.requiredXp).reduce((top, l) => Math.max(top, l.level), 1);
+}
+
+// 미니게임 한 판의 사용자 경험치: 기본 5XP + 얻은 포인트 4P마다 1XP (올림).
+// 30초보다 빨리 끝난 판은 기본 경험치가 없다. 0P로 빨리 끝내면 0XP
+export function getMinigameXp(points, playSeconds) {
+  const { base, pointsPerXp, minPlaySeconds } = CONFIG.minigameXp;
+  return (playSeconds >= minPlaySeconds ? base : 0) + Math.ceil(points / pointsPerXp);
+}
+
+// 잠긴 콘텐츠의 해금 조건 문구 (사용자 레벨). 예: "Lv.2부터 열려요"
 export function getUnlockText(level) {
-  return `${getStage(level).label}부터 열려요`;
+  return `${getUserLevel(level).label}부터 열려요`;
 }

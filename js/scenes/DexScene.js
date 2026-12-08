@@ -1,5 +1,5 @@
-import { CONFIG } from '../config/gameConfig.js';
-import { getAnimal } from '../data/animalData.js';
+import { CONFIG, getStage } from '../config/gameConfig.js';
+import { ANIMALS } from '../data/animalData.js';
 import { state } from '../systems/state.js';
 import { addText, drawPanel } from '../ui/theme.js';
 import { createTopBar } from '../ui/topBar.js';
@@ -9,11 +9,11 @@ import { drawAdoptionBackground } from '../ui/adoptionView.js';
 import { createDexCard } from '../ui/dexView.js';
 import { josa } from '../utils/korean.js';
 
-// 동물 도감 (spec.md "여러 마리와 동물 도감"): 친구 자리 3줄 × Lv.1~3.
-// 따로 저장하지 않고 친구 목록의 단계로 공개 여부를 정한다 (친구는 지금 단계까지의 모습을 모두 거쳐 왔다).
-const ROW_Y = [318, 468, 618];
-const LABEL_X = 290;
-const CARD_X = [560, 800, 1040];
+// 동물 도감 (spec.md "여러 마리와 동물 도감"): 6종 × 별 3단계(★☆☆~★★★) = 18칸.
+// 따로 저장하지 않고, 종마다 친구가 도달한 가장 높은 단계까지 공개한다 (친구는 지금 단계까지의 모습을 모두 거쳐 왔다).
+const HEADER_Y = 266;
+const ROW_Y = [349, 484, 619];
+const COLUMN_GAP = 178;
 
 export class DexScene extends Phaser.Scene {
   constructor() {
@@ -23,38 +23,37 @@ export class DexScene extends Phaser.Scene {
   create() {
     const { width } = CONFIG;
     const stages = CONFIG.stages.map((s) => s.level);
-    const animals = state.animals;
-    const total = CONFIG.maxAnimals * stages.length;
-    const collected = animals.reduce((sum, a) => sum + a.stage, 0);
+    // 종마다 키워 본 가장 높은 단계 (입양하지 않았으면 0)
+    const reached = (speciesId) => state.animals
+      .filter((a) => a.species === speciesId)
+      .reduce((top, a) => Math.max(top, a.stage), 0);
+    const collected = ANIMALS.reduce((sum, a) => sum + reached(a.id), 0);
 
     drawAdoptionBackground(this);
-    drawPanel(this.add.graphics(), 110, 240, 1060, 470);
+    drawPanel(this.add.graphics(), 90, 238, 1100, 472);
     createTopBar(this, () => this.scene.start('AdoptionScene'), '입양소');
     createBanner(this, width / 2, 158, '동물 도감');
-    addText(this, width / 2, 220, `모은 모습 ${collected} / ${total}`, 'body');
+    addText(this, width / 2, 220, `모은 모습 ${collected} / ${ANIMALS.length * stages.length}`, 'body');
 
-    for (let row = 0; row < CONFIG.maxAnimals; row++) {
-      const animal = animals[row];
-      const y = ROW_Y[row];
-      if (animal) {
-        addText(this, LABEL_X, y - 16, animal.name, 'body');
-        addText(this, LABEL_X, y + 20, getAnimal(animal.species).name, 'small');
-      } else {
-        addText(this, LABEL_X, y - 16, '새 친구 자리', 'body');
-        addText(this, LABEL_X, y + 20, '아직 비어 있어요', 'small');
-      }
+    ANIMALS.forEach((animal, i) => {
+      const x = width / 2 + (i - (ANIMALS.length - 1) / 2) * COLUMN_GAP;
+      const top = reached(animal.id);
+      addText(this, x, HEADER_Y, animal.name, 'body');
 
-      stages.forEach((stage, i) => {
-        const revealed = Boolean(animal) && stage <= animal.stage;
-        createDexCard(this, CARD_X[i], y, {
-          speciesId: animal ? animal.species : null,
+      stages.forEach((stage, row) => {
+        let look = 'hidden';
+        if (stage <= top) look = 'shown';
+        else if (top === 0 && stage === 1) look = 'faded';
+        const hint = top === 0
+          ? `${animal.name}${josa(animal.name, '을', '를')} 입양하면 만날 수 있어요.`
+          : `${animal.name}${josa(animal.name, '을', '를')} ${getStage(stage).label}까지 키우면 볼 수 있어요.`;
+        createDexCard(this, x, ROW_Y[row], {
+          speciesId: animal.id,
           stage,
-          revealed,
-          onPress: revealed ? null : () => showMessage(this, animal
-            ? `${animal.name}${josa(animal.name, '을', '를')} Lv.${stage}까지 키우면 볼 수 있어요.`
-            : '새 친구를 입양하면 채워져요.\n모든 친구가 Lv.3이 되면 입양소에서 입양할 수 있어요.'),
+          look,
+          onPress: look === 'shown' ? null : () => showMessage(this, hint),
         });
       });
-    }
+    });
   }
 }

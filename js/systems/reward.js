@@ -1,8 +1,27 @@
-import { CONFIG } from '../config/gameConfig.js';
+import { CONFIG, getMinigameXp } from '../config/gameConfig.js';
 import { state } from './state.js';
 
 // 미니게임 유형별 보상 계산 (spec.md "미니게임 유형과 보상"). 포인트 지급과 화면 이동은 각 장면이 한다.
 // 돌려주는 값: { reward, title(결과 화면 제목), note(보상 내역) }
+
+// 미니게임 한 판의 사용자 경험치 (spec.md "사용자 레벨"). 계산 공식은 gameConfig.js의 getMinigameXp.
+// 게임을 시작할 때 이번 판을 하나 열고(beginMinigame), 결과 화면에서 한 번만 받는다(claimMinigameXp).
+// 받으면 이번 판이 닫혀서 결과 화면을 다시 열어도 경험치가 또 들어오지 않는다.
+// 중간에 나가면 결과 화면에 가지 않으므로 경험치가 없고, 다음 판을 시작하면 새 판으로 바뀐다.
+let currentRun = null; // { gameId, startedAt }
+
+export function beginMinigame(gameId) {
+  currentRun = { gameId, startedAt: Date.now() };
+}
+
+// 이번 판의 경험치를 주고 { xp, levelUp }를 돌려준다. 이미 받았거나 시작하지 않은 판이면 { xp: 0, levelUp: null }
+export function claimMinigameXp(gameId, points) {
+  if (!currentRun || currentRun.gameId !== gameId) return { xp: 0, levelUp: null };
+  const playSeconds = (Date.now() - currentRun.startedAt) / 1000;
+  currentRun = null;
+  const xp = getMinigameXp(points, playSeconds);
+  return { xp, levelUp: xp > 0 ? state.addUserXp(xp) : null };
+}
 
 // 목표 달성형: 성공 = 기본 보상 + 남은 시간 보너스, 실패 = 진행 개수 × 1개당 포인트 (성공의 절반보다 적게 막는다)
 export function goalReward({ success, remaining, count, failPerUnit, unit }) {
