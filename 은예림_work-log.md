@@ -589,3 +589,8 @@
 - 요청 요약: 그림으로 안 바뀐 곳을 그림으로, 아이스크림 스쿱이 콘에 진짜처럼 붙게, 시작 화면부터 음악, 축제·디즈니 느낌 배경음악
 - 수정한 파일: js/ui/iceCreamView.js, js/ui/partyView.js, js/audio/music.js, js/audio/synth.js, assets/images/minigames/cards/card_back.png(새 그림), assets/images/minigames/party/party_room.png(새 그림), spec.md, design.md, tasks.md
 - 판단 근거: 스쿱은 그림 크기 그대로 아래 끝을 기준으로 겹쳐 쌓아야 떠 보이지 않고, 남은 도형 중 받아 둔 그림으로 만들 수 있는 카드 뒷면·파티 방만 바꿨으며, 시작 화면 음악은 브라우저가 첫 터치 전 소리를 막아 코드로 앞당길 수 없어 곡 분위기만 바꾸고 재생 구조는 그대로 두었다.
+
+## 2026-12-09 18:44
+- 요청 요약: 미니게임 센터 지도의 길과 해금 레벨 순서가 이어지지 않는 문제
+- 수정한 파일: js/ui/minigameMapView.js(길 경로·나무 자리), js/data/minigameMapData.js(설명), design.md
+- 판단 근거: 장소 자리는 그대로 두고 길이 꺾이는 쪽만 오른쪽(들판→호숫가)·왼쪽(호숫가→언덕)으로 바꾸면 길을 따라 Lv.1 6곳 → Lv.2 4곳 → Lv.3 2곳 순서가 되어, 해금·누르는 범위를 건드리지 않고 해결된다.

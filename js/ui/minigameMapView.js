@@ -33,7 +33,8 @@ export function drawMapBackground(scene) {
     g.fillStyle(0x9fd3ef, 1).fillEllipse(x, 346, 108, 34);
     g.fillStyle(0xffffff, 0.7).fillEllipse(x - 22, 341, 30, 8);
   });
-  // 길: 줄마다 가로로, 왼쪽(들판↔호숫가)과 오른쪽(호숫가↔언덕) 끝에서 위 줄로 이어진다. 아래 왼쪽이 입구
+  // 길: 줄마다 가로로, 오른쪽(들판↔호숫가)과 왼쪽(호숫가↔언덕) 끝에서 위 줄로 이어지는 지그재그. 아래 왼쪽이 입구.
+  // 길을 따라가면 Lv.1(들판 →, 호숫가 오른쪽 두 곳) → Lv.2(호숫가 왼쪽 두 곳, 언덕 왼쪽 두 곳) → Lv.3(언덕 오른쪽) 순서가 된다
   const field = MAP_ROWS.field + PATH_DROP;
   const lake = MAP_ROWS.lake + PATH_DROP;
   const hill = MAP_ROWS.hill + PATH_DROP;
@@ -41,11 +42,11 @@ export function drawMapBackground(scene) {
   const last = MAP_COLUMNS[MAP_COLUMNS.length - 1];
   const route = [
     [[first, height], [first, field]], // 입구
-    [[LEFT_TURN, field], [last, field]],
-    [[LEFT_TURN, field], [LEFT_TURN, lake]],
+    [[first, field], [RIGHT_TURN, field]],
+    [[RIGHT_TURN, field], [RIGHT_TURN, lake]],
     [[LEFT_TURN, lake], [RIGHT_TURN, lake]],
-    [[RIGHT_TURN, lake], [RIGHT_TURN, hill]],
-    [[first, hill], [RIGHT_TURN, hill]],
+    [[LEFT_TURN, lake], [LEFT_TURN, hill]],
+    [[LEFT_TURN, hill], [last, hill]],
   ];
   // 마을 그림처럼 길 가장자리를 한 번 더 진하게 (테두리 → 길 순서로 그린다)
   [[PATH_EDGE, PATH_WIDTH + 8], [PATH, PATH_WIDTH]].forEach(([color, lineWidth]) => {
@@ -56,7 +57,7 @@ export function drawMapBackground(scene) {
   });
   // 작은 나무와 꽃
   // 나무: 마을 그림처럼 몽글몽글한 잎 세 덩이 + 밝은 빛
-  [[40, 180], [640, 150], [1240, 520], [40, 700]].forEach(([x, y]) => {
+  [[1240, 180], [640, 150], [40, 520], [40, 700]].forEach(([x, y]) => {
     g.fillStyle(0x000000, 0.1).fillEllipse(x, y + 26, 50, 12);
     g.fillStyle(0xa87a52, 1).fillRoundedRect(x - 6, y, 12, 26, 4);
     g.fillStyle(0x5fae4a, 1).fillCircle(x - 14, y - 2, 18).fillCircle(x + 14, y - 2, 18);
