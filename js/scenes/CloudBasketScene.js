@@ -13,6 +13,7 @@ import { showDialogue } from '../ui/dialogueView.js';
 import { makeDraggable } from '../ui/dragHelper.js';
 import { createSky, createBasket, createCloud } from '../ui/cloudView.js';
 import { TutorialGuide } from '../ui/tutorialGuide.js';
+import { drawMinigameBackdrop } from '../ui/minigameBackdropView.js';
 
 // 구름 바구니 (spec.md "구름 바구니"). 동물 친구의 인사와 설명(대화) → 하늘을 떠다니는 모양 구름을 끌어다 바구니에 담는다.
 // 구름마다 방향·속도가 다르고 화면 밖으로 나가면 사라진다. 먹구름을 담으면 감점.
@@ -38,6 +39,8 @@ export class CloudBasketScene extends Phaser.Scene {
 
   // data.tutorial: 튜토리얼(연습 모드) — 대화 없이 바로, 시간 제한·보상·기록 없음
   create(data) {
+    // 단색 대신 장소 그림 뒷배경 + 글자 뒤 크림 판 (가장 먼저 그려 맨 뒤에 둔다)
+    drawMinigameBackdrop(this, 'outdoor', [{ x: SIDE_X, y: 175, width: 230, height: 130 }]);
     this.tutorial = Boolean(data?.tutorial);
     this.tutorialQueue = [...TUTORIAL_CLOUDS];
     this.remaining = RULES.timeLimit;

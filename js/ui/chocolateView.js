@@ -6,10 +6,36 @@ import { getChocolate } from '../data/chocolateData.js';
 // 그림(assets/images/minigames/chocolate/)이 있으면 그림, 없으면 도형.
 const OUTLINE = COLORS.brown;
 
-// 컨베이어 벨트 (x, y가 왼쪽 위)
+// 벨트 그림(chocolate_belt.png, 1280×390)을 늘이는 방법: 왼쪽 기계(0~340) + 가운데 벨트 한 마디(340~858,
+// 바퀴 두 개 간격)를 길이만큼 되풀이 + 오른쪽 끝(858~1280). 바퀴·판이 찌그러지지 않게 마디 수를 맞춘 뒤 아주 조금만 늘인다.
+const BELT_SLICE = { left: 340, right: 858 };
+
+function stretchedBeltKey(scene, width, height) {
+  const key = `chocolate_belt_${width}x${height}`;
+  if (scene.textures.exists(key)) return key;
+  const source = scene.textures.get('chocolate_belt').getSourceImage();
+  const outWidth = Math.round((width / height) * source.height); // 그림 높이 그대로, 화면 비율에 맞춘 길이
+  const tile = BELT_SLICE.right - BELT_SLICE.left;
+  const rightCap = source.width - BELT_SLICE.right;
+  const tiles = Math.max(1, Math.round((outWidth - BELT_SLICE.left - rightCap) / tile));
+  const naturalWidth = BELT_SLICE.left + tiles * tile + rightCap;
+  const texture = scene.textures.createCanvas(key, outWidth, source.height);
+  const ctx = texture.getContext();
+  ctx.scale(outWidth / naturalWidth, 1);
+  ctx.drawImage(source, 0, 0, BELT_SLICE.left, source.height, 0, 0, BELT_SLICE.left, source.height);
+  for (let i = 0; i < tiles; i += 1) {
+    ctx.drawImage(source, BELT_SLICE.left, 0, tile, source.height, BELT_SLICE.left + i * tile, 0, tile, source.height);
+  }
+  ctx.drawImage(source, BELT_SLICE.right, 0, rightCap, source.height, naturalWidth - rightCap, 0, rightCap, source.height);
+  texture.refresh();
+  return key;
+}
+
+// 컨베이어 벨트 (x, y가 왼쪽 위, width × height를 가득 채운다)
 export function createBelt(scene, x, y, width, height) {
-  const image = addImage(scene, 'chocolate_belt', x, y, width, height, 0, 0);
-  if (image) return image;
+  if (scene.textures.exists('chocolate_belt')) {
+    return addImage(scene, stretchedBeltKey(scene, width, height), x, y, width, height, 0, 0);
+  }
   const g = scene.add.graphics();
   g.fillStyle(0x6f6a66, 1).fillRoundedRect(x, y, width, height, 20);
   g.lineStyle(3, OUTLINE, 1).strokeRoundedRect(x, y, width, height, 20);
@@ -69,13 +95,14 @@ export function createBin(scene, x, y, id, label, width = 150, height = 120) {
     g.fillStyle(id ? 0xf3d9b1 : 0xc9c4bd, 1).fillRoundedRect(-width / 2, -height / 2, width, height, 16);
     g.lineStyle(3, OUTLINE, 1).strokeRoundedRect(-width / 2, -height / 2, width, height, 16);
   });
-  bin.add(addText(scene, 0, -height / 2 + 22, label, 'body'));
+  // 키 표시는 상자 위, 이름은 상자 아래 (상자 그림과 겹치지 않게)
+  bin.add(addText(scene, 0, -height / 2 - 16, label, 'body').setStroke('#FFFFFF', 5));
   if (id) {
-    bin.add(createChocolate(scene, 0, 12, id, false, 50));
-    bin.add(addText(scene, 0, height / 2 - 14, getChocolate(id).name, 'small'));
+    bin.add(createChocolate(scene, 0, 8, id, false, 50));
+    bin.add(addText(scene, 0, height / 2 + 12, getChocolate(id).name, 'small').setStroke('#FFFFFF', 4));
   } else {
-    bin.add(createChocolate(scene, 0, 12, 'milk', true, 50));
-    bin.add(addText(scene, 0, height / 2 - 14, '부서진 것', 'small'));
+    bin.add(createChocolate(scene, 0, 8, 'milk', true, 50));
+    bin.add(addText(scene, 0, height / 2 + 12, '부서진 것', 'small').setStroke('#FFFFFF', 4));
   }
   return bin;
 }

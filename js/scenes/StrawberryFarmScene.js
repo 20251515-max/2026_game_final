@@ -9,6 +9,7 @@ import { makeDraggable } from '../ui/dragHelper.js';
 import { BASKET, createSeedBag, createWateringCan, createBasket } from '../ui/farmView.js';
 import { createFarmPlot } from './farm/farmPlot.js';
 import { TutorialGuide } from '../ui/tutorialGuide.js';
+import { drawMinigameBackdrop } from '../ui/minigameBackdropView.js';
 
 // 딸기 농장 (spec.md "딸기 농장"). 씨앗을 빈 밭에 끌어다 심고, 물뿌리개로 물을 주면 저절로 자라고,
 // 익은 딸기를 바구니로 끌어다 담는다. 밭 여러 칸을 동시에 키운다. 밭 한 칸의 상태는 farm/farmPlot.js
@@ -29,6 +30,8 @@ export class StrawberryFarmScene extends Phaser.Scene {
 
   // data.tutorial: 튜토리얼(연습 모드) — 밭 3곳을 함께 키워 3개 수확, 시간 제한·보상 없음 (ui/tutorialGuide.js)
   create(data) {
+    // 단색 대신 장소 그림 뒷배경 + 글자 뒤 크림 판 (가장 먼저 그려 맨 뒤에 둔다)
+    drawMinigameBackdrop(this, 'outdoor', [{ x: 1078, y: 190, width: 240, height: 170 }]);
     this.tutorial = Boolean(data?.tutorial);
     this.goal = this.tutorial ? TUTORIAL_GOAL : RULES.goal;
     this.remaining = RULES.timeLimit;

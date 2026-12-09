@@ -7,6 +7,7 @@ import { createTopBar } from '../ui/topBar.js';
 import { showQuitConfirm } from '../ui/popup.js';
 import { CARD, createCard } from '../ui/cardView.js';
 import { TutorialGuide } from '../ui/tutorialGuide.js';
+import { drawMinigameBackdrop } from '../ui/minigameBackdropView.js';
 
 // 짝꿍 카드 (spec.md "짝꿍 카드"). 뒤집힌 카드 두 장을 골라 같은 그림을 찾는다.
 // 같으면 열린 채로 두고, 다르면 잠깐 보여 준 뒤 다시 뒤집는다(틀림 1번). 3라운드(8 → 12 → 16장)를 모두 찾으면 성공,
@@ -27,6 +28,8 @@ export class MatchingCardScene extends Phaser.Scene {
   }
 
   create(data) {
+    // 단색 대신 장소 그림 뒷배경 + 글자 뒤 크림 판 (가장 먼저 그려 맨 뒤에 둔다)
+    drawMinigameBackdrop(this, 'indoor', [{ x: SIDE_X, y: 300, width: 300, height: 400 }]);
     this.tutorial = Boolean(data?.tutorial);
     this.rounds = this.tutorial ? TUTORIAL_ROUNDS : CARD_ROUNDS;
     this.sawMismatch = false; // 튜토리얼: 서로 다른 두 장을 열어 봤는지

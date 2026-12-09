@@ -1,11 +1,17 @@
 import { DOUGHS, FRUITS, TOPPINGS } from '../data/mochiData.js';
 import { COLORS } from './theme.js';
-import { hasImage } from './assetImage.js';
+import { hasImage, addImage } from './assetImage.js';
 
 // 모찌를 그린다. 나중에 이미지로 바꿀 때는 이 파일만 고친다.
 // recipe: { dough, fruit, topping } — 고르지 않은 재료는 null
-const LAYER_SIZE = 256; // 재료 그림 캔버스 (접시 → 반죽 → 과일 → 토핑 순서로 겹친다)
-const LAYER_Y = 10; // 그림 가운데를 도형 모찌의 가운데에 맞춘다
+// 재료 그림은 재료만 잘라 낸 그림이라 겹칠 자리와 크기를 재료마다 정한다 (도형 모찌와 같은 자리).
+// 접시 → 반죽 → 과일 → 토핑 순서로 겹치고, 각 그림은 비율을 지킨 채 칸(width × height) 안에 맞춘다.
+const LAYER_SLOTS = {
+  plate: { y: 58, width: 250, height: 90 }, // 도형 접시: 가운데 y 62, 240 × 44
+  dough: { y: 8, width: 196, height: 136 }, // 도형 반죽: 가운데 y 10, 180 × 130
+  fruit: { y: -46, width: 96, height: 92 }, // 반죽 꼭대기에 올린 과일 (도형 과일 가운데 y -42)
+  topping: { y: -6, width: 176, height: 92 }, // 반죽과 과일 위에 뿌린 토핑
+};
 
 // 모찌 하나. container.setRecipe(recipe)로 바꾼다.
 // 이번 조합에 필요한 재료 그림이 모두 있으면 그림을 겹치고, 하나라도 없으면 도형으로 그린다.
@@ -15,7 +21,10 @@ export function createMochiView(scene, x, y) {
     container.removeAll(true);
     const keys = layerKeys(recipe);
     if (keys.every((key) => hasImage(scene, key))) {
-      keys.forEach((key) => container.add(scene.add.image(0, LAYER_Y, key).setDisplaySize(LAYER_SIZE, LAYER_SIZE)));
+      keys.forEach((key) => {
+        const slot = LAYER_SLOTS[key.split('_')[1]];
+        container.add(addImage(scene, key, 0, slot.y, slot.width, slot.height));
+      });
       return;
     }
     const shape = scene.add.graphics();

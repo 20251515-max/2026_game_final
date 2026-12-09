@@ -11,7 +11,10 @@ const TABLE_Y = 410; // 탁자 윗선
 const WINDOW = { left: 330, right: 960, top: 100 };
 
 export function drawKitchenBackground(scene, key) {
-  if (!addImage(scene, key, 0, 0, CONFIG.width, CONFIG.height, 0, 0)) drawPlainKitchen(scene);
+  // 가게 그림이 없으면 같은 구도의 모찌 공장 그림(bg_mochi)을 함께 쓰고, 그것도 없으면 도형
+  const image = addImage(scene, key, 0, 0, CONFIG.width, CONFIG.height, 0, 0)
+    ?? addImage(scene, 'bg_mochi', 0, 0, CONFIG.width, CONFIG.height, 0, 0);
+  if (!image) drawPlainKitchen(scene);
   const g = scene.add.graphics();
   plate(g, HUD_X - HUD.width / 2, HUD.top, HUD.width, HUD.height, 26);
   plate(g, TITLE.x - TITLE.width / 2, TITLE.y - TITLE.height / 2, TITLE.width, TITLE.height, TITLE.height / 2);

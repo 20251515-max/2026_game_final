@@ -14,10 +14,30 @@ export function createPond(scene, area, bands) {
   const top = area.y - area.height / 2;
   const image = addImage(scene, 'fishing_pond', area.x, area.y, area.width, area.height);
   if (image) return image;
+  // 그림이 없을 때: 깊이 구역 띠는 그대로 두고, 돌 테두리·물결·연잎으로 연못처럼 꾸민다 (판정 구역은 장면이 정한다)
   const g = scene.add.graphics();
   const bandHeight = area.height / bands;
-  for (let i = 0; i < bands; i++) g.fillStyle(WATER[i], 1).fillRect(left, top + i * bandHeight, area.width, bandHeight);
-  g.lineStyle(3, OUTLINE, 1).strokeRect(left, top, area.width, area.height);
+  const radius = 28;
+  g.fillStyle(0xe8dcc0, 1).fillRoundedRect(left - 8, top - 8, area.width + 16, area.height + 16, radius + 8); // 돌 테두리
+  for (let i = 0; i < bands; i++) {
+    const corner = { tl: i === 0 ? radius : 0, tr: i === 0 ? radius : 0, bl: i === bands - 1 ? radius : 0, br: i === bands - 1 ? radius : 0 };
+    g.fillStyle(WATER[i], 1).fillRoundedRect(left, top + i * bandHeight, area.width, bandHeight, corner);
+    // 물결: 띠마다 엇갈린 자리에 짧은 흰 곡선
+    g.lineStyle(3, 0xffffff, 0.35);
+    for (let k = 0; k < 5; k++) {
+      const wx = left + 140 + k * 170 + (i % 2) * 80;
+      const wy = top + i * bandHeight + bandHeight * (k % 2 ? 0.35 : 0.65);
+      g.beginPath().arc(wx, wy, 16, Math.PI * 1.15, Math.PI * 1.85).strokePath();
+      g.beginPath().arc(wx + 30, wy, 16, Math.PI * 1.15, Math.PI * 1.85).strokePath();
+    }
+  }
+  // 연잎과 분홍 꽃 (깊은 곳 가운데·오른쪽 끝. 왼쪽 끝은 구역 이름 자리)
+  [[left + area.width * 0.42, top + 34], [left + area.width - 70, top + 50], [left + area.width - 40, top + bandHeight + 30]].forEach(([lx, ly]) => {
+    g.fillStyle(0x7cc35a, 1).slice(lx, ly, 26, 0.3, Math.PI * 2 - 0.3, false).fillPath();
+    g.lineStyle(2, 0x4c8a3a, 1).slice(lx, ly, 26, 0.3, Math.PI * 2 - 0.3, false).strokePath();
+    g.fillStyle(0xf5afbd, 1).fillCircle(lx - 6, ly - 4, 7);
+  });
+  g.lineStyle(3, OUTLINE, 1).strokeRoundedRect(left, top, area.width, area.height, radius);
   return g;
 }
 
@@ -26,9 +46,8 @@ export function createRod(scene, x, y, tip) {
   const length = Phaser.Math.Distance.Between(x, y, tip.x, tip.y);
   const angle = Phaser.Math.Angle.Between(x, y, tip.x, tip.y);
   // 손잡이 끝이 (x, y), 위쪽이 낚싯대 끝을 향하도록 세운다
+  if (scene.textures.exists('fishing_rod')) return createRodImage(scene, x, y, tip, length, angle);
   const rod = scene.add.container(x, y).setRotation(angle + Math.PI / 2);
-  const image = addImage(scene, 'fishing_rod', 0, 0, 40, length, 0.5, 1);
-  if (image) return rod.add(image);
   const g = scene.add.graphics();
   g.fillStyle(0x8a5a33, 1).fillRect(-4, -length, 8, length);
   g.fillStyle(0x3b3b3b, 1).fillRect(-7, -22, 14, 22); // 손잡이
@@ -37,10 +56,27 @@ export function createRod(scene, x, y, tip) {
   return rod.add(g);
 }
 
+// 낚싯대 그림(fishing_rod.png): 왼쪽 아래 손잡이 끝에서 오른쪽 위 끝으로 휜 그림. 그림 속 두 점(비율)을
+// 화면의 손잡이 끝과 낚싯대 끝에 맞춰 돌리고 키운다. 손잡이 쪽은 화면 아래로 조금 나가 물가에 놓인 것처럼 보인다.
+const ROD_HANDLE = { x: 0.047, y: 0.9 };
+const ROD_END = { x: 0.934, y: 0.094 };
+const ROD_IMAGE_LENGTH = 1.6; // 그림 속 손잡이~끝 길이 = 화면의 손잡이~끝 길이 × 이 값 (끝은 그대로, 손잡이를 아래로 늘인다)
+
+function createRodImage(scene, x, y, tip, length, angle) {
+  const source = scene.textures.get('fishing_rod').getSourceImage();
+  const dx = (ROD_END.x - ROD_HANDLE.x) * source.width;
+  const dy = (ROD_END.y - ROD_HANDLE.y) * source.height;
+  const scale = (length * ROD_IMAGE_LENGTH) / Math.hypot(dx, dy);
+  // 낚싯대 끝(tip)을 기준점으로 두면 끝 자리는 그대로이고 손잡이 쪽만 길어진다
+  return scene.add.image(tip.x, tip.y, 'fishing_rod').setOrigin(ROD_END.x, ROD_END.y).setScale(scale)
+    .setRotation(angle - Math.atan2(dy, dx)); // 그림 속 손잡이→끝 방향을 화면의 손잡이→끝 방향으로
+}
+
 // 찌. bobber.setState('float' | 'nibble' | 'bite')
 export function createBobber(scene) {
   const bobber = scene.add.container(0, 0);
-  const body = createPiece(scene, 0, 0, 'fishing_bobber', BOBBER, BOBBER, (g) => {
+  // 그림 찌는 세로로 긴 그림이라 칸을 넉넉히 준다 (도형 찌는 지름 BOBBER 그대로)
+  const body = createPiece(scene, 0, 0, 'fishing_bobber', BOBBER * 1.6, BOBBER * 2, (g) => {
     g.fillStyle(0xffffff, 1).fillCircle(0, 0, BOBBER / 2);
     g.fillStyle(0xe8505b, 1).slice(0, 0, BOBBER / 2, Math.PI, 0, false).fillPath();
     g.lineStyle(2, OUTLINE, 1).strokeCircle(0, 0, BOBBER / 2);

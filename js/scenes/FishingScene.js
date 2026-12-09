@@ -10,6 +10,7 @@ import { createGauge } from '../ui/gaugeView.js';
 import { josa } from '../utils/korean.js';
 import { createPond, createRod, createBobber, createFish, createHoldButton } from '../ui/fishingView.js';
 import { TutorialGuide } from '../ui/tutorialGuide.js';
+import { drawMinigameBackdrop } from '../ui/minigameBackdropView.js';
 
 // 낚시터 (spec.md "낚시터"). 물을 누른 곳으로 찌를 던지고, 찌가 쑥 가라앉는 진짜 입질 때
 // [당기기](스페이스바)를 누르기 시작해 진행 막대가 찰 때까지 계속 누르면 잡는다.
@@ -38,6 +39,8 @@ export class FishingScene extends Phaser.Scene {
   // data.tutorial: 튜토리얼(연습 모드) — 물고기 2마리, 시간 제한·보상·기록 없음.
   // 첫 마리는 안내를 따라 한다(가짜 입질과 늦은 당기기 없음), 둘째 마리는 실제 게임처럼 혼자 한다(놓쳐도 다시 던지면 된다)
   create(data) {
+    // 단색 대신 장소 그림 뒷배경 + 글자 뒤 크림 판 (가장 먼저 그려 맨 뒤에 둔다)
+    drawMinigameBackdrop(this, 'outdoor', [{ x: SIDE_X, y: 270, width: 290, height: 330 }]);
     this.tutorial = Boolean(data?.tutorial);
     this.caught = 0; // 튜토리얼: 잡은 물고기 수
     this.remaining = RULES.timeLimit;

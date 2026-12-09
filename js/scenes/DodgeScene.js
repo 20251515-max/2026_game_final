@@ -10,6 +10,7 @@ import { createAnimal } from '../ui/animalView.js';
 import { GROUND_Y, drawSky, drawGround, createObstacle, createItem, createGoalFlag, createLivesView } from '../ui/dodgeView.js';
 import { createTouchControls } from '../ui/touchControls.js';
 import { TutorialGuide } from '../ui/tutorialGuide.js';
+import { drawMinigameBackdrop } from '../ui/minigameBackdropView.js';
 
 const RULES = CONFIG.minigames.dodge;
 const PLAYER_SCALE = 0.5; // 동물 그림 크기 (몸 반지름 80 × 0.5 = 40)
@@ -31,6 +32,8 @@ export class DodgeScene extends Phaser.Scene {
 
   // data.tutorial: 튜토리얼(연습 모드) — 짧은 연습 맵, 시간 제한·생명력 감소·보상 없음
   create(data) {
+    // 단색 대신 장소 그림 뒷배경 + 글자 뒤 크림 판 (가장 먼저 그려 맨 뒤에 둔다)
+    drawMinigameBackdrop(this, 'outdoor', [{ x: 640, y: 147, width: 1200, height: 56 }]);
     this.tutorial = Boolean(data?.tutorial);
     this.stage = this.tutorial ? DODGE_TUTORIAL_STAGE : DODGE_STAGES[0]; // MVP는 1스테이지
     this.goal = this.tutorial ? this.stage.goal : RULES.goal;

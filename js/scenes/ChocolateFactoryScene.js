@@ -9,6 +9,7 @@ import { showQuitConfirm } from '../ui/popup.js';
 import { createDPad } from '../ui/dpadView.js';
 import { createBelt, createChocolate, createBin, createPressButton } from '../ui/chocolateView.js';
 import { TutorialGuide } from '../ui/tutorialGuide.js';
+import { drawMinigameBackdrop } from '../ui/minigameBackdropView.js';
 
 // 초콜릿 공장 (spec.md "초콜릿 공장"). 벨트 위 맨 앞 초콜릿을 종류에 맞는 키로 분류한다.
 // ← 딸기(하트), ↑ 밀크(네모), → 화이트(동그라미), ↓ 말차(별), SPACE 부서진 초콜릿 버리기.
@@ -43,6 +44,8 @@ export class ChocolateFactoryScene extends Phaser.Scene {
 
   // data.tutorial: 튜토리얼(연습 모드) — 시간 제한·보상·기록 없음
   create(data) {
+    // 단색 대신 장소 그림 뒷배경 + 글자 뒤 크림 판 (가장 먼저 그려 맨 뒤에 둔다)
+    drawMinigameBackdrop(this, 'shop', [{ x: SIDE_X, y: 200, width: 230, height: 190 }]);
     this.tutorial = Boolean(data?.tutorial);
     this.tutorialQueue = tutorialQueue();
     this.remaining = RULES.timeLimit;

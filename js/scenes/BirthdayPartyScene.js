@@ -15,6 +15,7 @@ import { makeDraggable } from '../ui/dragHelper.js';
 import { SPOT_SIZE, createRoom, createTable, createSpot, createProp } from '../ui/partyView.js';
 import { playConfetti } from '../ui/effectsView.js';
 import { TutorialGuide } from '../ui/tutorialGuide.js';
+import { drawMinigameBackdrop } from '../ui/minigameBackdropView.js';
 
 // 생일파티 (spec.md "생일파티"). 동물 친구의 인사와 설명(대화) → 라운드마다 원하는 파티 모습을 잠깐 보여 주고(show)
 // → 기억한 대로 소품을 끌어다 자리에 놓고 [다 꾸몄어요](build) → 맞으면 다음 라운드, 틀리면 틀린 자리를 알려 주고 다시 보여 준다.
@@ -36,6 +37,8 @@ export class BirthdayPartyScene extends Phaser.Scene {
 
   // data.tutorial: 튜토리얼(연습 모드) — 대화 없이 소품 2개 1라운드, 시간 제한·보상 없음
   create(data) {
+    // 단색 대신 장소 그림 뒷배경 + 글자 뒤 크림 판 (가장 먼저 그려 맨 뒤에 둔다)
+    drawMinigameBackdrop(this, 'indoor', [{ x: SIDE_X, y: 162, width: 240, height: 110 }]);
     this.tutorial = Boolean(data?.tutorial);
     this.rounds = this.tutorial ? TUTORIAL_ROUNDS : ROUNDS;
     this.remaining = RULES.timeLimit;

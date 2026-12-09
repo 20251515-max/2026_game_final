@@ -42,7 +42,7 @@ export function createScoopTool(scene, x, y) {
     g.lineStyle(3, OUTLINE, 1).strokeRoundedRect(-10, 0, 20, 72, 8);
     g.fillStyle(0xdfe6ee, 1).slice(0, -30, 30, 0, Math.PI, false).fillPath(); // 오목한 머리
     g.lineStyle(3, OUTLINE, 1).slice(0, -30, 30, 0, Math.PI, false).strokePath();
-  });
+  }, { angle: 90 }); // 그림은 머리가 왼쪽인 가로 그림이라 세워서 머리가 위로 오게
   let ball = null;
   tool.flavor = null;
   tool.setFlavor = (flavorId) => {

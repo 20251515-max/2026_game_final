@@ -10,6 +10,7 @@ import { createTopBar } from '../ui/topBar.js';
 import { showQuitConfirm } from '../ui/popup.js';
 import { createSpotPicture, drawFoundMark, showWrongMark } from '../ui/spotView.js';
 import { TutorialGuide } from '../ui/tutorialGuide.js';
+import { drawMinigameBackdrop } from '../ui/minigameBackdropView.js';
 
 const RULES = CONFIG.minigames.spot;
 const PICTURE_TOP = 205;
@@ -36,6 +37,8 @@ export class SpotDifferenceScene extends Phaser.Scene {
   }
 
   create() {
+    // 단색 대신 장소 그림 뒷배경 + 글자 뒤 크림 판 (가장 먼저 그려 맨 뒤에 둔다)
+    drawMinigameBackdrop(this, 'indoor', [{ x: 640, y: 152, width: 1140, height: 60 }]);
     this.goal = this.tutorial ? TUTORIAL_GOAL : RULES.goal;
     this.remaining = RULES.timeLimit;
     this.found = new Set(); // 찾은 차이점 번호

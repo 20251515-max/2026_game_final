@@ -1,12 +1,13 @@
 import { DOUGHS, TOPPINGS } from '../data/mochiData.js';
 import { COLORS } from './theme.js';
-import { addImage, createPiece } from './assetImage.js';
+import { addImage, createPiece, hasImage } from './assetImage.js';
 import { drawFruitShape } from './mochiView.js';
 
 // 모찌 공장 주방 도구와 만드는 중인 재료를 그린다. 나중에 이미지로 바꿀 때는 이 파일만 고친다.
 // 그림(assets/images/minigames/mochi/)이 있으면 그림, 없으면 도형. 모두 (x, y)가 가운데인 컨테이너를 돌려준다.
 // 컨테이너 크기(setSize)는 끌기 판정 범위로 쓴다.
-// 반죽 그림(mochi_dough_ball, mochi_dough_flap)은 흰색으로 그리고 게임이 반죽 색을 입힌다(tint).
+// 동그란 반죽은 색별 반죽 그림(mochi_dough_{색}, 완성 모찌 바닥과 같은 그림)을 쓰고, 없으면 흰 반죽 그림(mochi_dough_ball)에 색을 입힌다.
+// 민 반죽 자락(mochi_dough_flap)은 흰색 그림에 반죽 색을 입힌다(tint, 색을 곱한 사본).
 const OUTLINE = COLORS.brown;
 const FRUIT_CENTER_Y = -42; // drawFruitShape 도형의 가운데
 
@@ -34,10 +35,11 @@ export function createDoughBowl(scene, x, y, doughId) {
 // 동그란 반죽 (밀기 전)
 export function createDoughBall(scene, x, y, doughId) {
   const color = doughColor(doughId);
-  return createPiece(scene, x, y, 'mochi_dough_ball', 120, 96, (g) => {
+  const colored = hasImage(scene, `mochi_dough_${doughId}`);
+  return createPiece(scene, x, y, colored ? `mochi_dough_${doughId}` : 'mochi_dough_ball', 120, 96, (g) => {
     g.fillStyle(color, 1).fillEllipse(0, 0, 120, 96);
     g.lineStyle(4, OUTLINE, 1).strokeEllipse(0, 0, 120, 96);
-  }, { tint: color });
+  }, { tint: colored ? null : color });
 }
 
 // 납작하게 민 반죽의 반쪽 자락. side -1: 왼쪽 반쪽, 1: 오른쪽 반쪽.

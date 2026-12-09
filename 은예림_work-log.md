@@ -568,3 +568,13 @@
 - 요청 요약: 첨부한 미니게임 오브젝트 스프라이트 시트 10장을 기존 게임의 동일 에셋 키에 연결.
 - 수정한 파일: assets/images/minigames/{mochi,kimbap,icecream,farm,fishing,chocolate,cloud,delivery,party,dodge}/ (PNG 112개), tasks.md, asset_manifest.md, 은예림_prompt.txt, 은예림_work-log.md
 - 판단 근거: 기존 장면은 이미지 파일이 있으면 자동으로 사용하고 없으면 도형으로 대체하도록 되어 있어, 게임 규칙·좌표·보상·저장 데이터를 바꾸지 않고 시각 요소만 교체할 수 있다.
+
+## 2026-12-09 04:16
+- 요청 요약: 시각 정리 1단계 - 미니게임 소품 그림 112장 점검·정리(잘림·옆 조각 제거), 색 입히기가 Canvas에서도 보이게
+- 수정한 파일: assets/images/minigames/*/*.png(106장: 옆 그림 조각 제거, 옅은 안개 자르기, 사방 4% 여백. 원본은 assets-src/backup/before_sprite_cleanup), js/ui/assetImage.js(색을 곱한 사본 텍스처, 그림만 돌리는 angle 옵션), js/ui/mochiKitchenView.js(반죽 공은 색별 반죽 그림 사용)
+- 판단 근거: 시트에서 잘라 낸 그림 70여 장에 이웃 그림 조각이 붙어 "그림끼리 잘린" 것처럼 보였고, setTint는 Canvas 렌더러에서 무시되어 반죽 네 색이 모두 흰색으로 보였다. 판정 범위(컨테이너 크기)는 그대로 두고 그림만 고쳤다
+
+## 2026-12-09 04:35
+- 요청 요약: 시각 정리 2~4단계 - 요리 가게 소품(모찌 층·김밥 속재료 줄·주걱), 미니게임 뒷배경, 초콜릿 벨트 길이와 상자 글자, 낚싯대·찌·연못 정리, 전체 회귀 테스트
+- 수정한 파일: js/ui/mochiView.js, js/ui/kimbapView.js, js/scenes/kimbap/kimbapSteps.js, js/ui/iceCreamView.js, js/ui/kitchenBackgroundView.js, js/ui/minigameBackdropView.js(새 파일), 미니게임 장면 9개(뒷배경 호출 한 줄), js/ui/chocolateView.js, js/ui/fishingView.js, assets/images/minigames/fishing/fishing_rod.png, tasks.md, design.md
+- 판단 근거: 겹침·잘림·짧은 벨트·하늘색 단색 배경은 그리기 코드와 그림만으로 고칠 수 있어 판정 크기·좌표·규칙은 건드리지 않았고, 12개 게임 실제 모드·튜토리얼 12개·소리 버튼 테스트로 기능이 그대로임을 확인했다.

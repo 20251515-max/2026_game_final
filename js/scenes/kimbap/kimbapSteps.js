@@ -4,7 +4,7 @@ import { FILLINGS, FILLINGS_PER_KIMBAP, getMenu } from '../../data/kimbapData.js
 import { COLORS } from '../../ui/theme.js';
 import { createGauge } from '../../ui/gaugeView.js';
 import {
-  SHEET, ROLL, createMat, createNori, createRice, createRiceBowl, createSpatula, createFilling, createRoll,
+  SHEET, ROLL, createMat, createNori, createRice, createRiceBowl, createSpatula, createFilling, createShelfFilling, createRoll,
   createSesameShaker, drawSesame,
 } from '../../ui/kimbapView.js';
 import { BOARD, SHELF, GAUGE_Y, inside, shelfX, shelfLabel } from '../cooking/kitchenLayout.js';
@@ -96,8 +96,8 @@ export const KIMBAP_PROCESS = [
       addSheet(scene, { fillings: placed });
       FILLINGS.forEach((filling, i) => {
         const x = shelfX(i, FILLINGS.length, 112);
-        // 선반에서는 가로만 줄여 보여 주고, 잡기 쉽게 판정 범위를 세로로 넓힌다
-        const item = scene.track(createFilling(scene, x, SHELF.y - 12, filling.id).setScale(0.38, 1.2).setSize(260, 60));
+        // 선반에서는 작게 보여 주고, 잡기 쉽게 판정 범위를 세로로 넓힌다 (ui/kimbapView.js SHELF_FILLING)
+        const item = scene.track(createShelfFilling(scene, x, SHELF.y - 12, filling.id));
         shelfLabel(scene, x, filling.name);
         scene.draggable(item, {
           onDrop: (dropX, dropY) => {

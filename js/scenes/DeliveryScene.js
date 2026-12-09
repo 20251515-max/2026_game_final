@@ -14,6 +14,7 @@ import {
   createGround, createHouse, createPostOffice, createObstacle, createParcel, createAnimalBadge,
 } from '../ui/deliveryView.js';
 import { TutorialGuide } from '../ui/tutorialGuide.js';
+import { drawMinigameBackdrop } from '../ui/minigameBackdropView.js';
 
 // 택배 배달 (spec.md "택배 배달"). 방향키나 방향 버튼으로 마을을 돌아다니며, 우체국 문 앞에서 택배 3개를 받고
 // 택배에 그려진 동물이 사는 집 문 앞으로 가면 배달된다. 다른 집이면 안내만 나오고 택배는 그대로 들고 있다.
@@ -32,6 +33,8 @@ export class DeliveryScene extends Phaser.Scene {
 
   // data.tutorial: 튜토리얼(연습 모드) — 택배 1개만 배달, 시간 제한·보상·기록 없음
   create(data) {
+    // 단색 대신 장소 그림 뒷배경 + 글자 뒤 크림 판 (가장 먼저 그려 맨 뒤에 둔다)
+    drawMinigameBackdrop(this, 'outdoor', [{ x: SIDE_X, y: 265, width: 270, height: 320 }]);
     this.tutorial = Boolean(data?.tutorial);
     this.perTrip = this.tutorial ? 1 : RULES.parcelsPerTrip;
     this.remaining = RULES.timeLimit;
