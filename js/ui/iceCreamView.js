@@ -1,6 +1,6 @@
 import { getFlavor } from '../data/iceCreamData.js';
 import { COLORS } from './theme.js';
-import { addImage, createPiece } from './assetImage.js';
+import { addImage, createPiece, hasImage } from './assetImage.js';
 
 // 아이스크림 가게의 통, 스쿱, 콘, 토핑을 그린다. 나중에 이미지로 바꿀 때는 이 파일만 고친다.
 // 그림(assets/images/minigames/icecream/)이 있으면 그림, 없으면 도형.
@@ -12,6 +12,8 @@ export const BALL = 84; // 스쿱 한 덩이 지름
 const FIRST_BALL_Y = -CONE.height / 2 - 24; // 첫 스쿱 가운데
 const BALL_STEP = 50; // 위로 쌓을 때마다 올라가는 높이
 const TOPPING_SIZE = 56;
+// 그림으로 쌓을 때: 스쿱은 콘 입구보다 조금 넓게, 첫 스쿱은 콘 입구에 묻히고 위 스쿱은 아래 스쿱 위쪽을 덮는다
+const SCOOP_IMAGE = { width: 100, sink: 22, step: 0.56 }; // sink: 콘 윗변 아래로 내려오는 깊이, step: 스쿱 높이 중 한 층이 올라가는 비율
 
 // 맛 통 (위에서 본 아이스크림이 담긴 통)
 export function createTub(scene, x, y, flavorId) {
@@ -94,9 +96,21 @@ export function createIceCream(scene, x, y) {
       g.lineStyle(3, OUTLINE, 1).strokeTriangle(-CONE.width / 2, -CONE.height / 2, CONE.width / 2, -CONE.height / 2, 0, CONE.height / 2);
       g.lineStyle(2, 0xc98a55, 1).lineBetween(-28, -40, 10, 20).lineBetween(28, -40, -10, 20).lineBetween(-10, -55, 18, -10).lineBetween(10, -55, -18, -10);
     }));
-    scoops.forEach((flavorId, i) => container.add(createScoopBall(scene, 0, ballY(i), flavorId)));
+    const pictures = scoops.length > 0 && scoops.every((flavorId) => hasImage(scene, `icecream_scoop_${flavorId}`));
+    let ty = scoops.length > 0 ? ballY(scoops.length - 1) - BALL / 2 + 4 : 0;
+    if (pictures) {
+      // 아래 끝(origin 1)을 기준으로 쌓아 콘과 스쿱, 스쿱과 스쿱이 떨어지지 않고 겹쳐 붙게 한다
+      let bottom = -CONE.height / 2 + SCOOP_IMAGE.sink;
+      scoops.forEach((flavorId) => {
+        const image = addImage(scene, `icecream_scoop_${flavorId}`, 0, bottom, SCOOP_IMAGE.width, SCOOP_IMAGE.width, 0.5, 1);
+        container.add(image);
+        ty = bottom - image.displayHeight * 0.84;
+        bottom -= image.displayHeight * SCOOP_IMAGE.step;
+      });
+    } else {
+      scoops.forEach((flavorId, i) => container.add(createScoopBall(scene, 0, ballY(i), flavorId)));
+    }
     if (topping && topping !== 'none' && scoops.length > 0) {
-      const ty = ballY(scoops.length - 1) - BALL / 2 + 4;
       const image = addImage(scene, `icecream_topping_${topping}`, 0, ty, TOPPING_SIZE, TOPPING_SIZE);
       if (image) {
         container.add(image);

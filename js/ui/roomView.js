@@ -6,6 +6,8 @@ import { addImage } from './assetImage.js';
 // 우리 집 방(벽, 바닥)을 그린다. 나중에 이미지로 바꿀 때는 이 파일만 고친다.
 // 벽지·바닥의 색과 무늬는 상점 아이콘(itemView)과 같은 정보를 쓴다.
 const FLOOR_Y = 360;
+// 벽에 거는 창문 그림(입양소 배경에서 떼어 냄). 벽지는 창문 둘레로 그대로 보인다. 왼쪽 상태 판을 피해 오른쪽에 둔다
+const WINDOW = { x: 760, y: FLOOR_Y - 16, width: 440, height: 226 };
 
 // room: { wallpaper: 벽지 아이템 id, floor: 바닥 아이템 id }. 돌려받은 것은 바꿀 때 destroy 후 다시 그린다.
 // 벽지·바닥 그림(파일 이름 = 아이템 id, 1280×256 / 1280×360)이 있으면 그림, 없으면 도형
@@ -24,6 +26,8 @@ export function drawRoom(scene, room) {
   };
   addPart(room.wallpaper, TOP_BAR_HEIGHT, FLOOR_Y - TOP_BAR_HEIGHT);
   addPart(room.floor, FLOOR_Y, height - FLOOR_Y);
+  const windowImage = addImage(scene, 'room_window', WINDOW.x, WINDOW.y, WINDOW.width, WINDOW.height, 0.5, 1);
+  if (windowImage) layer.add(windowImage);
   return layer;
 }
 

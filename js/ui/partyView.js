@@ -36,8 +36,10 @@ export function createSpot(scene, x, y) {
   const g = scene.add.graphics();
   const draw = (mark) => {
     g.clear();
-    g.lineStyle(3, mark === 'wrong' ? 0xe8505b : 0xffffff, mark === 'wrong' ? 1 : 0.9);
     const r = SPOT_SIZE / 2;
+    // 방 그림 위에서도 보이게 옅은 크림 바탕 + 진한 분홍 점선
+    g.fillStyle(0xfff8ee, 0.55).fillCircle(x, y, r);
+    g.lineStyle(4, mark === 'wrong' ? 0xe8505b : 0xd9668f, mark === 'wrong' ? 1 : 0.9);
     for (let i = 0; i < 16; i += 2) g.beginPath().arc(x, y, r, (i * Math.PI) / 8, ((i + 1) * Math.PI) / 8).strokePath();
     if (mark === 'wrong') g.lineStyle(6, 0xe8505b, 1).lineBetween(x - 24, y - 24, x + 24, y + 24).lineBetween(x + 24, y - 24, x - 24, y + 24);
   };

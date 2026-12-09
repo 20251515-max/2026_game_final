@@ -578,3 +578,14 @@
 - 요청 요약: 시각 정리 2~4단계 - 요리 가게 소품(모찌 층·김밥 속재료 줄·주걱), 미니게임 뒷배경, 초콜릿 벨트 길이와 상자 글자, 낚싯대·찌·연못 정리, 전체 회귀 테스트
 - 수정한 파일: js/ui/mochiView.js, js/ui/kimbapView.js, js/scenes/kimbap/kimbapSteps.js, js/ui/iceCreamView.js, js/ui/kitchenBackgroundView.js, js/ui/minigameBackdropView.js(새 파일), 미니게임 장면 9개(뒷배경 호출 한 줄), js/ui/chocolateView.js, js/ui/fishingView.js, assets/images/minigames/fishing/fishing_rod.png, tasks.md, design.md
 - 판단 근거: 겹침·잘림·짧은 벨트·하늘색 단색 배경은 그리기 코드와 그림만으로 고칠 수 있어 판정 크기·좌표·규칙은 건드리지 않았고, 12개 게임 실제 모드·튜토리얼 12개·소리 버튼 테스트로 기능이 그대로임을 확인했다.
+
+## 2026-12-09 13:39
+- 요청 요약: 우리 집 방 배경을 그림으로(벽지·바닥 유지 + 창문 그림으로 결정), 아이스크림 콘 등 중간이 잘린 소품 그림 바로잡기
+- 수정한 파일: assets/images/minigames/*/*.png(45장 교체, 이전 파일 assets-src/backup/before_recut), assets/images/room/room_window.png(새 그림), js/data/assetList.js, js/ui/roomView.js, tasks.md, design.md
+- 판단 근거: 잘림은 처음 시트를 격자 칸으로 자르며 칸 밖으로 나간 부분이 떨어져 나간 것이라 원본 시트에서 그림 덩어리째 다시 떼어 냈고, 방 전체를 그림 한 장으로 바꾸면 상점 벽지·바닥이 안 보이게 되어 사용자 선택대로 창문만 벽에 걸었다.
+
+
+## 2026-12-09 14:11
+- 요청 요약: 그림으로 안 바뀐 곳을 그림으로, 아이스크림 스쿱이 콘에 진짜처럼 붙게, 시작 화면부터 음악, 축제·디즈니 느낌 배경음악
+- 수정한 파일: js/ui/iceCreamView.js, js/ui/partyView.js, js/audio/music.js, js/audio/synth.js, assets/images/minigames/cards/card_back.png(새 그림), assets/images/minigames/party/party_room.png(새 그림), spec.md, design.md, tasks.md
+- 판단 근거: 스쿱은 그림 크기 그대로 아래 끝을 기준으로 겹쳐 쌓아야 떠 보이지 않고, 남은 도형 중 받아 둔 그림으로 만들 수 있는 카드 뒷면·파티 방만 바꿨으며, 시작 화면 음악은 브라우저가 첫 터치 전 소리를 막아 코드로 앞당길 수 없어 곡 분위기만 바꾸고 재생 구조는 그대로 두었다.

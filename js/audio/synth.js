@@ -109,3 +109,29 @@ export function createReverb(ctx, seconds = 2, decay = 3) {
   convolver.buffer = impulse;
   return convolver;
 }
+
+// 금관(트럼펫·호른) 느낌의 음: 톱니파 두 개를 살짝 어긋나게 겹치고, 소리 시작에 필터를 열었다 닫아 "빠-" 하고 부는 느낌을 낸다
+export function brass(ctx, out, { freq, start, dur, vol = 0.05 }) {
+  const gain = startGain(ctx, start);
+  const release = 0.08;
+  gain.gain.linearRampToValueAtTime(vol, start + 0.03);
+  gain.gain.setValueAtTime(vol * 0.8, start + Math.max(0.04, dur - release));
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + dur + release);
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.Q.value = 1.2;
+  filter.frequency.setValueAtTime(freq * 1.5, start);
+  filter.frequency.linearRampToValueAtTime(Math.min(freq * 6, 9000), start + 0.04);
+  filter.frequency.exponentialRampToValueAtTime(Math.min(freq * 3, 6000), start + 0.25);
+  filter.connect(gain);
+  gain.connect(out);
+  [-5, 5].forEach((cents) => {
+    const osc = ctx.createOscillator();
+    osc.type = 'sawtooth';
+    osc.frequency.value = freq;
+    osc.detune.value = cents;
+    osc.connect(filter);
+    osc.start(start);
+    osc.stop(start + dur + release + 0.05);
+  });
+}
