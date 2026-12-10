@@ -1,5 +1,6 @@
 import { CONFIG, getStage, getUserLevel } from '../config/gameConfig.js';
 import { state } from '../systems/state.js';
+import { accounts } from '../systems/accounts.js';
 import { COLORS, FONT_DISPLAY, addText } from './theme.js';
 import { createButton } from './button.js';
 import { sound } from '../systems/sound.js';
@@ -12,7 +13,7 @@ const SOUND_BUTTON = { x: 262, width: 110 }; // [마을로]와 이름표 사이
 const AWNING_TOP = 84; // 줄무늬 차양이 시작하는 높이
 const STRIPE = 40; // 줄무늬 한 칸 폭
 
-// 상단 바: 왼쪽 [마을로], 가운데 고른 친구 이름·별(입양 전에는 안내), 오른쪽 사용자 레벨·포인트
+// 상단 바: 왼쪽 [마을로], 가운데 이름표(우리 집은 고른 친구 이름·별, 다른 화면은 사용자 닉네임, 입양 전에는 안내), 오른쪽 사용자 레벨·포인트
 // onBack이 없으면 [마을로] 버튼을 숨긴다. backLabel: 버튼 글자 (미니게임은 '나가기')
 export function createTopBar(scene, onBack = null, backLabel = '마을로') {
   const bar = scene.add.container(0, 0).setDepth(500);
@@ -39,11 +40,7 @@ export function createTopBar(scene, onBack = null, backLabel = '마을로') {
   }, { width: SOUND_BUTTON.width, height: 72, primary: false });
   bar.add(soundButton);
 
-  const animal = state.animal;
-  const center = animal
-    ? `${animal.name} ${getStage(animal.stage).label}`
-    : '입양소에서 동물 친구를 만나 보세요!';
-  bar.add(addText(scene, CONFIG.width / 2, TOP_BAR_HEIGHT / 2, center, 'body'));
+  bar.add(addText(scene, CONFIG.width / 2, TOP_BAR_HEIGHT / 2, getCenterLabel(scene), 'body'));
   bar.add(createLevelBadge(scene, LEVEL_PILL.x + LEVEL_PILL.width / 2));
 
   const pointsText = addText(scene, CONFIG.width - 120, TOP_BAR_HEIGHT / 2, '', 'body');
@@ -51,6 +48,15 @@ export function createTopBar(scene, onBack = null, backLabel = '마을로') {
   bar.refreshPoints = () => pointsText.setText(`포인트 ${state.points}P`);
   bar.refreshPoints();
   return bar;
+}
+
+// 가운데 이름표: 동물은 우리 집에서 돌보므로 우리 집에서만 고른 친구를, 포인트·레벨이 함께인 다른 화면에서는 사용자 닉네임을 보여 준다(레벨은 바로 옆 레벨 판에 있다)
+function getCenterLabel(scene) {
+  const animal = state.animal;
+  if (!animal) return '입양소에서 동물 친구를 만나 보세요!';
+  const user = accounts.current;
+  if (scene.scene.key === 'HomeScene' || !user) return `${animal.name} ${getStage(animal.stage).label}`;
+  return user.id;
 }
 
 // 사용자 레벨과 다음 레벨까지의 경험치 막대 (마지막 레벨이면 가득 찬 막대)

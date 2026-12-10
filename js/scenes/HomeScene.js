@@ -71,7 +71,7 @@ export class HomeScene extends Phaser.Scene {
     });
 
     this.topBar = createTopBar(this, () => this.scene.start('VillageScene'));
-    this.statusPanel = createStatusPanel(this, 30, 122, state.animal).setDepth(2);
+    this.statusPanel = this.makeStatusPanel();
 
     // 입양한 친구들이 함께 지낸다. 누르면 그 친구를 돌본다 (위쪽 바와 상태 판이 그 친구로 바뀐다)
     this.friends = new RoomFriends(this, state.activeAnimalIndex, (index) => {
@@ -280,7 +280,15 @@ export class HomeScene extends Phaser.Scene {
 
   refreshStatus() {
     this.statusPanel.destroy();
-    this.statusPanel = createStatusPanel(this, 30, 122, state.animal).setDepth(2);
+    this.statusPanel = this.makeStatusPanel();
+  }
+
+  // 친구가 2마리 이상이면 상태 판 맨 위에 입양한 친구 얼굴 줄을 둔다. 얼굴을 누르는 것은 친구를 누르는 것과 같다
+  makeStatusPanel() {
+    const friends = state.animals.length >= 2
+      ? { animals: state.animals, selected: state.activeAnimalIndex, onPick: (index) => this.friends.select(index, true) }
+      : null;
+    return createStatusPanel(this, 30, 122, state.animal, friends).setDepth(2);
   }
 
   // 고른 친구가 멈춰서 표정과 말풍선으로 답한 뒤, 잠시 후 상태 표정으로 돌아간다

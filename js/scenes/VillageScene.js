@@ -47,7 +47,7 @@ export class VillageScene extends Phaser.Scene {
   confirmQuit() {
     showConfirm(this, '게임을 끝내고 시작 화면으로 갈까요?\n지금까지의 진행 상황은 저장되어 있어요.', {
       primaryLabel: '끝낼래요',
-      secondaryLabel: '그만둘래요',
+      secondaryLabel: '더 놀래요', // [끝낼래요]와 헷갈리지 않게 반대 뜻이 바로 보이는 말
       onPrimary: () => {
         accounts.logout();
         this.scene.start('TitleScene');

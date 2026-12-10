@@ -2,6 +2,7 @@ import { CONFIG } from '../config/gameConfig.js';
 import { COLORS, addText, drawPanel } from './theme.js';
 import { addImage } from './assetImage.js';
 import { drawGauge } from './uiSkin.js';
+import { addFriendFaces } from './friendFaces.js';
 
 // 우리 집의 상태 판: 아이콘 + 이름 + 게이지 + 숫자. 나중에 아이콘을 이미지로 바꿀 때는 이 파일만 고친다.
 // 화면에서는 어린이가 알기 쉬운 이름을 쓴다. 배고픔은 내부 포만감의 반대이므로 (최대치 − 포만감)으로 보여 준다.
@@ -14,19 +15,24 @@ const STAT_ROWS = [
 const GAUGE_WIDTH = 150;
 const GAUGE_HEIGHT = 24;
 const ROW_GAP = 52;
+// 친구가 2마리 이상이면 판 맨 위에 친구 얼굴 줄을 두고, 판 크기는 그대로 둔 채 줄 간격을 좁힌다
+const FACE_ROW_Y = 32;
+const WITH_FACES = { top: 80, gap: 42 };
 
-// (x, y)는 판의 왼쪽 위
-export function createStatusPanel(scene, x, y, animal) {
+// (x, y)는 판의 왼쪽 위. friends: { animals, selected, onPick(index) } (친구가 2마리 이상일 때만 넘긴다)
+export function createStatusPanel(scene, x, y, animal, friends = null) {
   const panel = scene.add.container(x, y);
   panel.add(drawPanel(scene.add.graphics(), 0, 0, 420, 228, 24));
+  const { top, gap } = friends ? WITH_FACES : { top: 36, gap: ROW_GAP };
+  if (friends) addFriendFaces(scene, panel, 210, FACE_ROW_Y, friends.animals, friends.selected, friends.onPick);
 
   STAT_ROWS.forEach((row, i) => {
     const value = row.value(animal);
-    addRow(scene, panel, 36 + i * ROW_GAP, row.key, row.label, value / CONFIG.care.statMax, row.fill, `${value}`);
+    addRow(scene, panel, top + i * gap, row.key, row.label, value / CONFIG.care.statMax, row.fill, `${value}`);
   });
 
   const xp = getXpProgress(animal);
-  addRow(scene, panel, 36 + STAT_ROWS.length * ROW_GAP, 'xp', '성장', xp.ratio, COLORS.sky, xp.text);
+  addRow(scene, panel, top + STAT_ROWS.length * gap, 'xp', '성장', xp.ratio, COLORS.sky, xp.text);
   return panel;
 }
 

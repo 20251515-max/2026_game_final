@@ -1,5 +1,5 @@
 import { sound } from '../systems/sound.js';
-import { FONT, FONT_DISPLAY } from './theme.js';
+import { FONT_DISPLAY } from './theme.js';
 import { CONFIG } from '../config/gameConfig.js';
 
 // 시작 화면의 제목 간판, 소개 띠, [시작하기] 버튼 (design.md "시작 화면"). 그림 없이 도형과 글자로 그린다.
@@ -72,21 +72,6 @@ export function createTitleLogo(scene, x, y, first, second) {
   // 살짝 떠 있는 느낌
   scene.tweens.add({ targets: logo, y: y - 6, duration: 1600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
   return logo;
-}
-
-// 제목 아래 소개 띠
-export function createSubtitleRibbon(scene, x, y, content) {
-  const ribbon = scene.add.container(x, y);
-  const text = styledText(scene, 0, 0, content, 26, '#7A4A2A', '#FFFFFF', 0, FONT);
-  const w = text.width + 120;
-  const h = 48;
-  const g = scene.add.graphics();
-  g.fillStyle(0xfff6ee, 0.95).fillRoundedRect(-w / 2, -h / 2, w, h, h / 2);
-  g.lineStyle(3, PINK_LIGHT, 1).strokeRoundedRect(-w / 2, -h / 2, w, h, h / 2);
-  drawPaw(g, -w / 2 + 32, 2, 1.1, PINK);
-  drawPaw(g, w / 2 - 32, 2, 1.1, PINK);
-  ribbon.add([g, text]);
-  return ribbon;
 }
 
 // 분홍 알약 모양 [시작하기] 버튼 (위에 노란 리본, 양쪽 발바닥). 누르면 작아졌다가 손을 떼면 onClick
